@@ -1,2 +1,72 @@
-# dbd-auto-recap-patch
+# DBD Patch Recap
 
+Récapitulatif des changements de *Dead by Daylight* sur un intervalle de temps choisi, et
+historique consultable de tout ce qui a bougé dans le jeu depuis sa sortie.
+
+Le cas d'origine : on lâche le jeu quelques mois, plusieurs chapitres, mid-chapters et hotfixes
+passent, et au retour il faut relire une dizaine de patch notes pour savoir ce qui a changé.
+L'application répond en une vue à la question « qu'est-ce qui a changé depuis ma dernière
+partie ? », puis permet de remonter l'historique d'un perk, d'un killer ou d'une map.
+
+## État
+
+MVP implémenté : collecte et analyse des notes Steam (worker .NET), API en lecture seule,
+front Angular + Ionic (récapitulatif par intervalle, vue état net et vue chronologique,
+chronologie des patchs, fiche élément, recherche), images Docker et chaîne de livraison. Rien
+n'est encore publié : ni dépôt distant, ni domaine, ni secrets (voir « Déployer »). Les visuels
+de Behaviour ne sont servis qu'en développement (question Q10 ouverte). Architecture :
+[docs/architecture.md](docs/architecture.md).
+
+## Stack retenue
+
+| Couche | Technologie |
+|---|---|
+| Front | Angular + Ionic, empaqueté mobile par Capacitor (prioritaire), bureau en second temps |
+| API et ingestion | .NET (ASP.NET Core) |
+| Persistance | PostgreSQL |
+
+## Démarrer en local
+
+Prérequis : Docker, et le dépôt voisin `dbd-assets` (le fonds `../dbd-assets/assets` est monté
+en lecture seule pour servir `/media` ; `DBD_ASSETS_DIR` dans `.env` pointe ailleurs au besoin).
+
+```bash
+cp -n .env.example .env                  # valeurs de développement, non secrètes
+docker compose build                     # images api (avec le bundle de migrations), worker, web
+docker compose up -d --wait postgres
+docker compose run --rm migrate          # schéma et extensions
+docker compose up -d --wait              # api, worker (référentiel puis collecte Steam), web
+```
+
+| Adresse | Contenu |
+|---|---|
+| http://localhost:4310 | Application (nginx, image de production), `/api` relayé |
+| http://localhost:8210 | API directe, OpenAPI et Scalar en Development |
+| `127.0.0.1:55433` | PostgreSQL (`dbd_recap`, mot de passe de `.env.example`) |
+
+Commandes en Bash (Git Bash sous Windows). Collecte immédiate : `docker compose run --rm worker
+ingest-once` ; migrer, réanalyser, importer un fichier, restaurer :
+[docs/devops/EXPLOITATION.md](docs/devops/EXPLOITATION.md). Développement hors conteneurs :
+[back/README.md](back/README.md) et [front/README.md](front/README.md).
+
+## Déployer
+
+Sur le VPS partagé, derrière l'edge Caddy d'infra-vps, en piles `dbd-recap-staging` et
+`dbd-recap-prod` ([ADR 0009](docs/adr/0009-hebergement.md)). Les images sont construites une
+fois par la CI GitHub Actions, livrées en staging à chaque push sur `dev`, puis promues en
+production sans reconstruction par la fusion manuelle `test → main`. Relivrer la prod sans
+nouvelle version (dotenv modifié, livraison ratée) : `gh workflow run ci.yml --ref main`.
+
+Rien n'est publié à ce jour. Avant le premier déploiement : dépôt distant, domaine et DNS, clé
+SSH de CI, dotenv servis dans le coffre et secrets GitHub, listés dans
+[docs/devops/SECRETS.md](docs/devops/SECRETS.md). Chaîne de livraison, calques Compose, veille
+des stagings et retour arrière : [docs/devops/EXPLOITATION.md](docs/devops/EXPLOITATION.md).
+
+## Documentation
+
+| Page | Contenu |
+|---|---|
+| [Cadrage](docs/cadrage.md) | Problème, cas d'usage, exigences, modèle de domaine, architecture visée, questions ouvertes, feuille de route |
+| [Sources de données](docs/sources-de-donnees.md) | Où trouver les patch notes depuis la fermeture des forums officiels, et à quelles conditions |
+| [Charte graphique](design/charte/project/README.md) | Couleurs, typographie, formes, iconographie et composants de l'application, tirés du site officiel ; jetons dans `tokens.json`, styles de référence dans `components/bundle.css` |
+| [Maquette locale](design/charte/maquette/README.md) | Écrans mobiles, états, charte visuelle et catalogue détaillé du fonds trié, générés en une page HTML à ouvrir depuis le disque |
