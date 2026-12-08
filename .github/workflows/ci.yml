@@ -1,0 +1,168 @@
+name: CI/CD
+
+# Orchestrateur : declencheurs, gardes de branche, cablage des workflows reutilisables.
+# Promotion en deux temps, build once :
+#
+#   push dev  -> _tests -> merge dev->test -> _build (api, worker, web par digest)
+#             -> _deploy STAGING -> mark-staging (:staging = digests valides en staging)
+#   merge manuel test->main -> push main
+#             -> _promote (digests de :staging, sans rebuild, refus si main differe du valide)
+#             -> _deploy PROD -> mark-prod (:prod = digests livres en prod)
+#   « Run workflow » sur main (workflow_dispatch) -> meme chemin, livraison forcee : dotenv de
+#             prod modifie, livraison a refaire alors que :prod designe deja ces digests.
+#
+# `test` est produite par la CI et ne declenche jamais ce workflow. `main` n'est atteinte que
+# par un merge manuel test->main : c'est la barriere humaine de la mise en production.
+# L'edge, le TLS et les reseaux partages appartiennent a infra-vps : ni infra/edge/ ni
+# ACME_EMAIL ici.
+on:
+  push:
+    branches: [dev, main]
+  # Une PR ne joue que les tests : l'aval est garde sur refs/heads/*. Une PR test->main les
+  # rapporte sur sa tete, ce qu'exige la protection de main (controles `tests / *`).
+  pull_request:
+    branches: [dev, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Deux pushes rapproches deploieraient en parallele sur le meme hote ; couper une livraison
+# entre la migration et l'activation laisserait le schema a moitie applique.
+concurrency:
+  group: cicd-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  tests:
+    if: github.ref == 'refs/heads/dev' || github.event_name == 'pull_request'
+    uses: ./.github/workflows/_tests.yml
+
+  merge-to-test:
+    needs: tests
+    if: github.ref == 'refs/heads/dev' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    # Le SHA de fusion est publie pour que TOUT l'aval construise le meme commit.
+    outputs:
+      sha: ${{ steps.merge.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Merge dev -> test (creee depuis main si absente)
+        id: merge
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if git show-ref --verify --quiet refs/remotes/origin/test; then
+            git checkout -B test origin/test
+          else
+            git checkout -B test origin/main
+          fi
+          git merge --no-ff --no-edit "${GITHUB_SHA}"
+          git push origin HEAD:test
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: merge-to-test
+    uses: ./.github/workflows/_build.yml
+    permissions:
+      contents: read
+      packages: write
+    with:
+      ref: ${{ needs.merge-to-test.outputs.sha }}
+
+  deploy-staging:
+    needs: [merge-to-test, build]
+    uses: ./.github/workflows/_deploy.yml
+    permissions:
+      contents: read
+      packages: read
+    with:
+      ref: ${{ needs.merge-to-test.outputs.sha }}
+      environment: staging
+      api-image: ${{ needs.build.outputs.api }}
+      worker-image: ${{ needs.build.outputs.worker }}
+      web-image: ${{ needs.build.outputs.web }}
+    secrets:
+      SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+      SSH_KNOWN_HOSTS: ${{ secrets.STAGING_SSH_KNOWN_HOSTS }}
+      SSH_HOST: ${{ secrets.STAGING_HOST }}
+      SSH_USER: ${{ secrets.STAGING_SSH_USER }}
+      DEPLOY_PATH: ${{ secrets.STAGING_PATH }}
+      ENV_FILE: ${{ secrets.ENV_STAGING }}
+
+  # Marque posee APRES une livraison staging verte, dans un job sans SSH : `:staging` designe
+  # toujours des digests qui ont tourne et repondu en staging. _promote ne lit que cette marque.
+  mark-staging:
+    needs: [build, deploy-staging]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/retag-images
+        with:
+          tag: staging
+          images: |
+            ${{ needs.build.outputs.api }}
+            ${{ needs.build.outputs.worker }}
+            ${{ needs.build.outputs.web }}
+
+  # Lecture seule : _promote decide de livrer en comparant :staging a :prod, sans rien retaguer.
+  promote:
+    if: >-
+      github.ref == 'refs/heads/main'
+      && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    uses: ./.github/workflows/_promote.yml
+    permissions:
+      contents: read
+      packages: read
+    with:
+      force: ${{ github.event_name == 'workflow_dispatch' }}
+
+  deploy-prod:
+    needs: promote
+    if: needs.promote.outputs.deploy == 'true'
+    uses: ./.github/workflows/_deploy.yml
+    permissions:
+      contents: read
+      packages: read
+    with:
+      ref: ${{ needs.promote.outputs.ref }}
+      environment: prod
+      api-image: ${{ needs.promote.outputs.api }}
+      worker-image: ${{ needs.promote.outputs.worker }}
+      web-image: ${{ needs.promote.outputs.web }}
+    secrets:
+      SSH_KEY: ${{ secrets.PROD_SSH_KEY }}
+      SSH_KNOWN_HOSTS: ${{ secrets.PROD_SSH_KNOWN_HOSTS }}
+      SSH_HOST: ${{ secrets.PROD_HOST }}
+      SSH_USER: ${{ secrets.PROD_SSH_USER }}
+      DEPLOY_PATH: ${{ secrets.PROD_PATH }}
+      ENV_FILE: ${{ secrets.ENV_PROD }}
+
+  # Symetrique de mark-staging : :prod ne bouge qu'apres une livraison prod verte. Avant, une
+  # livraison ratee laissait :prod sur les nouveaux digests et le run suivant ne relivrait rien.
+  mark-prod:
+    needs: [promote, deploy-prod]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/retag-images
+        with:
+          tag: prod
+          images: |
+            ${{ needs.promote.outputs.api }}
+            ${{ needs.promote.outputs.worker }}
+            ${{ needs.promote.outputs.web }}
