@@ -1,0 +1,26 @@
+name: dbd-recap
+
+# Calque d'ORIGINE CLOUDFLARE — production SEULEMENT, et seulement si le domaine de production
+# est proxifie par Cloudflare (nuage orange). Contrat : infra-vps/docs/APPLICATIONS.md §10.
+# La livraison ne l'ajoute qu'a la cible `prod` dont le dotenv declare CLOUDFLARE_ORIGIN_ONLY=true.
+#
+# PREREQUIS : `dig +short <domaine>` rend des adresses Cloudflare, pas celle du VPS ; sinon tous
+# les visiteurs sont coupes. Le snippet `origine-cloudflare` existe deja sur l'edge.
+# Invariant : litteral, et `caddy.import_1` (pas `caddy.import`, que porte compose.umami.yaml :
+# deux calques qui posent la meme cle s'ecrasent).
+#
+# Derriere Cloudflare, l'X-Forwarded-For pose par l'edge est l'adresse du NOEUD : la limitation
+# de debit de l'API mettrait tous les visiteurs d'un POP dans la meme fenetre. L'API lit alors
+# CF-Connecting-IP, ce qui n'est sur que sous la garde : elle coupe tout pair ni Cloudflare ni
+# prive, et Cloudflare ecrase l'en-tete qu'un visiteur enverrait. Les deux vont ensemble, ici
+# seulement (verifier_compose.py le refuse ailleurs). Limite connue : un client IPv6 relaye par
+# le proxy userland de Docker passe la garde sous une adresse privee (APPLICATIONS.md §10).
+
+services:
+  web:
+    labels:
+      caddy.import_1: origine-cloudflare
+
+  api:
+    environment:
+      ForwardedHeaders__CloudflareClientIp: "true"
