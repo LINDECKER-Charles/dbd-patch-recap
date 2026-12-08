@@ -1,0 +1,50 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>DBD Patch Recap — couverture</title>
+<style>
+  body { margin: 0; background: var(--fond); }
+  .couv { position: relative; width: 960px; height: 288px; overflow: hidden; background: var(--fond); }
+  .couv svg { position: absolute; inset: 0; }
+  .rouge { fill: var(--rouge); }
+  .rouge-sombre { fill: var(--rouge-sombre); }
+  .surface-haute { fill: var(--surface-haute); }
+  .or { fill: var(--or); }
+  .fond { fill: var(--fond); }
+  .bloc { rx: var(--rayon-nul); }
+  .couv__texte { position: absolute; left: 40px; bottom: 32px; max-width: 440px; }
+  .couv__nom { margin: 0; font: 700 80px/0.95 var(--font-titre); color: var(--texte); }
+  .couv__slogan { margin: 16px 0 0; font: 400 14px/20px var(--font-texte); color: var(--texte-doux); }
+</style>
+</head>
+<body>
+<div class="couv">
+<svg viewBox="0 0 960 288" width="960" height="288" aria-hidden="true">
+  <!--
+    blocs : rouge 240×288 biaisé d'espace-12 (dalle) · rouge-sombre 80×192 · surface-haute 96×104 · or losange 32 (espace-8)
+    agencement : une haute dalle biaisée qui déborde en haut et en bas, deux satellites au bord droit, un socle en bas à gauche de la zone
+    motif : rayures (rangée « poster, capitales grasses ») découpées en fond dans la dalle, sur le biais du jeton biseau ; le site compose par onglets et étiquettes biaisés
+    pas et rayons : espace-2 (8, épaisseur), espace-4 (16, pas), espace-8 (32), espace-12 (48, biais) ; rayon-nul partout
+  -->
+  <rect class="surface-haute bloc" x="480" y="184" width="96" height="104"/>
+  <polygon class="rouge" points="624,0 864,0 816,288 576,288"/>
+    <polygon class="fond" points="621.333,160 749.333,160 748,168 620,168"/>
+    <polygon class="fond" points="618.667,176 746.667,176 745.333,184 617.333,184"/>
+    <polygon class="fond" points="616,192 744,192 742.667,200 614.667,200"/>
+    <polygon class="fond" points="613.333,208 741.333,208 740,216 612,216"/>
+    <polygon class="fond" points="610.667,224 738.667,224 737.333,232 609.333,232"/>
+    <polygon class="fond" points="608,240 736,240 734.667,248 606.667,248"/>
+    <polygon class="fond" points="605.333,256 733.333,256 732,264 604,264"/>
+    <polygon class="fond" points="602.667,272 730.667,272 729.333,280 601.333,280"/>
+  <rect class="rouge-sombre bloc" x="880" y="0" width="80" height="192"/>
+  <polygon class="or" points="920,224 936,240 920,256 904,240"/>
+</svg>
+  <div class="couv__texte">
+    <h1 class="couv__nom">DBD Patch Recap</h1>
+    <p class="couv__slogan">Ce qui a changé dans Dead by Daylight depuis votre dernière partie.</p>
+  </div>
+</div>
+</body>
+</html>
