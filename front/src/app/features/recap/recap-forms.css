@@ -1,0 +1,40 @@
+/* Compléments locaux du lot Récap : contrôles natifs absents de la charte (select, case). */
+
+.app-select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--cible-tactile);
+  padding: 0 var(--espace-3);
+  border: 1px solid var(--bordure-claire);
+  border-radius: var(--rayon-nul);
+  background: var(--fond-barre);
+  color: var(--texte);
+  font: 400 16px/24px var(--font-texte);
+}
+
+.pr-champ input:not([type='search']) {
+  padding-right: var(--espace-3);
+}
+
+.app-case {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-3);
+  min-height: var(--cible-tactile);
+  font: 400 16px/24px var(--font-texte);
+  cursor: pointer;
+}
+
+.app-case input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--rouge);
+}
+
+.app-erreur {
+  margin: 0;
+  font: 700 14px/20px var(--font-texte);
+  color: var(--texte);
+}

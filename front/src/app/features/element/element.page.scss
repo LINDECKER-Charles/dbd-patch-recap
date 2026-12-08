@@ -1,0 +1,82 @@
+// Compléments de la fiche absents de app.scss (à promouvoir si un autre écran en a besoin).
+
+.app-fiche__entete--icone {
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--espace-3);
+}
+
+.app-fiche__identite {
+  display: grid;
+  gap: var(--espace-1);
+  min-width: 0;
+
+  p {
+    margin: 0;
+  }
+}
+
+.app-proprio {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--espace-1);
+  min-height: var(--cible-tactile);
+  color: var(--texte);
+  font: 700 16px/20px var(--font-titre);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.app-texte {
+  margin: 0;
+  font: 400 15px/22px var(--font-texte);
+}
+
+.app-etat-actuel {
+  display: grid;
+  gap: var(--espace-1);
+  font: 400 15px/22px var(--font-texte);
+
+  p {
+    margin: 0;
+  }
+}
+
+.app-fiche__enfant {
+  display: grid;
+  justify-items: center;
+  justify-self: stretch;
+  gap: 6px;
+  min-height: var(--cible-tactile);
+  color: var(--texte);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.app-alias {
+  display: grid;
+  gap: var(--espace-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    gap: 2px;
+  }
+}
+
+.app-fiche__ptb {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.app-repli__compte {
+  font: 700 14px/16px var(--font-texte);
+  color: var(--texte-doux);
+}
+
+.app-historique[hidden] {
+  display: none;
+}

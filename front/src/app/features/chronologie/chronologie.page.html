@@ -1,0 +1,65 @@
+<app-barre [title]="m().title" [heading]="true" [settings]="true" />
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content />
+  </ion-refresher>
+  <app-bandeau-hors-ligne [loaded]="loaded()" [subject]="m().offlineSubject" />
+  <div class="app-lecture app-pile">
+    @if (loaded()) {
+      @if (hasPatches()) {
+        <app-barre-filtres
+          [label]="m().filterType"
+          [options]="typeOptions()"
+          [selected]="selectedTypes()"
+          (selectedChange)="onTypesChange($event)"
+          [count]="visible().length"
+          [countNoun]="common().patchNoun(visible().length)"
+          [countSuffix]="countSuffix()"
+          [clearable]="filtersActive() && visible().length > 0"
+          (cleared)="clearFilters()"
+        >
+          <app-bouton variant="quiet" [pressed]="showPtb()" (activated)="togglePtb()">
+            {{ common().showPtb }}
+          </app-bouton>
+        </app-barre-filtres>
+      }
+      @if (journal().length > 0) {
+        <div class="app-journal">
+          @for (entry of journal(); track entry.key) {
+            @if (entry.kind === 'month') {
+              <h2 class="app-mois">{{ format.monthYear(entry.date) }}</h2>
+            } @else if (entry.kind === 'patches') {
+              <ol class="pr-chrono">
+                @for (patch of entry.patches; track patch.id) {
+                  <li app-element-chronologie [patch]="patch"></li>
+                }
+              </ol>
+            } @else if (entry.kind === 'last-game') {
+              <p class="app-repere">
+                <span>{{ m().lastGameMarker }}</span>
+                <time [attr.datetime]="entry.date">{{ format.date(entry.date) }}</time>
+              </p>
+            } @else {
+              <p class="app-repere app-repere--incomplet">
+                <span>{{ m().incompleteMarker }}</span>
+              </p>
+              <p class="app-aide app-repere__aide">{{ m().incompleteHelp }}</p>
+            }
+          }
+        </div>
+      } @else if (hasPatches()) {
+        <app-etat-vide
+          [title]="m().emptyFilters"
+          [actionLabel]="common().clearAll"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-etat-vide [title]="m().empty" />
+      }
+    } @else if (error()) {
+      <app-etat-erreur [title]="m().errorTitle" (retry)="retry()" />
+    } @else {
+      <app-squelette [shapes]="skeleton" [label]="m().loading" />
+    }
+  </div>
+</ion-content>

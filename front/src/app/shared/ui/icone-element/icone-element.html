@@ -1,0 +1,18 @@
+@if (src() !== null && !failed()) {
+  <img
+    [class]="imageClass()"
+    [src]="src()"
+    [alt]="decorative() ? '' : name()"
+    [width]="pixels()"
+    [height]="pixels()"
+    loading="lazy"
+    decoding="async"
+    (error)="onError()"
+  />
+} @else if (decorative()) {
+  <span [class]="placeholderClass()" aria-hidden="true">{{ initials() }}</span>
+} @else {
+  <span [class]="placeholderClass()" role="img" [attr.aria-label]="name()" lang="en">{{
+    initials()
+  }}</span>
+}

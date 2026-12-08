@@ -1,0 +1,20 @@
+<div class="pr-role" role="radiogroup" [attr.aria-label]="groupLabel()">
+  @for (option of resolvedOptions(); track option.value; let index = $index) {
+    <button
+      #segment
+      [class]="'pr-role__opt pr-role__opt--' + option.tone"
+      role="radio"
+      type="button"
+      [attr.aria-checked]="option.value === value()"
+      [attr.lang]="option.lang ?? null"
+      [tabIndex]="option.value === focusValue() ? 0 : -1"
+      (click)="select(option.value)"
+      (keydown)="onKeydown($event, index)"
+    >
+      @if (option.imageUrl) {
+        <img [src]="option.imageUrl" alt="" width="20" height="20" />
+      }
+      {{ option.label }}
+    </button>
+  }
+</div>

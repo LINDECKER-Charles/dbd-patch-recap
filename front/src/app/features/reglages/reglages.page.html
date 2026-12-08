@@ -1,0 +1,124 @@
+<app-barre [title]="m().title" [heading]="true" backHref="/tabs/recap" />
+<ion-content>
+  <div class="app-lecture app-pile">
+    <section aria-labelledby="reglages-langue">
+      <h2 class="pr-legende app-sous-titre" id="reglages-langue">{{ m().language }}</h2>
+      <app-selecteur-role
+        [options]="languageOptions"
+        [label]="m().language"
+        [value]="language()"
+        (valueChange)="setLanguage($event)"
+      />
+    </section>
+
+    <section aria-labelledby="reglages-partie">
+      <h2 class="pr-legende app-sous-titre" id="reglages-partie">{{ m().lastGame }}</h2>
+      @if (current().lastPlayed; as lastPlayed) {
+        <p class="app-reglage__valeur">
+          <time [attr.datetime]="lastPlayed">{{ format.date(lastPlayed) }}</time>
+        </p>
+      } @else {
+        <p class="app-aide">{{ m().noLastGame }}</p>
+      }
+      <label class="pr-champ">
+        <span class="pr-champ__libelle">{{ m().lastGameInput }}</span>
+        <span class="pr-champ__boite">
+          <input
+            type="date"
+            [value]="current().lastPlayed ?? ''"
+            [max]="today"
+            aria-describedby="reglages-partie-aide"
+            (change)="setLastPlayed($event)"
+          />
+        </span>
+      </label>
+      <p class="pr-champ__aide" id="reglages-partie-aide">{{ m().lastGameHelp }}</p>
+      @if (current().lastPlayed) {
+        <div class="app-reglage__actions">
+          <app-bouton variant="quiet" (activated)="forgetLastPlayed()">{{ m().forget }}</app-bouton>
+        </div>
+      }
+    </section>
+
+    <section aria-labelledby="reglages-role">
+      <h2 class="pr-legende app-sous-titre" id="reglages-role">{{ m().defaultRole }}</h2>
+      <app-selecteur-role
+        [label]="m().defaultRole"
+        [value]="current().preferredRole"
+        (valueChange)="setRole($event)"
+      />
+      <label class="app-case">
+        <input type="checkbox" [checked]="current().showPtb" (change)="setShowPtb($event)" />
+        <span>{{ m().showPtbByDefault }}</span>
+      </label>
+    </section>
+
+    <section aria-labelledby="reglages-donnees">
+      <h2 class="pr-legende app-sous-titre" id="reglages-donnees">{{ m().offlineData }}</h2>
+      <p class="app-aide" role="status">
+        @if (cleared()) {
+          {{ m().cleared }}
+        } @else if (savedAt(); as date) {
+          {{ m().lastSaved(format.timestamp(date)) }}
+        } @else if (savedAt() === null) {
+          {{ m().nothingSaved }}
+        }
+      </p>
+      <div class="app-reglage__actions">
+        <app-bouton variant="secondary" (activated)="requestClear()">{{
+          m().clearData
+        }}</app-bouton>
+      </div>
+    </section>
+
+    <section aria-labelledby="reglages-a-propos">
+      <h2 class="pr-legende app-sous-titre" id="reglages-a-propos">{{ m().about }}</h2>
+      <p class="app-marque">{{ common().appName }}</p>
+      <p class="app-aide">{{ m().appVersion(appVersion) }}</p>
+      @let info = about();
+      @if (info.kind === 'ready') {
+        <ul class="app-reglage__infos">
+          @for (line of info.lines; track $index) {
+            <li class="app-aide">{{ line }}</li>
+          }
+        </ul>
+      } @else if (info.kind === 'loading') {
+        <p class="app-aide">{{ m().metaLoading }}</p>
+      } @else {
+        <p class="app-aide">{{ m().metaUnavailable }}</p>
+      }
+      <p class="app-aide app-mention">{{ m().legal }}</p>
+      <p class="app-aide">{{ m().sources }}</p>
+      <a class="pr-source" [href]="steamNewsUrl" target="_blank" rel="noopener noreferrer"
+        >{{ m().sourcesLink }}<app-icone name="lien" /><span class="sr-only">{{
+          common().sourceExternal
+        }}</span></a
+      >
+      <p class="app-aide">{{ m().reference }}</p>
+      <p class="app-aide">{{ m().nonCommercial }}</p>
+    </section>
+  </div>
+</ion-content>
+
+<ion-modal
+  [isOpen]="confirmOpen()"
+  [breakpoints]="[0, 0.5, 1]"
+  [initialBreakpoint]="0.5"
+  aria-labelledby="reglages-vider-titre"
+  (didDismiss)="cancelClear()"
+>
+  <ng-template>
+    <ion-content>
+      <div class="app-confirmation">
+        <h2 class="app-confirmation__titre" id="reglages-vider-titre">{{ m().clearConfirm }}</h2>
+        <p class="app-aide">{{ m().clearConfirmHelp }}</p>
+        <div class="app-reglage__actions">
+          <app-bouton variant="primary" (activated)="confirmClear()">{{
+            m().clearConfirmAction
+          }}</app-bouton>
+          <app-bouton variant="quiet" (activated)="cancelClear()">{{ m().cancel }}</app-bouton>
+        </div>
+      </div>
+    </ion-content>
+  </ng-template>
+</ion-modal>

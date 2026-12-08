@@ -1,0 +1,30 @@
+<div class="pr-chrono__date">
+  <span class="pr-version">{{ patch().version }}</span>
+  <time [attr.datetime]="patch().date">{{ date() }}</time>
+</div>
+<div class="pr-chrono__corps">
+  @if (keyart(); as src) {
+    @if (!keyartFailed()) {
+      <img
+        class="pr-chrono__visuel"
+        [src]="src"
+        alt=""
+        width="1600"
+        height="900"
+        loading="lazy"
+        decoding="async"
+        (error)="keyartFailed.set(true)"
+      />
+    }
+  }
+  <app-etiquette-patch [type]="patch().type" />
+  <h3 class="pr-chrono__nom">
+    <a
+      [routerLink]="resolvedLink().commands"
+      [queryParams]="resolvedLink().queryParams"
+      [attr.lang]="name().isContent ? 'en' : null"
+      >{{ name().text }}</a
+    >
+  </h3>
+  <p class="pr-chrono__resume">{{ summary() }}</p>
+</div>

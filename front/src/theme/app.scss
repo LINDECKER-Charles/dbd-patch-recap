@@ -1,0 +1,804 @@
+// Classes de l'application absentes de bundle.css : ajouts prescrits par la spec front (§4.2) et
+// classes de la maquette promues de mq-* en app-* (§4.6), valeurs reprises de
+// design/charte/maquette/generateur/maquette.css, écarts de la spec appliqués (44 px, 28/32).
+
+// ---------- Utilitaires ----------
+
+// Hôte des composants de la charte : le vrai élément pr-* devient l'enfant de la grille parente.
+.app-contents {
+  display: contents;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.app-ico {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+// ---------- Compléments des composants de la charte ----------
+
+// Hotfix et Bugfix gardent le rendu par défaut de .pr-patch (surface-haute, texte) : aucune règle.
+
+.pr-vide--petite {
+  width: 48px;
+  height: 48px;
+}
+
+.pr-vide--carte {
+  width: 56px;
+  height: 56px;
+}
+
+// Personnage, pouvoir et éléments neutres : carré sans découpe. Jamais de teinte de rôle.
+.pr-vide--personnage,
+.pr-vide--pouvoir,
+.pr-vide--generique {
+  clip-path: none;
+}
+
+.pr-change__icone.pr-icone--portrait {
+  object-fit: cover;
+}
+
+// Citation d'un bloc (feuille « Note d'origine ») : une ligne de note par ligne.
+.pr-ref__texte {
+  white-space: pre-line;
+}
+
+// Guillemets français à espace insécable intérieure.
+.pr-ref__texte::before {
+  content: '«\00a0';
+}
+
+.pr-ref__texte::after {
+  content: '\00a0»';
+}
+
+// L'anneau de focus des puces ne doit pas être rogné par le défilement horizontal.
+.pr-filtres {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+@media (min-width: 1024px) {
+  .pr-filtres {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+
+  .pr-recap__titre {
+    font-size: 80px;
+    line-height: 80px;
+  }
+}
+
+// Ligne de chronologie entièrement cliquable : lien étiré sur le titre.
+.pr-chrono__nom a {
+  color: inherit;
+  text-decoration: none;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
+  &:focus-visible::after {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+    box-shadow: var(--ombre-focus);
+  }
+}
+
+// Lignes d'un bloc de note (`app-lignes-note`) : contexte grisé, notes de développeur étiquetées.
+// Règles préfixées par `.app-notes` : elles l'emportent sur les `p` des conteneurs (`.app-histo p`,
+// `.pr-etapes p`), qui ne fixent que la taille du texte.
+.app-notes {
+  display: grid;
+  gap: var(--espace-1);
+
+  .app-note {
+    margin: 0;
+    padding-inline-start: calc(var(--app-profondeur, 0) * var(--espace-4));
+  }
+
+  .app-note--contexte {
+    color: var(--texte-doux);
+  }
+
+  .app-note--titre {
+    font-weight: 700;
+  }
+
+  .app-note--dev {
+    padding-inline-start: calc(var(--app-profondeur, 0) * var(--espace-4) + var(--espace-3));
+    border-inline-start: 2px solid var(--surface-haute);
+    color: var(--texte-doux);
+    font-style: italic;
+  }
+
+  .app-note__etiquette {
+    margin: var(--espace-2) 0 0;
+    font: 700 12px/16px var(--font-texte);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--texte-doux);
+  }
+
+  // Légende « annoncé pour plus tard » : avec l'écart de la grille, 8 px avant les lignes.
+  .app-differe {
+    margin: 0 0 var(--espace-1);
+    font: 700 12px/16px var(--font-texte);
+    color: var(--texte-doux);
+  }
+}
+
+// Étapes de l'état net : l'écart sous les badges que `.pr-etapes p` donnait à chaque ligne.
+.pr-etapes .app-notes {
+  margin-top: var(--espace-1);
+}
+
+.app-nom-fr {
+  display: block;
+  margin-top: 2px;
+  font: 400 14px/20px var(--font-texte);
+  color: var(--texte-doux);
+}
+
+// Source dont la note n'est plus en ligne : bouton au style du lien court.
+.app-source-bouton {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  text-align: start;
+}
+
+.app-non-documente {
+  margin: 0;
+  font: 400 14px/20px var(--font-texte);
+  color: var(--texte-doux);
+}
+
+// Champ de recherche : bouton d'effacement de 44 px à la place de la loupe.
+.pr-champ input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.app-champ__effacer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: var(--cible-tactile);
+  height: var(--cible-tactile);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--texte);
+  cursor: pointer;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+// ---------- Mise en page ----------
+
+.app-lecture {
+  max-width: var(--largeur-lecture);
+  margin-inline: auto;
+}
+
+.app-pile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-4);
+  padding: var(--espace-4) var(--espace-4) var(--espace-8);
+
+  > section {
+    display: grid;
+    gap: var(--espace-3);
+  }
+}
+
+.app-recap {
+  padding: var(--espace-6) var(--espace-4);
+
+  .pr-btn svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.app-categorie {
+  margin-top: var(--espace-4);
+}
+
+.app-cartes {
+  display: grid;
+  gap: var(--espace-3);
+}
+
+.app-titre-page {
+  margin: 0;
+  font: 700 28px/32px var(--font-titre);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.app-sous-titre {
+  margin: 0;
+}
+
+.app-nom {
+  margin: 0;
+  font: 700 18px/22px var(--font-titre);
+  overflow-wrap: anywhere;
+}
+
+.app-aide {
+  margin: 0;
+  font: 400 14px/20px var(--font-texte);
+  color: var(--texte-doux);
+}
+
+.app-portrait {
+  object-fit: cover;
+}
+
+.app-pastille {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  margin-right: var(--espace-2);
+  font: 700 12px/16px var(--font-titre);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--sur-plein);
+  background: var(--surface-haute);
+}
+
+.app-pastille--tueur {
+  background: var(--role-tueur);
+}
+
+.app-pastille--survivant {
+  background: var(--role-survivant);
+}
+
+// ---------- Barre d'app ----------
+
+.app-barre__titre {
+  margin: 0;
+  font: 700 20px/24px var(--font-titre);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.app-barre__bouton {
+  display: grid;
+  place-items: center;
+  width: var(--cible-tactile);
+  height: var(--cible-tactile);
+  margin-right: -12px;
+  border: 0;
+  background: none;
+  color: var(--texte);
+
+  .app-ico {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+ion-back-button {
+  --color: var(--texte);
+  --min-width: var(--cible-tactile);
+  --min-height: var(--cible-tactile);
+  margin-left: -12px;
+}
+
+// ---------- Filtres ----------
+
+.app-filtres {
+  display: grid;
+  gap: var(--espace-2);
+
+  .pr-legende {
+    margin: 0;
+  }
+}
+
+.app-filtres__pied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espace-2);
+  min-height: 32px;
+
+  .pr-compte {
+    margin: 0;
+  }
+}
+
+.app-filtres__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-2);
+}
+
+.app-effacer {
+  min-height: var(--cible-tactile);
+  padding: 0 var(--espace-1);
+  font-size: 14px;
+}
+
+// ---------- Galerie de filtres ----------
+
+// Mise en page de la galerie : `.pr-galerie*` de la charte (composants.css). Seule reste ici la
+// taille de l'icône d'élément dans une puce de sélection (`IconeElement`, taille `chip`).
+.app-icone--puce {
+  width: 24px;
+  height: 24px;
+  font-size: 12px;
+  line-height: 12px;
+  letter-spacing: 0;
+}
+
+// ---------- Récap ----------
+
+.app-nouveau {
+  background: var(--surface);
+}
+
+.app-nouveau__visuel {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+
+.app-nouveau__keyart {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.app-nouveau__titre {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  padding: 56px var(--espace-4) var(--espace-3);
+  background: linear-gradient(0deg, var(--fond) 0%, var(--voile) 55%, transparent);
+
+  .pr-legende {
+    margin: 0;
+    color: var(--texte);
+  }
+}
+
+.app-nouveau__nom {
+  margin: 0;
+  font: 700 30px/32px var(--font-titre);
+  text-transform: uppercase;
+}
+
+.app-nouveau__perks {
+  padding: var(--espace-2) var(--espace-4) var(--espace-4);
+  border-top: 1px solid var(--surface-haute);
+
+  .pr-legende {
+    margin: var(--espace-2) 0;
+  }
+}
+
+.app-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--espace-4);
+
+  .app-ligne + .app-ligne {
+    border-top: 1px solid var(--surface-haute);
+  }
+}
+
+.app-ligne {
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  gap: var(--espace-3);
+  align-items: center;
+  padding: var(--espace-3) 0;
+}
+
+.app-ligne__img {
+  display: block;
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+.app-ligne__texte {
+  min-width: 0;
+
+  .pr-change__type {
+    margin: 0 0 2px;
+  }
+}
+
+.app-ligne--carte {
+  padding: var(--espace-3) var(--espace-4);
+  background: var(--surface);
+}
+
+.app-rangee {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 52px));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app-perk {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+.app-repli {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-3);
+  width: 100%;
+  min-height: var(--cible-tactile);
+  padding: 0 var(--espace-4);
+  border: 0;
+  background: var(--surface);
+  color: var(--texte);
+  cursor: pointer;
+  font: 700 16px/16px var(--font-titre);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+
+  span:first-child {
+    flex: 1;
+    text-align: left;
+  }
+
+  .app-ico {
+    transition: transform 0.5s;
+  }
+
+  &[aria-expanded='true'] .app-ico {
+    transform: rotate(180deg);
+  }
+}
+
+// ---------- Chronologie ----------
+
+.app-mois {
+  margin: var(--espace-2) 0 var(--espace-3);
+  font: 700 14px/16px var(--font-titre);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--texte-doux);
+}
+
+.app-journal .pr-chrono__item {
+  padding-bottom: var(--espace-4);
+}
+
+.app-repere {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-2);
+  margin: 0 0 var(--espace-4);
+  font: 700 12px/16px var(--font-texte);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--texte-doux);
+
+  span {
+    padding: 2px 12px;
+    background: var(--rouge);
+    color: var(--sur-plein);
+    clip-path: var(--biseau);
+  }
+
+  &::after {
+    content: '';
+    flex: 1;
+    border-top: 2px dashed var(--rouge);
+  }
+}
+
+// ---------- Fiche élément ----------
+
+.app-fiche__hero {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  height: 300px;
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, var(--fond) 0%, transparent 45%);
+  }
+}
+
+.app-fiche__rendu {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: bottom;
+}
+
+.app-fiche__entete {
+  display: grid;
+  gap: var(--espace-1);
+
+  p {
+    margin: 0;
+  }
+}
+
+.app-grille-perks {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--espace-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    padding: var(--espace-3) var(--espace-1);
+    background: var(--surface);
+    text-align: center;
+    font: 700 14px/18px var(--font-titre);
+  }
+
+  .app-perk {
+    width: 64px;
+    height: 64px;
+  }
+}
+
+.app-historique {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app-histo {
+  display: grid;
+  gap: 6px;
+  padding: var(--espace-3) 0;
+  border-top: 1px solid var(--surface-haute);
+
+  time {
+    font: 700 12px/16px var(--font-texte);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--texte-doux);
+  }
+
+  p {
+    margin: 0;
+    font: 400 15px/22px var(--font-texte);
+  }
+
+  .pr-source {
+    min-height: var(--cible-tactile);
+  }
+}
+
+.app-histo__tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-2) var(--espace-3);
+
+  .pr-version {
+    font-size: 16px;
+  }
+}
+
+.app-histo--nouveau .app-histo__tete::after {
+  content: attr(data-nouveau);
+  font: 700 12px/16px var(--font-texte);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--or);
+}
+
+// ---------- Recherche ----------
+
+.app-resultats {
+  display: grid;
+  gap: var(--espace-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app-resultat {
+  display: grid;
+  grid-template-columns: 48px 1fr 16px;
+  gap: var(--espace-3);
+  align-items: center;
+  min-height: 64px;
+  padding: var(--espace-2) var(--espace-3);
+  background: var(--surface);
+  color: var(--texte);
+  text-decoration: none;
+
+  > .app-ico {
+    width: 16px;
+    height: 16px;
+    color: var(--texte-doux);
+  }
+}
+
+.app-resultat--texte {
+  grid-template-columns: 52px 1fr 16px;
+  align-items: start;
+  padding: var(--espace-3);
+
+  .pr-version {
+    font-size: 16px;
+    line-height: 24px;
+  }
+}
+
+.app-resultat__img {
+  display: block;
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+.app-resultat__texte {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  min-width: 0;
+  font: 400 15px/22px var(--font-texte);
+
+  .pr-change__type {
+    margin: 0;
+  }
+}
+
+mark {
+  background: none;
+  color: var(--or);
+  font-weight: 700;
+}
+
+// ---------- États ----------
+
+.app-squelette {
+  display: grid;
+  gap: var(--espace-4);
+}
+
+.app-sq {
+  background: var(--surface-haute);
+  animation: app-pulse 1.6s ease-in-out infinite;
+}
+
+.app-sq--titre {
+  height: 40px;
+  width: 70%;
+}
+
+.app-sq--ligne {
+  height: 16px;
+  width: 90%;
+}
+
+.app-sq--role {
+  height: var(--cible-tactile);
+}
+
+.app-sq--carte {
+  height: 150px;
+  background: var(--surface);
+}
+
+.app-sq--rangee {
+  height: 72px;
+}
+
+.app-sq--heros {
+  height: 300px;
+}
+
+@keyframes app-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.app-vide {
+  display: grid;
+  justify-items: center;
+  gap: var(--espace-3);
+  padding: var(--espace-8) var(--espace-4);
+  background: var(--surface);
+  text-align: center;
+}
+
+.app-vide__titre {
+  margin: 0;
+  font: 700 18px/24px var(--font-titre);
+}
+
+.app-vide__aide {
+  margin: 0;
+  font: 400 14px/20px var(--font-texte);
+  color: var(--texte-doux);
+}
+
+.app-bandeau {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-2);
+  margin: 0;
+  padding: 10px var(--espace-4);
+  background: var(--surface-haute);
+  font: 400 14px/20px var(--font-texte);
+}
+
+// ---------- Mouvement ----------
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}

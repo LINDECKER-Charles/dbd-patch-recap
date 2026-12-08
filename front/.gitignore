@@ -1,0 +1,14 @@
+# Dépendances et sorties de build
+node_modules/
+dist/
+.angular/
+coverage/
+tmp/
+
+# Projets natifs Capacitor (générés par `npx cap add`)
+android/
+ios/
+
+# Éditeurs
+.idea/
+*.swp

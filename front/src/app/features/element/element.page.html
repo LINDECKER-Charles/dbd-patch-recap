@@ -1,0 +1,341 @@
+<app-barre [title]="m().barTitle" [backHref]="backHref" [heading]="view() === null" />
+<ion-content>
+  @let current = state();
+  @if (current.kind === 'loading') {
+    <div class="app-lecture app-pile">
+      <app-squelette [shapes]="['title', 'line', 'line', 'card']" [label]="m().loading" />
+    </div>
+  } @else if (current.kind === 'not-found') {
+    <div class="app-lecture app-pile">
+      <app-etat-vide
+        [title]="m().notFound"
+        [actionLabel]="m().backToSearch"
+        (action)="backToSearch()"
+      />
+    </div>
+  } @else if (current.kind === 'unsaved') {
+    <div class="app-lecture app-pile">
+      <app-etat-erreur [title]="m().errorTitle" [help]="m().notSaved" (retry)="retry()" />
+    </div>
+  } @else if (current.kind === 'error') {
+    <div class="app-lecture app-pile">
+      <app-etat-erreur [title]="m().errorTitle" (retry)="retry()" />
+    </div>
+  } @else if (view(); as fiche) {
+    <app-bandeau-hors-ligne [loaded]="current.loaded" [subject]="m().offlineSubject" />
+    @if (fiche.hero; as hero) {
+      <div
+        class="app-fiche__hero"
+        aria-hidden="true"
+        [style.background-image]="
+          hero.background ? 'url(&quot;' + hero.background + '&quot;)' : null
+        "
+      >
+        @if (hero.render) {
+          <img class="app-fiche__rendu" [src]="hero.render" alt="" (error)="onHeroError()" />
+        }
+      </div>
+    }
+    <div class="app-lecture app-pile">
+      <div class="app-fiche__entete app-fiche__entete--icone">
+        <app-icone-element
+          [kind]="fiche.element.kind"
+          [name]="fiche.element.name"
+          [image]="fiche.element.icon"
+          size="grid"
+        />
+        <div class="app-fiche__identite">
+          <p class="pr-legende">
+            @if (fiche.element.role; as role) {
+              <span
+                class="app-pastille"
+                [class.app-pastille--tueur]="role === 'killer'"
+                [class.app-pastille--survivant]="role === 'survivor'"
+                >{{ labels.kind(role) }}</span
+              >
+            }
+            @if (fiche.showKind) {
+              <span>{{ fiche.typeLabel }}</span>
+            }
+          </p>
+          <h1 #heading class="app-titre-page" lang="en" tabindex="-1">{{ fiche.element.name }}</h1>
+          @if (fiche.frenchName; as nameFr) {
+            <p class="app-nom-fr">{{ nameFr }}</p>
+          }
+          @if (fiche.detail.owner; as owner) {
+            @let ownerLink = elementLink(owner);
+            <a
+              class="app-proprio"
+              [routerLink]="ownerLink.commands"
+              [queryParams]="ownerLink.queryParams"
+            >
+              <span class="sr-only">{{ m().owner }}{{ dot }}</span>
+              <span lang="en">{{ owner.name }}</span>
+              <app-icone name="chevron" />
+            </a>
+          }
+          @if (fiche.since; as date) {
+            <p class="app-aide">
+              {{ m().availableSince }} <time [attr.datetime]="date">{{ format.date(date) }}</time>
+            </p>
+          }
+        </div>
+      </div>
+
+      @if (countLine(); as line) {
+        <p class="pr-compte">
+          <strong>{{ format.number(line.count) }}</strong>
+          {{ line.label }}
+        </p>
+      }
+      @if (netLink(); as link) {
+        <a
+          class="pr-btn pr-btn--secondaire"
+          [routerLink]="link.commands"
+          [queryParams]="link.queryParams"
+        >
+          {{ interval()?.sinceLastGame ? m().seeNetStateSinceLastGame : m().seeNetStateForPeriod }}
+        </a>
+      }
+      @if (recapLink(); as link) {
+        <a
+          class="pr-btn pr-btn--secondaire"
+          [routerLink]="link.commands"
+          [queryParams]="link.queryParams"
+        >
+          {{ m().seeChangesSinceLastGame }}
+        </a>
+      }
+      @if (nothingSinceLastGame()) {
+        <p class="app-aide">{{ m().noChangeSinceLastGame }}</p>
+      }
+
+      @if (fiche.summary; as summary) {
+        <section [attr.aria-labelledby]="uid + '-resume'">
+          <h2 class="pr-legende app-sous-titre" [id]="uid + '-resume'">
+            {{ m().officialSummary }}
+          </h2>
+          <p class="app-texte" [attr.lang]="summary.lang">{{ summary.text }}</p>
+          <p class="app-aide">{{ m().officialSummarySource }}</p>
+        </section>
+      }
+
+      <section [attr.aria-labelledby]="uid + '-etat'">
+        <h2 class="pr-legende app-sous-titre" [id]="uid + '-etat'">{{ m().currentState }}</h2>
+        @if (fiche.detail.currentState; as currentState) {
+          <figure class="pr-ref">
+            <figcaption class="pr-ref__chemin">
+              <span class="pr-version">{{ currentState.patch.version }}</span>
+              <span class="pr-legende"
+                >{{ m().currentSince(currentState.patch.version) }}{{ dot
+                }}<time [attr.datetime]="currentState.patch.date">{{
+                  format.date(currentState.patch.date)
+                }}</time></span
+              >
+            </figcaption>
+            <div class="app-etat-actuel" lang="en">
+              @for (line of currentState.lines; track $index) {
+                <p>{{ line }}</p>
+              }
+            </div>
+          </figure>
+        } @else {
+          <p class="app-non-documente">
+            {{ fiche.currentStateMissing }}
+          </p>
+        }
+      </section>
+
+      @for (group of fiche.children; track group.kind) {
+        <section [attr.aria-labelledby]="uid + '-enfants-' + group.kind">
+          <h2 class="pr-legende app-sous-titre" [id]="uid + '-enfants-' + group.kind">
+            {{ m().childKind(group.kind, group.elements.length) }}
+          </h2>
+          @if (group.kind === 'perk') {
+            <ul class="app-grille-perks">
+              @for (child of group.elements; track child.key) {
+                @let childLink = elementLink(child);
+                <li>
+                  <a
+                    class="app-fiche__enfant"
+                    [routerLink]="childLink.commands"
+                    [queryParams]="childLink.queryParams"
+                  >
+                    <app-icone-element
+                      [kind]="child.kind"
+                      [name]="child.name"
+                      [image]="child.icon"
+                      size="grid"
+                    />
+                    <span lang="en">{{ child.name }}</span>
+                  </a>
+                </li>
+              }
+            </ul>
+          } @else {
+            <ul class="app-resultats">
+              @for (child of group.elements; track child.key) {
+                @let childLink = elementLink(child);
+                <li>
+                  <a
+                    class="app-resultat"
+                    [routerLink]="childLink.commands"
+                    [queryParams]="childLink.queryParams"
+                  >
+                    <app-icone-element
+                      [kind]="child.kind"
+                      [name]="child.name"
+                      [image]="child.icon"
+                      size="small"
+                    />
+                    <span class="app-resultat__texte">
+                      <span class="app-nom" lang="en">{{ child.name }}</span>
+                      <span class="pr-change__type">{{ labels.kind(child.kind) }}</span>
+                    </span>
+                    <app-icone name="chevron" />
+                  </a>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      }
+
+      @if (fiche.detail.aliases.length > 0) {
+        <section [attr.aria-labelledby]="uid + '-alias'">
+          <h2 class="pr-legende app-sous-titre" [id]="uid + '-alias'">{{ m().formerNames }}</h2>
+          <ul class="app-alias">
+            @for (alias of fiche.detail.aliases; track alias.name) {
+              <li>
+                <span class="app-nom" lang="en">{{ alias.name }}</span>
+                @if (alias.until; as until) {
+                  <span class="app-aide">{{
+                    m().formerNameUntil(format.date(until.date), until.version)
+                  }}</span>
+                }
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+      <section [attr.aria-labelledby]="uid + '-historique'">
+        <app-en-tete-categorie
+          [title]="m().history"
+          [count]="fiche.rows.length"
+          [countNoun]="common().patchNoun(fiche.rows.length)"
+          [headingId]="uid + '-historique'"
+        />
+        @if (fiche.ptbCount > 0) {
+          <p class="sr-only" aria-live="polite">
+            {{ format.number(fiche.rows.length) }} {{ common().patchNoun(fiche.rows.length) }}
+          </p>
+          <div class="app-fiche__ptb">
+            <app-bouton variant="quiet" [pressed]="showPtb()" (activated)="togglePtb()">
+              {{ showPtb() ? m().hidePtb : m().showPtb(fiche.ptbCount) }}
+            </app-bouton>
+          </div>
+        }
+        @if (fiche.rows.length === 0) {
+          <p class="app-aide">
+            {{
+              fiche.ptbCount > 0 && !showPtb()
+                ? m().historyAllPtb
+                : m().historyEmpty(fiche.detail.documentedSince)
+            }}
+          </p>
+        } @else {
+          <ol class="app-historique">
+            @for (row of fiche.rows; track row.entry.patch.id; let index = $index) {
+              @if (index === fiche.markerIndex) {
+                <ng-container *ngTemplateOutlet="marker" />
+              }
+              <li
+                class="app-histo"
+                [class.app-histo--nouveau]="row.isNew"
+                [attr.data-nouveau]="row.isNew ? m().newEntry : null"
+              >
+                <div class="app-histo__tete">
+                  <span class="pr-version">{{ row.entry.patch.version }}</span>
+                  <time [attr.datetime]="row.entry.patch.date">{{
+                    format.date(row.entry.patch.date)
+                  }}</time>
+                  <app-etiquette-patch [type]="row.entry.patch.type" />
+                  @for (nature of row.entry.natures; track nature) {
+                    <app-badge-nature [nature]="nature" />
+                  }
+                </div>
+                @for (block of row.entry.blocks; track block.id) {
+                  <app-lignes-note
+                    [lines]="block.lines"
+                    [title]="fiche.element.name"
+                    [deferred]="block.deferred"
+                  />
+                  <app-reference-source
+                    [source]="block.source"
+                    [elementName]="fiche.element.name"
+                    (archivedRequested)="openArchived(block)"
+                  />
+                }
+              </li>
+            }
+            @if (fiche.markerIndex === fiche.rows.length) {
+              <ng-container *ngTemplateOutlet="marker" />
+            }
+          </ol>
+        }
+        <ng-template #marker>
+          <li class="app-repere">
+            <span>{{
+              interval()?.sinceLastGame ? m().lastGameMarker : m().periodStartMarker
+            }}</span>
+          </li>
+        </ng-template>
+      </section>
+
+      @if (fiche.mentions.length > 0) {
+        <section>
+          <button
+            class="app-repli"
+            type="button"
+            [attr.aria-expanded]="mentionsOpen()"
+            [attr.aria-controls]="uid + '-mentions'"
+            (click)="toggleMentions()"
+          >
+            <span>{{ m().mentions }}</span>
+            <span class="app-repli__compte"
+              >{{ format.number(fiche.mentions.length)
+              }}<span class="sr-only"
+                >&nbsp;{{ m().mentionNoun(fiche.mentions.length) }}</span
+              ></span
+            >
+            <app-icone name="bas" />
+          </button>
+          <ol class="app-historique" [id]="uid + '-mentions'" [hidden]="!mentionsOpen()">
+            @for (mention of fiche.mentions; track mention.block.id) {
+              <li class="app-histo">
+                <div class="app-histo__tete">
+                  <span class="pr-version">{{ mention.patch.version }}</span>
+                  <time [attr.datetime]="mention.patch.date">{{
+                    format.date(mention.patch.date)
+                  }}</time>
+                  <app-etiquette-patch [type]="mention.patch.type" />
+                </div>
+                <app-lignes-note
+                  [lines]="mention.block.lines"
+                  [title]="fiche.element.name"
+                  [deferred]="mention.block.deferred"
+                />
+                <app-reference-source
+                  [source]="mention.block.source"
+                  (archivedRequested)="openArchived(mention.block)"
+                />
+              </li>
+            }
+          </ol>
+        </section>
+      }
+    </div>
+  }
+</ion-content>
+<app-feuille-source [content]="archived()" (closed)="archived.set(null)" />

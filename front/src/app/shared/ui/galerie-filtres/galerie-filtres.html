@@ -1,0 +1,110 @@
+<div #group class="pr-galerie" role="group" tabindex="-1" [attr.aria-labelledby]="uid + '-titre'">
+  <p class="pr-legende sr-only" [id]="uid + '-titre'">{{ m().galleryLabel }}</p>
+  @for (view of views(); track view.row.kind) {
+    <div class="pr-galerie__rangee">
+      <div class="pr-galerie__tete">
+        <p class="pr-legende" [id]="view.id + '-titre'">
+          {{ labels.kindPlural(view.row.kind) }}
+          @if (view.changed > 0) {
+            <span class="pr-galerie__compte">{{ format.number(view.changed) }}</span>
+          }
+          @if (view.fixOnly > 0) {
+            <span class="pr-galerie__seuls">
+              {{ g().fixOnlyCount(format.number(view.fixOnly), view.changed === 0) }}</span
+            >
+          }
+        </p>
+        @if (view.foldable) {
+          <button
+            class="pr-btn pr-btn--discret app-effacer"
+            type="button"
+            [attr.aria-controls]="view.id"
+            [attr.aria-expanded]="view.expanded"
+            (click)="toggleRow(view.row.kind)"
+          >
+            {{
+              view.expanded ? m().galleryShowLess : m().galleryShowAll(format.number(view.total))
+            }}
+          </button>
+        }
+      </div>
+      <div
+        class="pr-galerie__entrees"
+        role="group"
+        [id]="view.id"
+        [attr.aria-labelledby]="view.id + '-titre'"
+      >
+        @for (facet of view.facets; track facet.element.key; let index = $index) {
+          @if (index === view.boundary) {
+            <span class="pr-galerie__repere" aria-hidden="true">{{ g().fixOnlyMarker }}</span>
+          }
+          <button
+            class="pr-galerie__entree"
+            [class.pr-galerie__entree--seuls]="facet.changes === 0"
+            type="button"
+            [attr.tabindex]="facet.element.key === view.tabStop ? 0 : -1"
+            [attr.aria-pressed]="selectedKeys().has(facet.element.key)"
+            [title]="facet.element.name"
+            (click)="toggled.emit(facet.element.key)"
+            (focus)="focused(view.row.kind, facet.element.key, $event)"
+            (keydown)="move($event, index)"
+          >
+            <span class="pr-galerie__visuel">
+              <app-icone-element
+                [kind]="facet.element.kind"
+                [name]="facet.element.name"
+                [image]="facet.element.icon"
+                size="small"
+              />
+              @if (facet.changes > 0) {
+                <span class="pr-galerie__badge" aria-hidden="true">{{
+                  format.number(facet.changes)
+                }}</span>
+              }
+            </span>
+            <span class="sr-only">{{ m().galleryFilterOn }}&nbsp;</span>
+            <span class="pr-galerie__nom" lang="en">{{ facet.element.name }}</span>
+            <span class="sr-only">{{ countLabel(facet) }}</span>
+          </button>
+        }
+      </div>
+    </div>
+  }
+  <!-- Réservée dès le premier rendu, à hauteur fixe : un choix n'insère rien sous le doigt. -->
+  <div class="pr-galerie__selection">
+    @if (selection().length > 0) {
+      <div #defile class="pr-galerie__defile">
+        <ul class="pr-galerie__puces" [attr.aria-label]="m().gallerySelection">
+          @for (chosen of selection(); track chosen.key; let index = $index) {
+            <li>
+              <button
+                #chip
+                class="pr-puce pr-galerie__puce"
+                type="button"
+                (click)="remove(chosen.key, index)"
+              >
+                @if (chosen.element; as element) {
+                  <app-icone-element
+                    [kind]="element.kind"
+                    [name]="element.name"
+                    [image]="element.icon"
+                    size="chip"
+                  />
+                }
+                <span class="sr-only">{{ m().galleryRemove }}&nbsp;</span>
+                <span lang="en">{{ chosen.label }}</span>
+                <app-icone name="fermer" />
+              </button>
+            </li>
+          }
+        </ul>
+        <button class="pr-btn pr-btn--discret app-effacer" type="button" (click)="clear()">
+          {{ m().clearAll }}<span class="sr-only">{{ m().galleryClearSuffix }}</span>
+        </button>
+      </div>
+      <ng-content select="[galerieAction]" />
+    } @else {
+      <p class="pr-galerie__aide">{{ g().selectionHint }}</p>
+    }
+  </div>
+</div>

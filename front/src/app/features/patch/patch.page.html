@@ -1,0 +1,143 @@
+<app-barre [title]="m().barTitle" [backHref]="backHref" [heading]="detail() === null" />
+<ion-content>
+  <app-bandeau-hors-ligne [loaded]="loaded()" [subject]="m().offlineSubject" />
+  <div class="app-lecture app-pile">
+    @if (detail(); as detail) {
+      <header class="app-patch-entete">
+        <div class="app-patch-type"><app-etiquette-patch [type]="detail.patch.type" /></div>
+        <p class="app-patch-date">
+          <span class="pr-version">{{ detail.patch.version }}</span>
+          <time [attr.datetime]="detail.patch.date">{{ dateLabel() }}</time>
+        </p>
+        @if (name(); as title) {
+          <h1 class="app-titre-page" tabindex="-1" [attr.lang]="title.isContent ? 'en' : null">
+            {{ title.text }}
+          </h1>
+        }
+        @if (keyart(); as src) {
+          @if (!keyartFailed()) {
+            <img
+              class="app-patch-keyart"
+              [src]="src"
+              alt=""
+              width="1600"
+              height="900"
+              decoding="async"
+              (error)="keyartFailed.set(true)"
+            />
+          }
+        }
+        <p class="app-aide">{{ summary() }}</p>
+      </header>
+
+      @if (!detail.patch.complete) {
+        <p class="app-bandeau">{{ m().incomplete }}</p>
+      }
+
+      @if (related(); as relation) {
+        @if (relation.warning) {
+          <p class="app-bandeau">{{ m().ptbWarning }}</p>
+        }
+        @if (relation.link; as link) {
+          <p class="app-patch-liens">
+            <a
+              class="pr-btn pr-btn--discret"
+              [routerLink]="link.commands"
+              [queryParams]="link.queryParams"
+              >{{ relation.label }}</a
+            >
+          </p>
+        }
+      }
+
+      @if (notes().length > 0) {
+        <section [attr.aria-labelledby]="uid + '-notes'">
+          <h2 class="pr-legende app-patch-titre-section" [id]="uid + '-notes'">
+            {{ m().notesTitle }}
+          </h2>
+          @for (note of notes(); track note.id) {
+            <div class="app-patch-note" [id]="note.anchorId" tabindex="-1">
+              <p class="app-aide">{{ note.kind }}</p>
+              <app-reference-source variant="block" [source]="note.source" [quote]="note.title" />
+            </div>
+          }
+        </section>
+      }
+
+      @for (part of partModels(); track part.key) {
+        @if (part.kind === 'open') {
+          <section
+            class="app-categorie"
+            [attr.aria-labelledby]="part.blockCount > 0 ? part.headingId : null"
+          >
+            @if (part.blockCount > 0) {
+              <app-en-tete-categorie
+                [title]="labels.category(part.category)"
+                [count]="part.blockCount"
+                [countNoun]="countNoun(part)"
+                [headingId]="part.headingId"
+              />
+            }
+            <app-patch-sections
+              [sections]="part.models"
+              [target]="changement()"
+              (archivedSourceRequested)="showNote($event)"
+            />
+          </section>
+        } @else {
+          <section>
+            <h2 class="app-repli-titre" [id]="part.headingId">
+              <button
+                class="app-repli"
+                type="button"
+                [attr.aria-expanded]="isExpanded(part.key)"
+                [attr.aria-controls]="part.contentId"
+                (click)="toggle(part.key)"
+              >
+                <span>{{ roleLabel(part.role) }}</span>&ngsp;<span class="pr-section__compte"
+                  >{{ format.number(part.blockCount)
+                  }}<span class="sr-only">&nbsp;{{ countNoun(part) }}</span></span
+                >
+                <app-icone name="bas" />
+              </button>
+            </h2>
+            <div class="app-repli__contenu" [id]="part.contentId" [hidden]="!isExpanded(part.key)">
+              @if (isExpanded(part.key)) {
+                <app-patch-sections
+                  [sections]="part.models"
+                  [target]="changement()"
+                  (archivedSourceRequested)="showNote($event)"
+                />
+              }
+            </div>
+          </section>
+        }
+      } @empty {
+        <p class="app-aide">{{ m().noChanges }}</p>
+      }
+
+      @if (neighbours().length > 0) {
+        <nav class="app-voisins" [attr.aria-label]="m().neighbours">
+          @for (neighbour of neighbours(); track neighbour.id) {
+            <a
+              class="pr-btn pr-btn--discret"
+              [routerLink]="neighbour.link.commands"
+              [queryParams]="neighbour.link.queryParams"
+              >{{ neighbour.label }}{{ dot }}{{ neighbour.version }}</a
+            >
+          }
+        </nav>
+      }
+    } @else if (notFound()) {
+      <app-etat-vide
+        [title]="m().notFound"
+        [actionLabel]="m().backToTimeline"
+        (action)="backToTimeline()"
+      />
+    } @else if (error()) {
+      <app-etat-erreur [title]="m().errorTitle" (retry)="retry()" />
+    } @else {
+      <app-squelette [shapes]="skeleton" [label]="m().loading" />
+    }
+  </div>
+</ion-content>
