@@ -1,0 +1,436 @@
+{
+  "format": 2,
+  "description": "Corrections du referentiel appliquees par build_catalog_seed.py apres extraction de dbd-assets. elements : cle inchangee, l'ancien nom devient un alias ; releaseDate corrige la date d'un personnage dont la fiche officielle porte celle d'une reedition (son pouvoir et ses perks la suivent). additions : elements absents du site officiel (licences retirees de ses fiches, perks generales sans proprietaire), noms et metadonnees seulement, aucun visuel ; noms actuels (les anciens noms viennent des renommages annonces par les notes). Sources : le fonds dbd-assets et les notes Steam, citees dans reason.",
+  "elements": {
+    "killer:dracula": {
+      "name": "The Dark Lord",
+      "aliases": [
+        "Dracula"
+      ],
+      "reason": "Nom de killer employe par les notes de patch (The Dark Lord) ; Dracula est le nom du personnage."
+    },
+    "killer:the-terrifier": {
+      "name": "The Terrifier",
+      "aliases": [
+        "Terrifier",
+        "Art the Clown"
+      ],
+      "reason": "Les notes 10.3.x ecrivent The Terrifier ; Art the Clown est le nom du personnage."
+    },
+    "survivor:michonne": {
+      "aliases": [
+        "Michonne Grimes"
+      ],
+      "reason": "Les notes 9.1.0 annoncent « NEW SURVIVOR: Michonne Grimes »."
+    },
+    "killer:the-trickster": {
+      "releaseDate": "2021-03-30",
+      "reason": "Fiche officielle datee de la reedition All-Kill: Comeback (9.5.0, 2026-03-17) ; sortie d'origine : annonce Steam « The All-Kill Chapter is Now Available on Steam » du 2021-03-30 (personnage deja cite par « 4.6.0 | Player Test Build », 2021-03-02)."
+    },
+    "survivor:yun-jin-lee": {
+      "releaseDate": "2021-03-30",
+      "reason": "Fiche officielle datee de la reedition All-Kill: Comeback (9.5.0, 2026-03-17) ; sortie d'origine : annonce Steam « The All-Kill Chapter is Now Available on Steam » du 2021-03-30 (personnage deja cite par « 4.6.0 | Player Test Build », 2021-03-02)."
+    }
+  },
+  "additions": [
+    {
+      "key": "killer:the-shape",
+      "kind": "killer",
+      "name": "The Shape",
+      "role": "killer",
+      "inclusion": "franchiseDLC",
+      "aliases": [
+        "Shape",
+        "Michael Myers"
+      ],
+      "reason": "Chapitre Halloween (1.2.0) ; sans fiche officielle (retire de la boutique en 9.4.0). Notes : « The Shape - Basekit », « Killer Rework - The Shape » (9.2.0)."
+    },
+    {
+      "key": "power:the-shape",
+      "kind": "power",
+      "name": "Evil Within",
+      "role": "killer",
+      "ownerKey": "killer:the-shape",
+      "inclusion": "franchiseDLC",
+      "reason": "Pouvoir cite par les notes (« Evil Within I movement speed », 8.4.0)."
+    },
+    {
+      "key": "perk:keep-them-waiting",
+      "kind": "perk",
+      "name": "Keep Them Waiting",
+      "role": "killer",
+      "ownerKey": "killer:the-shape",
+      "inclusion": "franchiseDLC",
+      "reason": "Save the Best for Last, renomme en 9.4.0 (« Save the Best for Last is now Keep Them Waiting »)."
+    },
+    {
+      "key": "perk:see-how-they-run",
+      "kind": "perk",
+      "name": "See How They Run",
+      "role": "killer",
+      "ownerKey": "killer:the-shape",
+      "inclusion": "franchiseDLC",
+      "reason": "Play With Your Food, renomme en 9.4.0."
+    },
+    {
+      "key": "perk:cull-the-weak",
+      "kind": "perk",
+      "name": "Cull the Weak",
+      "role": "killer",
+      "ownerKey": "killer:the-shape",
+      "inclusion": "franchiseDLC",
+      "reason": "Dying Light, renomme en 9.4.0."
+    },
+    {
+      "key": "survivor:laurie-strode",
+      "kind": "survivor",
+      "name": "Laurie Strode",
+      "role": "survivor",
+      "inclusion": "franchiseDLC",
+      "reason": "Chapitre Halloween (1.2.0) ; sans fiche officielle (retiree de la boutique en 9.4.0)."
+    },
+    {
+      "key": "perk:down-to-the-last",
+      "kind": "perk",
+      "name": "Down to the Last",
+      "role": "survivor",
+      "ownerKey": "survivor:laurie-strode",
+      "inclusion": "franchiseDLC",
+      "reason": "Sole Survivor, renomme en 9.4.0 ; note 10.2.0 « Down to the Last [Sole Survivor] (Rework) »."
+    },
+    {
+      "key": "perk:bound-by-obsession",
+      "kind": "perk",
+      "name": "Bound by Obsession",
+      "role": "survivor",
+      "ownerKey": "survivor:laurie-strode",
+      "inclusion": "franchiseDLC",
+      "reason": "Object of Obsession, renomme en 9.4.0."
+    },
+    {
+      "key": "perk:will-to-live",
+      "kind": "perk",
+      "name": "Will to Live",
+      "role": "survivor",
+      "ownerKey": "survivor:laurie-strode",
+      "inclusion": "franchiseDLC",
+      "reason": "Decisive Strike, renomme en 9.4.0."
+    },
+    {
+      "key": "killer:the-cenobite",
+      "kind": "killer",
+      "name": "The Cenobite",
+      "role": "killer",
+      "inclusion": "franchiseDLC",
+      "aliases": [
+        "Cenobite",
+        "Pinhead"
+      ],
+      "reason": "Chapitre Hellraiser (5.2.0, « Added an new Killer - The Cenobite ») ; sans fiche officielle ; ses perks deviennent generiques et sont renommes en 9.0.0."
+    },
+    {
+      "key": "power:the-cenobite",
+      "kind": "power",
+      "name": "Summons of Pain",
+      "role": "killer",
+      "ownerKey": "killer:the-cenobite",
+      "inclusion": "franchiseDLC",
+      "reason": "Pouvoir cite par les notes (« after using Summons of Pain », 5.2.1)."
+    },
+    {
+      "key": "perk:no-holds-barred",
+      "kind": "perk",
+      "name": "No Holds Barred",
+      "role": "killer",
+      "ownerKey": "killer:the-cenobite",
+      "inclusion": "franchiseDLC",
+      "reason": "Deadlock, renomme en 9.0.0 (« Deadlock is now No Holds Barred »)."
+    },
+    {
+      "key": "perk:hex-fortune-s-fool",
+      "kind": "perk",
+      "name": "Hex: Fortune's Fool",
+      "role": "killer",
+      "ownerKey": "killer:the-cenobite",
+      "inclusion": "franchiseDLC",
+      "reason": "Hex: Plaything, renomme en 9.0.0."
+    },
+    {
+      "key": "perk:scourge-hook-weeping-wounds",
+      "kind": "perk",
+      "name": "Scourge Hook: Weeping Wounds",
+      "role": "killer",
+      "ownerKey": "killer:the-cenobite",
+      "inclusion": "franchiseDLC",
+      "reason": "Scourge Hook: Gift of Pain, renomme en 9.0.0."
+    },
+    {
+      "key": "killer:the-good-guy",
+      "kind": "killer",
+      "name": "The Good Guy",
+      "role": "killer",
+      "inclusion": "franchiseDLC",
+      "aliases": [
+        "Good Guy",
+        "Chucky",
+        "Charles Lee Ray"
+      ],
+      "reason": "Chapitre Chucky (7.4.0, « New Killer - The Good Guy ») ; sans fiche officielle. Cle identique a l'element decouvert, promu au chargement."
+    },
+    {
+      "key": "power:the-good-guy",
+      "kind": "power",
+      "name": "Playtime's Over",
+      "role": "killer",
+      "ownerKey": "killer:the-good-guy",
+      "inclusion": "franchiseDLC",
+      "reason": "Les notes 7.4.0 titrent « Killer Power » sans le nommer (Hidey-Ho Mode, Scamper, Slice & Dice) ; nom du pouvoir en jeu."
+    },
+    {
+      "key": "perk:hex-two-can-play",
+      "kind": "perk",
+      "name": "Hex: Two Can Play",
+      "role": "killer",
+      "ownerKey": "killer:the-good-guy",
+      "inclusion": "franchiseDLC",
+      "reason": "Perk de The Good Guy (7.4.0)."
+    },
+    {
+      "key": "perk:friends-til-the-end",
+      "kind": "perk",
+      "name": "Friends 'Til the End",
+      "role": "killer",
+      "ownerKey": "killer:the-good-guy",
+      "inclusion": "franchiseDLC",
+      "reason": "Perk de The Good Guy (7.4.0)."
+    },
+    {
+      "key": "perk:batteries-included",
+      "kind": "perk",
+      "name": "Batteries Included",
+      "role": "killer",
+      "ownerKey": "killer:the-good-guy",
+      "inclusion": "franchiseDLC",
+      "reason": "Perk de The Good Guy (7.4.0)."
+    },
+    {
+      "key": "perk:dark-sense",
+      "kind": "perk",
+      "name": "Dark Sense",
+      "role": "survivor",
+      "inclusion": "baseGame",
+      "reason": "Perk generale (sans proprietaire), absente des fiches personnage du site officiel ; notes Steam : « Features > Survivor Perks > Dark Sense » (6.1.0 PTB)."
+    },
+    {
+      "key": "perk:deja-vu",
+      "kind": "perk",
+      "name": "Déjà Vu",
+      "role": "survivor",
+      "inclusion": "baseGame",
+      "reason": "Perk generale (sans proprietaire), absente des fiches personnage du site officiel ; notes Steam : « Features > Survivor Perks > Déjà Vu » (6.1.0 PTB)."
+    },
+    {
+      "key": "perk:hope",
+      "kind": "perk",
+      "name": "Hope",
+      "role": "survivor",
+      "inclusion": "baseGame",
+      "reason": "Perk generale (sans proprietaire), absente des fiches personnage du site officiel ; notes Steam : « Features > Survivor Perks > Hope » (6.1.0 PTB)."
+    },
+    {
+      "key": "perk:kindred",
+      "kind": "perk",
+      "name": "Kindred",
+      "role": "survivor",
+      "inclusion": "baseGame",
+      "reason": "Perk generale (sans proprietaire), absente des fiches personnage du site officiel ; notes Steam : « Content > Survivor Perk Updates > Kindred » (10.2.0 PTB)."
+    },
+    {
+      "key": "perk:lightweight",
+      "kind": "perk",
+      "name": "Lightweight",
+      "role": "survivor",
+      "inclusion": "baseGame",
+      "reason": "Perk generale (sans proprietaire), absente des fiches personnage du site officiel ; notes Steam : « Features > Survivor Perks > Lightweight » (6.1.0 PTB)."
+    },
+    {
+      "key": "perk:no-one-left-behind",
+      "kind": "perk",
+      "name": "No One Left Behind",
+      "role": "survivor",
+      "inclusion": "baseGame",
+      "reason": "Perk generale (sans proprietaire), absente des fiches personnage du site officiel ; notes Steam : « Features > Survivor Perks > No One Left Behind » (6.1.0 PTB)."
+    },
+    {
+      "key": "perk:plunderer-s-instinct",
+      "kind": "perk",
+      "name": "Plunderer's Instinct",
+      "role": "survivor",
+      "inclusion": "baseGame",
+      "reason": "Perk generale (sans proprietaire), absente des fiches personnage du site officiel ; notes Steam : « Content > Survivor Perk Updates > Plunderer's Instinct » (8.4.0 PTB)."
+    },
+    {
+      "key": "perk:premonition",
+      "kind": "perk",
+      "name": "Premonition",
+      "role": "survivor",
+      "inclusion": "baseGame",
+      "reason": "Perk generale (sans proprietaire), absente des fiches personnage du site officiel ; notes Steam : « Content > Survivor Perk Updates > Premonition (Rework) » (10.2.0 PTB)."
+    },
+    {
+      "key": "perk:resilience",
+      "kind": "perk",
+      "name": "Resilience",
+      "role": "survivor",
+      "inclusion": "baseGame",
+      "reason": "Perk generale (sans proprietaire), absente des fiches personnage du site officiel ; notes Steam : « Content > Survivor Perk Updates > Resilience » (10.2.0 PTB)."
+    },
+    {
+      "key": "perk:slippery-meat",
+      "kind": "perk",
+      "name": "Slippery Meat",
+      "role": "survivor",
+      "inclusion": "baseGame",
+      "reason": "Perk generale (sans proprietaire), absente des fiches personnage du site officiel ; notes Steam : « Content > Survivor Perk Updates > Slippery Meat (Rework) » (10.2.0 PTB)."
+    },
+    {
+      "key": "perk:small-game",
+      "kind": "perk",
+      "name": "Small Game",
+      "role": "survivor",
+      "inclusion": "baseGame",
+      "reason": "Perk generale (sans proprietaire), absente des fiches personnage du site officiel ; notes Steam : « Content > Survivor Perk Updates > Small Game (Rework) » (10.2.0 PTB)."
+    },
+    {
+      "key": "perk:spine-chill",
+      "kind": "perk",
+      "name": "Spine Chill",
+      "role": "survivor",
+      "inclusion": "baseGame",
+      "reason": "Perk generale (sans proprietaire), absente des fiches personnage du site officiel ; notes Steam : « Features > Survivor Perks > Spine Chill » (6.1.0 PTB)."
+    },
+    {
+      "key": "perk:this-is-not-happening",
+      "kind": "perk",
+      "name": "This Is Not Happening",
+      "role": "survivor",
+      "inclusion": "baseGame",
+      "reason": "Perk generale (sans proprietaire), absente des fiches personnage du site officiel ; notes Steam : « Content > Survivor Perk Updates > This is Not Happening (Rework) » (10.2.0)."
+    },
+    {
+      "key": "perk:we-ll-make-it",
+      "kind": "perk",
+      "name": "We'll Make It",
+      "role": "survivor",
+      "inclusion": "baseGame",
+      "reason": "Perk generale (sans proprietaire), absente des fiches personnage du site officiel ; notes Steam : « Content > Survivor Perk Updates > We'll Make It » (10.2.0 PTB)."
+    },
+    {
+      "key": "perk:bitter-murmur",
+      "kind": "perk",
+      "name": "Bitter Murmur",
+      "role": "killer",
+      "inclusion": "baseGame",
+      "reason": "Perk generale (sans proprietaire), absente des fiches personnage du site officiel ; notes Steam : « Content > Killer Perk Updates > Bitter Murmur » (10.2.0 PTB)."
+    },
+    {
+      "key": "perk:deerstalker",
+      "kind": "perk",
+      "name": "Deerstalker",
+      "role": "killer",
+      "inclusion": "baseGame",
+      "reason": "Perk generale (sans proprietaire), absente des fiches personnage du site officiel ; notes Steam : « Content Updates > Killer Perk Updates > Deerstalker (Rework) » (9.2.0 PTB)."
+    },
+    {
+      "key": "perk:distressing",
+      "kind": "perk",
+      "name": "Distressing",
+      "role": "killer",
+      "inclusion": "baseGame",
+      "reason": "Perk generale (sans proprietaire), absente des fiches personnage du site officiel ; notes Steam : « Killer Perk Updates > Distressing » (8.4.0)."
+    },
+    {
+      "key": "perk:hex-no-one-escapes-death",
+      "kind": "perk",
+      "name": "Hex: No One Escapes Death",
+      "role": "killer",
+      "inclusion": "baseGame",
+      "reason": "Perk generale (sans proprietaire), absente des fiches personnage du site officiel ; notes Steam : « Features > Killer Perks > Hex: No One Escapes Death » (6.1.0 PTB)."
+    },
+    {
+      "key": "perk:hex-thrill-of-the-hunt",
+      "kind": "perk",
+      "name": "Hex: Thrill of the Hunt",
+      "role": "killer",
+      "inclusion": "baseGame",
+      "reason": "Perk generale (sans proprietaire), absente des fiches personnage du site officiel ; notes Steam : « Killer Perk Updates > Hex: Thrill of the Hunt » (8.4.0)."
+    },
+    {
+      "key": "perk:insidious",
+      "kind": "perk",
+      "name": "Insidious",
+      "role": "killer",
+      "inclusion": "baseGame",
+      "reason": "Perk generale (sans proprietaire), absente des fiches personnage du site officiel ; notes Steam : « Content > Killer Perk Updates > Insidious » (10.2.0 PTB)."
+    },
+    {
+      "key": "perk:iron-grasp",
+      "kind": "perk",
+      "name": "Iron Grasp",
+      "role": "killer",
+      "inclusion": "baseGame",
+      "reason": "Perk generale (sans proprietaire), absente des fiches personnage du site officiel ; notes Steam : « Content > Killer Perk Updates > Iron Grasp » (10.2.0 PTB)."
+    },
+    {
+      "key": "perk:scourge-hook-monstrous-shrine",
+      "kind": "perk",
+      "name": "Scourge Hook: Monstrous Shrine",
+      "role": "killer",
+      "inclusion": "baseGame",
+      "aliases": [
+        "Monstrous Shrine"
+      ],
+      "reason": "Perk generale (sans proprietaire), absente des fiches personnage du site officiel ; notes Steam : « Killer Perks > Monstrous Shrine : Reworked - This perk is now Scourge Hook: Monstrous Shrine » (6.1.0 PTB) ; l'ancien nom reste un alias."
+    },
+    {
+      "key": "perk:shattered-hope",
+      "kind": "perk",
+      "name": "Shattered Hope",
+      "role": "killer",
+      "inclusion": "baseGame",
+      "reason": "Perk generale (sans proprietaire), absente des fiches personnage du site officiel ; notes Steam : « Content > Killer Perk Updates > Shattered Hope (Rework) » (10.2.0 PTB) ; « Killer Perk \"Shattered Hope\" [...] searching for \"General\" » (8.6.0 PTB)."
+    },
+    {
+      "key": "perk:sloppy-butcher",
+      "kind": "perk",
+      "name": "Sloppy Butcher",
+      "role": "killer",
+      "inclusion": "baseGame",
+      "reason": "Perk generale (sans proprietaire), absente des fiches personnage du site officiel ; notes Steam : « the Wraith performed a Surprise attack using the Sloppy Butcher perk » (3.1.1) ; « Mangled Update > Affected Perks » (7.6.0)."
+    },
+    {
+      "key": "perk:spies-from-the-shadows",
+      "kind": "perk",
+      "name": "Spies from the Shadows",
+      "role": "killer",
+      "inclusion": "baseGame",
+      "reason": "Perk generale (sans proprietaire), absente des fiches personnage du site officiel ; notes Steam : « Content > Killer Perk Updates > Spies from the Shadows » (10.2.0 PTB)."
+    },
+    {
+      "key": "perk:unrelenting",
+      "kind": "perk",
+      "name": "Unrelenting",
+      "role": "killer",
+      "inclusion": "baseGame",
+      "reason": "Perk generale (sans proprietaire), absente des fiches personnage du site officiel ; notes Steam : « Content > Killer Perk Updates > Unrelenting » (10.2.0 PTB)."
+    },
+    {
+      "key": "perk:whispers",
+      "kind": "perk",
+      "name": "Whispers",
+      "role": "killer",
+      "inclusion": "baseGame",
+      "reason": "Perk generale (sans proprietaire), absente des fiches personnage du site officiel ; notes Steam : « Content > Killer Perk Updates > Whispers » (10.2.0 PTB)."
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+ "gid": "1847920302235142",
+ "title": "10.2.2a Backend Bugfix Patch",
+ "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1847920302235142",
+ "is_external_url": true,
+ "author": "Goblin_BHVR",
+ "contents": "[p][img src=\"{STEAM_CLAN_IMAGE}/11814497/4cece1713e8e1a400f43501edd0c67daa8547122.png\"][/img][/p][p]Last week, we introduced the Backend Tunables system as a way to get small balance changes in your hands quicker without having to wait for patch releases. We mentioned having changes planned for a number of Killers and today, we're putting this system to use with some adjustment to The Executioner and The Good Guy.[/p][p] [/p][p][b]The Executioner[/b]:[/p][list][*][p]Decreased the time to activate Rites of Judgment to 0.8s [i](was 1s)[/i][/p][/*][*][p]Increased the time to cancel Rites of Judgment to 1.2s [i](was 1s)[/i][/p][/*][*][p]Decreased the maximum charges for Rites of Judgment to 8 [i](was 10)[/i][/p][/*][*][p]Increased the Rites of Judgment recharge rate to 0.5 charges/s [i](was 0.25 c/s)[/i][/p][/*][*][p]Decreased Punishment of the Damned's initial spawn delay to 0.25s [i](was 0.267s)[/i][/p][/*][*][p]Decreased the delay between each segment of Punishment of the Damned to 0.001s [i](was 0.033s)[/i][/p][/*][*][p]Increased each segment's lifetime to 0.3s [i](was 0.18s)[/i][/p][/*][*][p]Increased Punishment of the Damned's maximum range to 16m [i](was 10m)[/i][/p][/*][/list][p][i]Dev note: Overall, our goal is to make The Executioner feel snappier when using his power, while also giving him more range to help promote those awesome plays.[/i][/p][p] [/p][p][b]The Good Guy[/b]:[/p][list][*][p]Decreased Hidey-Ho mode's cooldown to 10s [i](was 12s)[/i][/p][/*][*][p]Decreased the time to vault during Slice & Dice to 0.8s[i] (was 1s)[/i][/p][/*][*][p]Increased the maximum Slice & Dice time to 2s [i](was 1.8s)[/i][/p][/*][/list][p][i]Dev note: We felt that The Good Guy could use a little bit of a boost to his lethality while in power, so we've made some adjustments to put him in a better place for the long term.[/i][/p][p] [/p][p]As a reminder, this update does not require a download of any new content, however players will need to restart their game for the changes to take effect.[/p]",
+ "feedlabel": "Community Announcements",
+ "date": 1793286360,
+ "feedname": "steam_community_announcements",
+ "feed_type": 1,
+ "appid": 381210,
+ "tags": [
+  "patchnotes"
+ ]
+}
