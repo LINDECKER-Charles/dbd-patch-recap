@@ -1,0 +1,54 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+[*.{cs,csproj,sln,props,targets}]
+indent_size = 4
+
+[*.cs]
+# Ces regles ne sont pas decoratives : EnforceCodeStyleInBuild les remonte en
+# warnings, et TreatWarningsAsErrors les transforme en echecs de build.
+dotnet_sort_system_directives_first = true
+dotnet_separate_import_directive_groups = false
+csharp_new_line_before_open_brace = all
+csharp_style_namespace_declarations = file_scoped:warning
+csharp_style_prefer_primary_constructors = false:suggestion
+csharp_prefer_braces = true:warning
+csharp_style_var_when_type_is_apparent = true:suggestion
+dotnet_style_require_accessibility_modifiers = for_non_interface_members:warning
+dotnet_style_qualification_for_field = false:warning
+dotnet_style_qualification_for_property = false:warning
+dotnet_style_qualification_for_method = false:warning
+dotnet_style_qualification_for_event = false:warning
+dotnet_style_readonly_field = true:warning
+dotnet_diagnostic.IDE0005.severity = warning
+dotnet_diagnostic.IDE0161.severity = warning
+
+# Migrations EF Core — code d'echafaudage regenere par `dotnet ef`. Les seules
+# normalisations manuelles admises sont le namespace file-scoped et la suppression des
+# using inutiles ; exiger en plus des champs `static readonly` pour les tableaux de noms
+# de colonnes (CA1861) obligerait a retoucher chaque migration a chaque generation, pour
+# un gain d'allocation nul dans du code execute une fois par deploiement.
+[**/Persistence/Migrations/*.cs]
+dotnet_diagnostic.CA1861.severity = none
+# DBD Patch Recap : le code genere reste tel que `dotnet ef` le produit (namespace en bloc,
+# using redondants) ; aucune retouche manuelle apres `migrations add`.
+generated_code = true
+
+[*.{md,markdown}]
+trim_trailing_whitespace = false
+
+[*.{yml,yaml}]
+indent_size = 2
+
+[*.sh]
+end_of_line = lf
+
+[Makefile]
+indent_style = tab

@@ -1,0 +1,14 @@
+# Dotenv reels : jamais versionnes, ils vivent dans le coffre (projet dbd-auto-recap-patch).
+.env
+.env.staging
+.env.prod
+.env.test
+!.env*.example
+
+# Certificats et cles : jamais dans le depot.
+*.pfx
+*.pem
+*.key
+
+# Caches Python des scripts de livraison.
+__pycache__/
