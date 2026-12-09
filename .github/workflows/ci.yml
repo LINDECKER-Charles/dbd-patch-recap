@@ -6,6 +6,7 @@ name: CI/CD
 #   push dev  -> _tests -> merge dev->test -> _build (api, worker, web par digest)
 #             -> _deploy STAGING -> mark-staging (:staging = digests valides en staging)
 #                                -> _desktop staging (prerelease GitHub `desktop-staging`)
+#                                -> _apk staging (prerelease GitHub `apk-staging`, Android de test)
 #   merge manuel test->main -> push main
 #             -> _promote (digests de :staging, sans rebuild, refus si main differe du valide)
 #             -> _deploy PROD -> mark-prod (:prod = digests livres en prod)
@@ -128,6 +129,20 @@ jobs:
     secrets:
       ENV_FILE: ${{ secrets.ENV_STAGING }}
       SIGNING_ENV_FILE: ${{ secrets.DESKTOP_SIGNING_ENV_STAGING }}
+
+  # APK Android de test du meme commit, apres le meme deploiement, publie sur ce depot public.
+  # Canal staging seulement : il n'existe pas de production mobile.
+  apk-staging:
+    needs: [merge-to-test, deploy-staging]
+    uses: ./.github/workflows/_apk.yml
+    permissions:
+      contents: write
+    with:
+      ref: ${{ needs.merge-to-test.outputs.sha }}
+      channel: staging
+    secrets:
+      ENV_FILE: ${{ secrets.ENV_STAGING }}
+      SIGNING_ENV_FILE: ${{ secrets.ANDROID_SIGNING_ENV_STAGING }}
 
   # Lecture seule : _promote decide de livrer en comparant :staging a :prod, sans rien retaguer.
   promote:
