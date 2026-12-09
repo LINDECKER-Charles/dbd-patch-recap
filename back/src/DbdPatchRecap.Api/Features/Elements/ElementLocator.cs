@@ -38,7 +38,7 @@ internal sealed class ElementLocator(RecapDbContext database)
         // Quelques dizaines d'anciens noms en tout : la règle de slug s'applique en mémoire.
         var aliases = await database.ElementAliases
             .AsNoTracking()
-            .Where(alias => alias.Element!.Kind == kind)
+            .Where(alias => alias.Element!.Kind == kind && alias.Source != AliasSource.French)
             .Select(alias => new { alias.ElementId, alias.Alias })
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);

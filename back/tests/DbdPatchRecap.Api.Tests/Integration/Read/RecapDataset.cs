@@ -31,6 +31,8 @@ internal sealed class RecapDataset
     public const string BugfixDate = "2026-10-20";
     public const string HotfixDate = "2026-11-03";
 
+    public const string SprintBurstFrench = "Course effrénée";
+
     public const string SprintBurstFirst = "Sprint Burst\nWhen starting to run, break into a sprint at 150% of your normal running speed for 3 seconds.\nCauses the Exhausted status effect for 60 seconds.";
     public const string SprintBurstPtb = "Sprint Burst\nWhen starting to run, break into a sprint at 150% of your normal running speed for 3 seconds.\nCauses the Exhausted status effect for 30 seconds.";
     public const string SprintBurstSecond = "Sprint Burst\nWhen starting to run, break into a sprint at 150% of your normal running speed for 3 seconds.\nCauses the Exhausted status effect for 50 seconds.";
@@ -274,6 +276,8 @@ internal sealed class RecapDataset
         AddBlock(hotfix, hotfixNote, hotfixPerks, 1, BlockRole.Change, Category.Perks, [Nature.Unclassified], ["Quick Gambit", "Cooldown reduced to 30 seconds (was 40 seconds)."], path: [QuickGambit]);
 
         _database.ElementAliases.Add(new ElementAlias { Element = QuickGambit, Alias = "Bitter Gambit", Normalized = NameNormalizer.Normalize("Bitter Gambit"), UntilPatch = bugfix, Source = AliasSource.Discovered });
+        // Tenu par le référentiel (CatalogSeeder) d'après NameFr.
+        _database.ElementAliases.Add(new ElementAlias { Element = SprintBurst, Alias = SprintBurstFrench, Normalized = NameNormalizer.Normalize(SprintBurstFrench), Source = AliasSource.French });
         _database.IngestionRuns.Add(new IngestionRun
         {
             Kind = IngestionRunKind.Collect,
@@ -289,6 +293,7 @@ internal sealed class RecapDataset
     {
         MegThomas = AddElement(ElementKind.Survivor, "meg-thomas", "Meg Thomas", Role.Survivor, media: new ElementMedia { Portrait = "02-survivants/meg-thomas/portrait.png" });
         SprintBurst = AddElement(ElementKind.Perk, "sprint-burst", "Sprint Burst", Role.Survivor, MegThomas, new ElementMedia { Icon = "05-perks/sprint-burst.png" });
+        SprintBurst.NameFr = SprintBurstFrench;
         QuickGambit = AddElement(ElementKind.Perk, "quick-gambit", "Quick Gambit", Role.Survivor);
         GambitCharm = AddElement(ElementKind.Item, "bitter-gambit-charm", "Bitter Gambit Charm", null);
         Executioner = AddElement(ElementKind.Killer, "the-executioner", "The Executioner", Role.Killer);

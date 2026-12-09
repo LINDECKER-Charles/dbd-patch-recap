@@ -11,7 +11,8 @@ namespace DbdPatchRecap.Infrastructure.Catalog;
 /// Charge le référentiel embarqué : upsert idempotent par clé, en une transaction. Un élément découvert par l'ingestion
 /// dont la clé entre au référentiel est promu (nom, propriétaire, alias du référentiel) ; ses alias relevés restent.
 /// Les formes normalisées de tous les éléments et alias sont recalculées (règle de <see cref="NameNormalizer"/>
-/// modifiée sans migration). Rien n'est jamais supprimé, hors alias devenus identiques après ce recalcul.
+/// modifiée sans migration). Rien n'est jamais supprimé, hors alias devenus identiques après ce recalcul et nom
+/// français remplacé (<see cref="AliasSource.French"/>).
 /// </summary>
 public sealed class CatalogSeeder(RecapDbContext database)
 {
@@ -65,6 +66,7 @@ public sealed class CatalogSeeder(RecapDbContext database)
 
             Apply(seed, element);
             aliasesAdded += AddAliases(element, seed.Aliases ?? []);
+            aliasesAdded += SyncFrenchName(element);
             applied.Add((seed, element));
         }
 
@@ -146,6 +148,38 @@ public sealed class CatalogSeeder(RecapDbContext database)
         }
 
         return added;
+    }
+
+    /// <summary>
+    /// Le nom français cherchable suit <see cref="Element.NameFr"/> : un seul alias <see cref="AliasSource.French"/>, retiré
+    /// quand le nom français disparaît ou se confond avec le nom anglais ou un autre alias (déjà cherchable).
+    /// </summary>
+    private int SyncFrenchName(Element element)
+    {
+        var normalized = element.NameFr is null ? string.Empty : NameNormalizer.Normalize(element.NameFr);
+        var wanted = normalized.Length > 0
+            && normalized != element.NormalizedName
+            && !element.Aliases.Exists(alias => alias.Source != AliasSource.French && alias.Normalized == normalized);
+        var current = element.Aliases.Where(alias => alias.Source == AliasSource.French).ToList();
+        if (wanted && current is [var kept] && kept.Normalized == normalized)
+        {
+            kept.Alias = element.NameFr!;
+            return 0;
+        }
+
+        foreach (var stale in current)
+        {
+            element.Aliases.Remove(stale);
+            database.ElementAliases.Remove(stale);
+        }
+
+        if (!wanted)
+        {
+            return 0;
+        }
+
+        element.Aliases.Add(new ElementAlias { Alias = element.NameFr!, Normalized = normalized, Source = AliasSource.French });
+        return 1;
     }
 
     private static ElementMedia ToMedia(CatalogSeedMedia? media) =>

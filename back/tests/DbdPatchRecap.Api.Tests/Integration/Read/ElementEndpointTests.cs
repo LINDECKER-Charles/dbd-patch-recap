@@ -95,6 +95,20 @@ public sealed class ElementEndpointTests(PostgresFixture fixture) : ReadApiTestB
     }
 
     [Fact]
+    public async Task A_french_name_is_neither_a_former_name_nor_a_former_slug()
+    {
+        await SeedAsync();
+        using var client = CreateClient();
+
+        var perk = await GetJsonAsync("/api/elements/perk/sprint-burst");
+        using var french = await client.GetAsync("/api/elements/perk/course-effrenee");
+
+        Assert.Equal(RecapDataset.SprintBurstFrench, perk.GetProperty("element").GetProperty("nameFr").GetString());
+        Assert.Empty(perk.GetProperty("aliases").EnumerateArray());
+        Assert.Equal(HttpStatusCode.NotFound, french.StatusCode);
+    }
+
+    [Fact]
     public async Task A_full_text_superseded_by_a_later_partial_change_is_not_the_current_state()
     {
         await SeedAsync();

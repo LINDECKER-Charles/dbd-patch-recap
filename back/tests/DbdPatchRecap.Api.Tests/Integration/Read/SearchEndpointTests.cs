@@ -40,6 +40,22 @@ public sealed class SearchEndpointTests(PostgresFixture fixture) : ReadApiTestBa
         Assert.Equal(4, first.GetProperty("changeCount").GetInt32());
     }
 
+    [Theory]
+    [InlineData("Course effrénée")]
+    [InlineData("course effrenee")]
+    [InlineData("effre")]
+    public async Task A_french_name_finds_its_element_and_is_reported_as_such(string query)
+    {
+        await SeedAsync();
+
+        var result = await GetJsonAsync($"/api/search?q={Uri.EscapeDataString(query)}");
+
+        var first = result.GetProperty("elements")[0];
+        Assert.Equal("perk:sprint-burst", first.GetProperty("element").GetProperty("key").GetString());
+        Assert.Equal("french-name", first.GetProperty("match").GetString());
+        Assert.Equal(RecapDataset.SprintBurstFrench, first.GetProperty("matchedAlias").GetString());
+    }
+
     [Fact]
     public async Task The_children_of_a_matching_owner_follow_it()
     {
