@@ -1,0 +1,44 @@
+// Compléments de l'écran Réglages absents de app.scss.
+
+.app-reglage__valeur {
+  margin: 0;
+  font: 700 18px/24px var(--font-titre);
+}
+
+.app-reglage__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-3);
+}
+
+.app-reglage__infos {
+  display: grid;
+  gap: var(--espace-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Marque de l'application en texte : jamais de logo du jeu ni de Behaviour.
+.app-marque {
+  margin: 0;
+  font: 700 24px/28px var(--font-titre);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.app-mention {
+  color: var(--texte);
+}
+
+.app-confirmation {
+  display: grid;
+  gap: var(--espace-4);
+  padding: var(--espace-6) var(--espace-4) var(--espace-8);
+}
+
+.app-confirmation__titre {
+  margin: 0;
+  font: 700 20px/24px var(--font-titre);
+}

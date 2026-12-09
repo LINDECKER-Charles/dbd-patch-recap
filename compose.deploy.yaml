@@ -1,0 +1,108 @@
+name: dbd-recap
+
+# Calque de DEPLOIEMENT, par-dessus compose.yaml, pour tout environnement servi (staging ET
+# prod), sans compose.override.yaml :
+#
+#   COMPOSE_FILE=compose.yaml:compose.deploy.yaml docker compose up -d
+#
+# L'hote est mutualise : l'entree TLS publique est l'edge Caddy UNIQUE du depot infra-vps, qui
+# possede 80/443. Cette pile ne publie AUCUN port : seul `web` rejoint le reseau externe `edge`
+# et declare son domaine par label. L'API n'est pas publique en propre : nginx la relaie sous
+# /api/ par son alias `dbd-recap-api`, sur le seul reseau du projet.
+#
+# staging et prod ne different QUE par le .env de l'hote :
+#   COMPOSE_PROJECT_NAME  dbd-recap-staging | dbd-recap-prod
+#   CADDY_DOMAINS         test.<domaine>     | <domaine>
+#   IMAGE_TAG             staging            | prod      (la livraison impose les digests)
+#
+# Invariants :
+#   - jamais de bloc `logging:` ici (ancre x-logging de compose.yaml) ;
+#   - aucune directive `log`, aucun `caddy.import: journal-acces`, aucun `caddy.import` porte
+#     par une variable : les imports vivent dans des calques de production a valeur litterale ;
+#   - chaque service a sa limite memoire ; AUCUN plafond `cpus` : trop bas, il bride en silence
+#     et declenche ConteneurCpuBride, une lenteur qu'aucune courbe de charge de l'hote ne montre.
+#
+# Limites = valeurs de DEPART. A re-deriver apres une semaine (regle : 2 x le pic) :
+#   max_over_time(container_memory_working_set_bytes{stack=~"dbd-recap-.*"}[7d])
+
+services:
+  postgres:
+    deploy:
+      resources:
+        limits:
+          # shared_buffers 128 MiB + 40 connexions au plus. Postgres cale ses tampons sur sa
+          # configuration, pas sur la limite : la monter avec shared_buffers, jamais seule.
+          memory: 512m
+
+  migrate:
+    image: ${API_IMAGE:-${REGISTRY:?REGISTRY est requis}/api:${IMAGE_TAG:?IMAGE_TAG est requis}}
+    deploy:
+      resources:
+        limits:
+          memory: 256m
+
+  api:
+    image: ${API_IMAGE:-${REGISTRY:?REGISTRY est requis}/api:${IMAGE_TAG:?IMAGE_TAG est requis}}
+    environment:
+      # En environnement servi, l'API ne lit que : role `dbd_recap_api` (LOGIN, SELECT seul,
+      # statement_timeout), pose par la livraison apres `migrate` et avant `up`. L'identifiant du
+      # proprietaire disparait de son environnement : une execution de code ne le lirait pas.
+      # Pool borne sous la CONNECTION LIMIT du role (scripts/delivery/roles.py) : EF et la sonde
+      # /health/ready ont chacun le leur ; au-dela, une requete attend au lieu d'echouer en 53300.
+      ConnectionStrings__Default: Host=dbd-recap-postgres;Port=5432;Database=${POSTGRES_DB:-dbd_recap};Username=dbd_recap_api;Password=${API_DB_PASSWORD:?API_DB_PASSWORD est requis};Maximum Pool Size=10
+    # Reste sur le seul reseau du projet : aucun reseau partage, donc aucun homonyme possible.
+    # La collecte de /metrics est un calque a part (compose.metriques.yaml), qui n'existe que
+    # quand l'API sert /metrics : un label sans endpoint fait sonner CibleInjoignable (critique).
+    deploy:
+      resources:
+        limits:
+          memory: 384m
+
+  worker:
+    image: ${WORKER_IMAGE:-${REGISTRY:?REGISTRY est requis}/worker:${IMAGE_TAG:?IMAGE_TAG est requis}}
+    environment:
+      # Le worker ingere du contenu externe : role `dbd_recap_worker` (DML seul, ni DDL ni
+      # superutilisateur), pose par la livraison. Seul `migrate` garde le proprietaire. Pool
+      # borne : le service continu et une commande ponctuelle tiennent sous la limite du role.
+      ConnectionStrings__Default: Host=dbd-recap-postgres;Port=5432;Database=${POSTGRES_DB:-dbd_recap};Username=dbd_recap_worker;Password=${WORKER_DB_PASSWORD:?WORKER_DB_PASSWORD est requis};Maximum Pool Size=4
+    deploy:
+      resources:
+        limits:
+          # Une note de patch tient en memoire (quelques centaines de Kio de BBCode) ; la marge
+          # couvre la reanalyse de toute l'archive.
+          memory: 384m
+
+  web:
+    image: ${WEB_IMAGE:-${REGISTRY:?REGISTRY est requis}/web:${IMAGE_TAG:?IMAGE_TAG est requis}}
+    environment:
+      PUBLIC_SITE_URL: "${PUBLIC_SITE_URL:?PUBLIC_SITE_URL est requis - ex. https://test.exemple.fr}"
+      PUBLIC_SITE_ENVIRONMENT: ${PUBLIC_SITE_ENVIRONMENT:-production}
+    networks:
+      default:
+        aliases: [dbd-recap-web]
+      edge: {}
+    labels:
+      # Un seul site, sans index : les calques de production y ajoutent `caddy.import` (umami)
+      # et `caddy.import_1` (origine-cloudflare). Ne jamais passer a `caddy_0` sans indexer
+      # aussi chacun de ces imports (APPLICATIONS.md §6).
+      caddy: "${CADDY_DOMAINS:?CADDY_DOMAINS est requis - ex. test.exemple.fr}"
+      # Resout l'IP de CE conteneur sur `edge` (CADDY_INGRESS_NETWORKS=edge cote infra-vps).
+      caddy.reverse_proxy: "{{upstreams 8080}}"
+    deploy:
+      resources:
+        limits:
+          # nginx qui sert des fichiers statiques et relaie /api : aucun jeu de donnees en memoire.
+          memory: 128m
+
+networks:
+  # Reseau prive de la pile : sous-reseau fige par cible par la livraison (STACK_SUBNET), hors des
+  # plages que Docker distribue (172.17-31/16, 192.168/16), qu'un hote mutualise epuise.
+  default:
+    ipam:
+      config:
+        - subnet: ${STACK_SUBNET:?STACK_SUBNET est requis - pose par la livraison}
+  # Tissus partages crees une fois par hote par infra-vps. Aucune pile ne les possede : la
+  # livraison ASSERTE leur existence et echoue sinon, elle ne les cree jamais.
+  edge:
+    external: true
+    name: edge

@@ -1,0 +1,94 @@
+<section class="pr-etat" [attr.aria-labelledby]="headingId()">
+  <!-- prettier-ignore -->
+  <p class="pr-legende">{{ typeLabel() }}@if (owner(); as owner) {<ng-container>{{ dot }}</ng-container><span lang="en">{{ owner.name }}</span>}</p>
+  @switch (headingLevel()) {
+    @case (1) {
+      <h1 class="pr-etat__titre" [id]="headingId()" lang="en" tabindex="-1">
+        {{ state().element.name }}
+      </h1>
+    }
+    @case (2) {
+      <h2 class="pr-etat__titre" [id]="headingId()" lang="en">{{ state().element.name }}</h2>
+    }
+    @default {
+      <h3 class="pr-etat__titre" [id]="headingId()" lang="en">{{ state().element.name }}</h3>
+    }
+  }
+  @if (frenchName(); as nameFr) {
+    <p class="app-nom-fr">{{ nameFr }}</p>
+  }
+  <p class="pr-compte">
+    {{ countLabel() }}
+    @if (bounds(); as range) {
+      {{ m().netBetween }} <strong>{{ range.from }}</strong> {{ m().netAnd }}
+      <strong>{{ range.to }}</strong>
+    }
+  </p>
+  @if (!bothMissing()) {
+    <div class="pr-etat__colonnes">
+      <div class="pr-etat__bloc">
+        @if (state().before; as before) {
+          <p class="pr-legende">{{ m().netBefore(before.patch.version) }}</p>
+          <p lang="en">
+            @for (segment of before.segments; track $index) {
+              @if (segment.op === 'delete') {
+                <span class="sr-only">{{ m().netDeleted }}</span><del>{{ segment.text }}</del
+                ><span class="sr-only">{{ m().netClose }}</span>
+              } @else {
+                <ng-container>{{ segment.text }}</ng-container>
+              }
+            }
+          </p>
+        } @else {
+          <p class="app-non-documente">{{ beforeMissing() }}</p>
+        }
+      </div>
+      <div class="pr-etat__bloc">
+        @if (state().after; as after) {
+          <p class="pr-legende">{{ m().netAfter(after.patch.version) }}</p>
+          <p lang="en">
+            @for (segment of after.segments; track $index) {
+              @if (segment.op === 'insert') {
+                <span class="sr-only">{{ m().netInserted }}</span><ins>{{ segment.text }}</ins
+                ><span class="sr-only">{{ m().netClose }}</span>
+              } @else {
+                <ng-container>{{ segment.text }}</ng-container>
+              }
+            }
+          </p>
+        } @else {
+          <p class="app-non-documente">{{ afterMissing() }}</p>
+        }
+      </div>
+    </div>
+  } @else {
+    <p class="app-non-documente">{{ soleMissing() }}</p>
+  }
+  <ol class="pr-etapes">
+    @for (step of state().steps; track step.patch.id) {
+      <li>
+        <span class="pr-version">{{ step.patch.version }}</span>
+        <div>
+          @if (step.patch.channel === 'ptb') {
+            <app-etiquette-patch [type]="step.patch.type" />
+          }
+          @for (nature of step.natures; track nature) {
+            <app-badge-nature [nature]="nature" />
+          }
+          @for (block of step.blocks; track block.id) {
+            <app-lignes-note
+              [lines]="block.lines"
+              [title]="state().element.name"
+              [deferred]="block.deferred"
+            />
+            <app-reference-source
+              [source]="block.source"
+              [elementName]="state().element.name"
+              (archivedRequested)="archivedSourceRequested.emit($event)"
+            />
+          }
+        </div>
+      </li>
+    }
+  </ol>
+</section>

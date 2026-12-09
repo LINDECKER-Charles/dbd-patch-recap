@@ -1,0 +1,80 @@
+apply plugin: 'com.android.application'
+
+import groovy.json.JsonSlurper
+
+// `-PrecapChannel=staging` construit l'application de test sous son propre paquet et son propre
+// nom : elle s'installe a cote d'une version de production au lieu de la remplacer. Sans
+// propriete (poste de developpement), le paquet reste celui de capacitor.config.ts.
+def channel = project.findProperty('recapChannel') ?: 'production'
+if (!(channel in ['production', 'staging'])) {
+    throw new GradleException("Canal inconnu : ${channel} (production ou staging).")
+}
+def isStaging = channel == 'staging'
+
+// versionName = version du front (front/package.json), seule source de la version livree.
+// versionCode = numero de run de la CI (`-PrecapVersionCode`), strictement croissant : Android
+// n'installe une mise a jour par-dessus la precedente que si ce code augmente.
+def frontVersion = new JsonSlurper().parse(rootProject.file('../package.json')).version
+def versionCodeProperty = (project.findProperty('recapVersionCode') ?: '1').toString()
+if (!(versionCodeProperty ==~ /[1-9][0-9]{0,8}/)) {
+    throw new GradleException("recapVersionCode doit etre un entier positif : ${versionCodeProperty}.")
+}
+
+android {
+    namespace = "com.lindecker.deadbydaylightrecap"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "com.lindecker.deadbydaylightrecap"
+        if (isStaging) {
+            applicationIdSuffix ".staging"
+        }
+        manifestPlaceholders['appLabel'] = isStaging ? '@string/app_name_staging' : '@string/app_name'
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode versionCodeProperty.toInteger()
+        versionName frontVersion
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    // Aucune signingConfig : `assembleRelease` rend un APK non signe. La CI le signe dans un job
+    // a part, seul a recevoir la cle (scripts/mobile/apk.py signer), jamais a cote de Gradle.
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}

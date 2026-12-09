@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.15" />
+    <PackageReference Include="Microsoft.Extensions.Options.DataAnnotations" Version="10.0.15" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DbdPatchRecap.Infrastructure\DbdPatchRecap.Infrastructure.csproj" />
+    <ProjectReference Include="..\DbdPatchRecap.Ingestion\DbdPatchRecap.Ingestion.csproj" />
+  </ItemGroup>
+
+</Project>

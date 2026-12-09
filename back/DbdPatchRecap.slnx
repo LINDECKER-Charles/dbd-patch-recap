@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DbdPatchRecap.Domain/DbdPatchRecap.Domain.csproj" />
+    <Project Path="src/DbdPatchRecap.Ingestion/DbdPatchRecap.Ingestion.csproj" />
+    <Project Path="src/DbdPatchRecap.Infrastructure/DbdPatchRecap.Infrastructure.csproj" />
+    <Project Path="src/DbdPatchRecap.Api/DbdPatchRecap.Api.csproj" />
+    <Project Path="src/DbdPatchRecap.Worker/DbdPatchRecap.Worker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DbdPatchRecap.Ingestion.Tests/DbdPatchRecap.Ingestion.Tests.csproj" />
+    <Project Path="tests/DbdPatchRecap.Api.Tests/DbdPatchRecap.Api.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,48 @@
+<form class="pr-champ" role="search" (submit)="submit($event)">
+  <label class="pr-champ__libelle" [for]="inputId">{{ resolvedLabel() }}</label>
+  <span class="pr-champ__boite">
+    <input
+      #field
+      [id]="inputId"
+      type="search"
+      [value]="value()"
+      [placeholder]="resolvedPlaceholder()"
+      [attr.aria-describedby]="helpId"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      enterkeyhint="search"
+      (input)="onInput($event)"
+    />
+    @if (value() === '') {
+      <svg
+        class="pr-champ__icone"
+        viewBox="0 0 16 16"
+        aria-hidden="true"
+        focusable="false"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <circle cx="7" cy="7" r="5" />
+        <path d="M11 11l4 4" />
+      </svg>
+    } @else {
+      <button class="app-champ__effacer" type="button" (click)="clear()">
+        <svg
+          viewBox="0 0 12 12"
+          aria-hidden="true"
+          focusable="false"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="square"
+        >
+          <path d="M2 2l8 8M10 2l-8 8" />
+        </svg>
+        <span class="sr-only">{{ m().searchClear }}</span>
+      </button>
+    }
+  </span>
+</form>
+<p class="pr-champ__aide" [id]="helpId">{{ resolvedHelp() }}</p>

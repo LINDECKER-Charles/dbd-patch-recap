@@ -1,0 +1,313 @@
+#!/usr/bin/env python3
+"""Livraison de l'application de bureau, appelee par .github/workflows/_desktop.yml.
+
+Une commande par job, chacune ne voyant que ce qu'il lui faut :
+  preparer    job `configure` : lit le dotenv de l'environnement deploye (variable ENV_FILE) et
+              n'en tire que la configuration publique que l'installeur embarque, sans npm ni
+              cargo a cote du secret.
+  signataire  job `sign` : manifeste npm du seul CLI de Tauri, aux empreintes du verrou du front,
+              pour l'installer sans aucune autre dependance a cote de la cle de signature.
+  signer      job `sign` : lit la cle du canal dans son dotenv (variable SIGNING_ENV_FILE, forme
+              du coffre) et signe l'installeur pour sa version ; la cle ne vit que dans
+              l'environnement du processus signataire, jamais sur disque.
+  manifeste   job `sign` : controle la signature produite (cle du canal, version liee) et ecrit
+              le latest.json que lit le greffon de mise a jour.
+
+Les releases vivent sur le depot lui-meme (public) : `desktop-staging`, prerelease recreee a
+chaque livraison staging, et `vX.Y.Z`, immuable, pour la production. Bibliotheque standard
+seulement : le script tourne sur le runner nu."""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import binascii
+import json
+import os
+import subprocess
+import sys
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "apps"))
+from canal import (  # noqa: E402  (module voisin, charge par chemin)
+    ChannelError,
+    check_api_admits,
+    check_environment,
+    check_repository,
+    emit,
+    environment_module,
+    parse_dotenv,
+    positive,
+    read_env_file,
+    read_release,
+    site_origin,
+    write_json,
+)
+
+STAGING_TAG = "desktop-staging"
+PUBKEY_KEY = "DESKTOP_UPDATER_PUBKEY"
+SIGNING_KEY = "TAURI_SIGNING_PRIVATE_KEY"
+# Origine de la WebView2 (`useHttpsScheme`) ; l'API la reconnait par defaut (CorsSetup).
+APP_ORIGIN = "https://tauri.localhost"
+CLI_PACKAGE = "@tauri-apps/cli"
+CLI_ENTRY = f"node_modules/{CLI_PACKAGE}"
+
+# Toute erreur de canal est une erreur de livraison du bureau.
+DesktopError = ChannelError
+
+
+@dataclass(frozen=True)
+class Channel:
+    name: str
+    product: str
+    identifier: str
+    binary: str
+    # PUBLIC_SITE_ENVIRONMENT attendu : refuse le dotenv d'un autre canal.
+    environment: str
+    # Release unique recreee a chaque livraison, ou une release immuable par version.
+    rolling: bool
+
+    def tag(self, release: str) -> str:
+        return STAGING_TAG if self.rolling else f"v{release}"
+
+    def asset(self, release: str) -> str:
+        suffix = "windows-x64-setup.exe"
+        return f"{self.binary}-{suffix}" if self.rolling else f"{self.binary}-{release}-{suffix}"
+
+    def endpoint(self, repository: str) -> str:
+        releases = f"https://github.com/{repository}/releases"
+        if self.rolling:
+            return f"{releases}/download/{STAGING_TAG}/latest.json"
+        # La derniere release publiee qui n'est pas une prerelease : la production seule.
+        return f"{releases}/latest/download/latest.json"
+
+    def download_url(self, repository: str, release: str) -> str:
+        return f"https://github.com/{repository}/releases/download/{self.tag(release)}/{self.asset(release)}"
+
+
+# Identifiants distincts : chaque variante s'installe a cote des autres, avec ses propres donnees
+# (IndexedDB de la WebView). Ne jamais en changer un : les installations existantes seraient
+# orphelines. La variante de developpement est celle de front/desktop/tauri.conf.json.
+CHANNELS = {
+    "staging": Channel("staging", "DBD Patch Recap Staging", "com.lindecker.deadbydaylight-recap.staging",
+                       "dbd-patch-recap-staging", "staging", rolling=True),
+    "production": Channel("production", "DBD Patch Recap", "com.lindecker.deadbydaylight-recap",
+                          "dbd-patch-recap", "production", rolling=False),
+}
+
+
+@dataclass(frozen=True)
+class PublicKey:
+    encoded: str
+    key_id: bytes
+
+
+@dataclass(frozen=True)
+class Signature:
+    key_id: bytes
+    trusted_comment: str
+
+    @property
+    def version(self) -> str | None:
+        """Version que `tauri signer sign --app-version` lie a la signature."""
+        for field in self.trusted_comment.split("\t"):
+            if field.startswith("version:"):
+                return field.removeprefix("version:")
+        return None
+
+
+def _decode_base64_text(value: str) -> str:
+    return base64.b64decode(value.strip(), validate=True).decode("utf-8")
+
+
+def read_public_key(value: str) -> PublicKey:
+    """Cle publique telle que `tauri signer generate` l'ecrit : base64 d'un fichier minisign."""
+    try:
+        lines = _decode_base64_text(value).splitlines()
+        raw = base64.b64decode(lines[1].strip(), validate=True)
+    except (binascii.Error, UnicodeDecodeError, IndexError) as error:
+        raise DesktopError(f"{PUBKEY_KEY} n'est pas une cle publique de `tauri signer generate`.") from error
+    if not lines[0].startswith("untrusted comment:") or len(raw) != 42 or raw[:2] != b"Ed":
+        raise DesktopError(f"{PUBKEY_KEY} n'est pas une cle publique minisign Ed25519.")
+    return PublicKey(value.strip(), raw[2:10])
+
+
+def read_signature(value: str) -> Signature:
+    """Contenu d'un fichier .sig de Tauri : base64 d'une signature minisign."""
+    try:
+        lines = _decode_base64_text(value).splitlines()
+        raw = base64.b64decode(lines[1].strip(), validate=True)
+        trusted = lines[2]
+        base64.b64decode(lines[3].strip(), validate=True)
+    except (binascii.Error, UnicodeDecodeError, IndexError) as error:
+        raise DesktopError("La signature produite n'est pas une signature minisign de Tauri.") from error
+    if len(raw) != 74 or raw[:2] not in (b"Ed", b"ED") or not trusted.startswith("trusted comment: "):
+        raise DesktopError("La signature produite n'est pas une signature minisign Ed25519.")
+    return Signature(raw[2:10], trusted.removeprefix("trusted comment: "))
+
+
+def release_config(channel: Channel, version: str, origin: str, key: PublicKey, repository: str) -> dict:
+    """Surcouche de front/desktop/tauri.conf.json (fusion JSON Merge Patch de `tauri build
+    --config`) : identite du canal, version du run, origine du site dans la CSP, canal de mise a
+    jour. Les cles CSP absentes gardent la valeur de la configuration de base."""
+    return {
+        "productName": channel.product,
+        "mainBinaryName": channel.binary,
+        "identifier": channel.identifier,
+        "version": version,
+        "app": {"security": {"csp": {
+            "img-src": f"'self' data: blob: {origin}",
+            "connect-src": f"'self' ipc: http://ipc.localhost {origin}",
+        }}},
+        # La signature de mise a jour se pose dans le job `sign`, jamais a cote de npm et cargo.
+        "bundle": {"createUpdaterArtifacts": False},
+        "plugins": {"updater": {
+            "pubkey": key.encoded,
+            "endpoints": [channel.endpoint(repository)],
+            # Un manifeste falsifie ne peut pas annoncer sous une autre version un paquet signe.
+            "requireSignedVersion": True,
+            "windows": {"installMode": "passive"},
+        }},
+    }
+
+
+def prepare(args: argparse.Namespace) -> None:
+    channel = CHANNELS[args.channel]
+    values = read_env_file()
+    if not values.get(PUBKEY_KEY):
+        print(f"::notice::{PUBKEY_KEY} absent du dotenv {channel.name} : aucune application de "
+              "bureau n'est livree sur ce canal.")
+        emit({"enabled": "false"})
+        return
+    check_environment(values, channel.name, channel.environment)
+    origin = site_origin(values.get("PUBLIC_SITE_URL", ""))
+    check_api_admits(values.get("CORS_ORIGINS", ""), APP_ORIGIN)
+    key = read_public_key(values[PUBKEY_KEY])
+    release = read_release(args.package)
+    repository = check_repository(args.repository)
+    version = f"{release}+{args.build}"
+
+    args.output.mkdir(parents=True, exist_ok=True)
+    write_json(args.output / "tauri.release.conf.json",
+               release_config(channel, version, origin, key, repository))
+    (args.output / "environment.desktop.ts").write_text(environment_module("scripts/desktop/bureau.py", channel.name, channel.environment, origin), encoding="utf-8")
+    emit({"enabled": "true", "version": version, "release": release,
+          "tag": channel.tag(release), "asset": channel.asset(release)})
+
+
+def signer(args: argparse.Namespace) -> None:
+    """package.json et package-lock.json du seul CLI de Tauri et de ses binaires par plateforme,
+    recopies du verrou du front avec leurs empreintes : `npm ci --ignore-scripts` n'installe
+    rien d'autre."""
+    packages = json.loads(args.lock.read_text(encoding="utf-8")).get("packages", {})
+    entries = {path: entry for path, entry in packages.items()
+               if path == CLI_ENTRY or path.startswith(f"{CLI_ENTRY}-")}
+    cli = entries.get(CLI_ENTRY)
+    if cli is None:
+        raise DesktopError(f"{CLI_PACKAGE} absent de {args.lock}.")
+    unpinned = sorted(path for path, entry in entries.items()
+                      if not entry.get("resolved") or not entry.get("integrity"))
+    if unpinned:
+        raise DesktopError(f"Entrees du verrou sans empreinte : {', '.join(unpinned)}.")
+    dependencies = {CLI_PACKAGE: cli["version"]}
+    args.output.mkdir(parents=True, exist_ok=True)
+    write_json(args.output / "package.json",
+               {"name": "desktop-signer", "private": True, "devDependencies": dependencies})
+    write_json(args.output / "package-lock.json", {
+        "name": "desktop-signer",
+        "lockfileVersion": 3,
+        "requires": True,
+        "packages": {"": {"name": "desktop-signer", "devDependencies": dependencies}, **entries},
+    })
+
+
+def sign(args: argparse.Namespace, run: Callable[..., subprocess.CompletedProcess] = subprocess.run) -> None:
+    """Cle sans mot de passe (`tauri signer generate --password ""`) : elle ne vit que dans le
+    coffre et le secret GitHub du canal."""
+    key = parse_dotenv(os.environ.get("SIGNING_ENV_FILE", "")).get(SIGNING_KEY, "")
+    if not key:
+        raise DesktopError(f"{SIGNING_KEY} absent de SIGNING_ENV_FILE : la cle de signature du canal "
+                           "manque (docs/devops/SECRETS.md).")
+    version = json.loads(args.release_config.read_text(encoding="utf-8"))["version"]
+    environment = {name: value for name, value in os.environ.items()
+                   if name not in ("SIGNING_ENV_FILE", f"{SIGNING_KEY}_PATH")}
+    environment[SIGNING_KEY] = key
+    result = run([str(args.tauri), "signer", "sign", "--password", "", "--app-version", version,
+                  str(args.installer)], env=environment, check=False)
+    if result.returncode != 0:
+        raise DesktopError(f"La signature de mise a jour a echoue (code {result.returncode}).")
+
+
+def manifest(args: argparse.Namespace) -> None:
+    channel = CHANNELS[args.channel]
+    config = json.loads(args.release_config.read_text(encoding="utf-8"))
+    key = read_public_key(config["plugins"]["updater"]["pubkey"])
+    version = config["version"]
+    release = version.split("+", 1)[0]
+    encoded = args.signature.read_text(encoding="utf-8").strip()
+    signature = read_signature(encoded)
+    if signature.key_id != key.key_id:
+        raise DesktopError(f"La signature ne vient pas de la cle du canal {channel.name} : la cle "
+                           f"privee de signature et {PUBKEY_KEY} ne forment pas une paire.")
+    if signature.version != version:
+        raise DesktopError(f"Signature liee a la version {signature.version!r}, {version!r} attendue.")
+    write_json(args.output, {
+        "version": version,
+        "notes": args.notes,
+        "pub_date": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "platforms": {"windows-x86_64": {
+            "signature": encoded,
+            "url": channel.download_url(check_repository(args.repository), release),
+        }},
+    })
+
+
+def parser() -> argparse.ArgumentParser:
+    root = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    commands = root.add_subparsers(dest="command", required=True)
+
+    prepare_command = commands.add_parser("preparer", help="configuration publique d'un canal")
+    prepare_command.add_argument("--channel", choices=CHANNELS, required=True)
+    prepare_command.add_argument("--build", type=positive, required=True, help="numero du run")
+    prepare_command.add_argument("--repository", required=True, help="proprietaire/nom")
+    prepare_command.add_argument("--package", type=Path, default=Path("front/package.json"))
+    prepare_command.add_argument("--output", type=Path, required=True)
+    prepare_command.set_defaults(handler=prepare)
+
+    signer_command = commands.add_parser("signataire", help="manifeste npm du seul CLI de Tauri")
+    signer_command.add_argument("--lock", type=Path, default=Path("front/package-lock.json"))
+    signer_command.add_argument("--output", type=Path, required=True)
+    signer_command.set_defaults(handler=signer)
+
+    sign_command = commands.add_parser("signer", help="signature de mise a jour de l'installeur")
+    sign_command.add_argument("--tauri", type=Path, required=True, help="CLI de Tauri du signataire")
+    sign_command.add_argument("--release-config", type=Path, required=True)
+    sign_command.add_argument("--installer", type=Path, required=True)
+    sign_command.set_defaults(handler=sign)
+
+    manifest_command = commands.add_parser("manifeste", help="latest.json du greffon de mise a jour")
+    manifest_command.add_argument("--channel", choices=CHANNELS, required=True)
+    manifest_command.add_argument("--repository", required=True)
+    manifest_command.add_argument("--release-config", type=Path, required=True)
+    manifest_command.add_argument("--signature", type=Path, required=True)
+    manifest_command.add_argument("--notes", default="")
+    manifest_command.add_argument("--output", type=Path, required=True)
+    manifest_command.set_defaults(handler=manifest)
+    return root
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parser().parse_args(argv)
+    try:
+        args.handler(args)
+    except DesktopError as error:
+        print(f"::error::{error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

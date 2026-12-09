@@ -1,0 +1,384 @@
+<app-barre [title]="m().barTitle" [settings]="true" [heading]="barHeading()" />
+<ion-content>
+  <ion-refresher slot="fixed" [disabled]="welcome()" (ionRefresh)="refresh($event)">
+    <ion-refresher-content />
+  </ion-refresher>
+  <app-bandeau-hors-ligne [loaded]="loaded()" [subject]="m().offlineSubject" />
+  <div class="app-lecture">
+    @if (welcome()) {
+      <section class="pr-recap app-recap" aria-labelledby="recap-accueil">
+        <p class="pr-legende">{{ m().welcomeLegend }}</p>
+        <h1 class="pr-recap__titre" id="recap-accueil" tabindex="-1">{{ m().welcomeTitle }}</h1>
+        <p class="pr-recap__bilan">{{ m().welcomeHelp }}</p>
+      </section>
+      <div class="app-pile">
+        <app-period-form
+          [floorDate]="floorDate()"
+          [versions]="versions()"
+          (submitted)="applyPeriod($event)"
+        />
+      </div>
+    } @else {
+      @switch (state().status) {
+        @case ('loading') {
+          <div class="app-pile">
+            <app-squelette [shapes]="loadingShapes" [label]="m().loading" />
+          </div>
+        }
+        @case ('error') {
+          <div class="app-pile">
+            @if (errorView(); as failure) {
+              @if (failure.kind === 'period') {
+                <app-etat-vide
+                  [title]="failure.title"
+                  [actionLabel]="common().changePeriod"
+                  actionVariant="primary"
+                  [alert]="true"
+                  (action)="periodOpen.set(true)"
+                />
+              } @else {
+                <app-etat-erreur [title]="failure.title" (retry)="retry()" />
+              }
+            }
+          </div>
+        }
+        @default {
+          @if (recap(); as recap) {
+            @if (coverageWarning(); as warning) {
+              <p class="app-bandeau" role="note">{{ warning }}</p>
+            }
+            @if (gapWarning(); as warning) {
+              <p class="app-bandeau" role="note">{{ warning }}</p>
+            }
+            <app-en-tete-recap
+              [interval]="recap.interval"
+              [totals]="recap.totals"
+              [sinceLastGame]="sinceLastGame()"
+              [view]="url().view"
+              [showRelaunch]="showRelaunch() && !filterStep()"
+              [showViewToggle]="!filterStep()"
+              (changePeriod)="periodOpen.set(true)"
+              (toggleView)="toggleView()"
+              (relaunch)="relaunch()"
+            />
+            <div class="app-pile">
+              @if (empty()) {
+                <app-etat-vide
+                  [title]="emptyPeriodTitle()"
+                  [help]="
+                    recap.interval.toIsLatest ? m().emptyPeriodHelp : m().emptyClosedPeriodHelp
+                  "
+                />
+              } @else if (filterStep()) {
+                <section class="app-recap-etape" aria-labelledby="recap-filtres-titre">
+                  <app-en-tete-categorie
+                    [title]="m().filtersTitle"
+                    headingId="recap-filtres-titre"
+                  />
+                  <p class="app-aide">{{ m().filtersHelp }}</p>
+                  <ng-container [ngTemplateOutlet]="filtersPanel" />
+                  <div class="app-recap-etape__suite">
+                    <button class="pr-btn pr-btn--principal" type="button" (click)="showTimeline()">
+                      <app-icone name="chrono" />{{ resultsLabel() }}
+                    </button>
+                  </div>
+                </section>
+              } @else {
+                <div class="app-recap-outils">
+                  <div class="app-filtres__pied">
+                    <p class="pr-compte">
+                      <strong>{{ format.number(changeCount()) }}</strong>
+                      {{ common().changeNoun(changeCount()) }}
+                    </p>
+                    <div class="app-filtres__actions">
+                      @if (anyFilter() && !filteredOut()) {
+                        <button
+                          class="pr-btn pr-btn--discret app-effacer"
+                          type="button"
+                          (click)="clearFilters()"
+                        >
+                          {{ common().clearAll }}
+                        </button>
+                      }
+                      <button
+                        class="pr-btn pr-btn--secondaire"
+                        type="button"
+                        aria-haspopup="dialog"
+                        (click)="filtersOpen.set(true)"
+                      >
+                        <app-icone name="filtres" />{{ m().filters }}
+                        @if (activeFilters().length; as active) {
+                          <span class="app-pastille" aria-hidden="true">{{
+                            format.number(active)
+                          }}</span>
+                          <span class="sr-only"
+                            >,&nbsp;{{ m().activeFilters(format.number(active), active) }}</span
+                          >
+                        }
+                      </button>
+                    </div>
+                  </div>
+                  @if (activeFilters().length > 0) {
+                    <ul class="app-recap-actifs" [attr.aria-label]="m().activeFiltersLabel">
+                      @for (active of activeFilters(); track active.key) {
+                        <li [attr.lang]="active.lang">{{ active.label }}</li>
+                      }
+                    </ul>
+                  }
+                </div>
+
+                @if (filteredOut()) {
+                  <app-etat-vide
+                    [title]="m().emptyFilters"
+                    [actionLabel]="common().clearAll"
+                    (action)="clearFilters()"
+                  />
+                } @else if (url().view === 'net') {
+                  @for (group of netSections(); track group.category) {
+                    <section
+                      class="app-categorie"
+                      [attr.aria-labelledby]="'recap-cat-' + group.category"
+                    >
+                      <app-en-tete-categorie
+                        [title]="labels.category(group.category)"
+                        [count]="group.changeCount > 0 ? group.changeCount : null"
+                        [countNoun]="common().changeNoun(group.changeCount)"
+                        [headingId]="'recap-cat-' + group.category"
+                      />
+                      @if (group.category === 'new-content' && newElements().length > 0) {
+                        <h3 class="pr-legende app-sous-titre" id="recap-nouveautes">
+                          {{ m().newElements }}
+                        </h3>
+                        <ul class="app-resultats" aria-labelledby="recap-nouveautes">
+                          @for (element of newElements(); track element.key) {
+                            @let link = elementLink(element);
+                            <li>
+                              <a
+                                class="app-resultat"
+                                [routerLink]="link?.commands"
+                                [queryParams]="link?.queryParams"
+                              >
+                                <app-icone-element
+                                  [kind]="element.kind"
+                                  [name]="element.name"
+                                  [image]="element.icon"
+                                  size="small"
+                                />
+                                <span class="app-resultat__texte">
+                                  <span class="app-nom" lang="en">{{ element.name }}</span>
+                                  @if (labels.frenchName(element); as frenchName) {
+                                    <span class="app-nom-fr">{{ frenchName }}</span>
+                                  }
+                                  <!-- prettier-ignore -->
+                                  <span class="pr-change__type">{{ labels.kind(element.kind) }}@if (element.owner; as owner) {<ng-container>{{ dot }}</ng-container><span lang="en">{{ owner.name }}</span>}</span>
+                                </span>
+                                <app-icone name="chevron" />
+                              </a>
+                            </li>
+                          }
+                        </ul>
+                      }
+                      <div class="app-cartes">
+                        @for (card of group.cards; track card.key) {
+                          <ng-container
+                            [ngTemplateOutlet]="cardTemplate"
+                            [ngTemplateOutletContext]="{ $implicit: card }"
+                          />
+                        }
+                      </div>
+                    </section>
+                  }
+                } @else {
+                  @for (group of chronoPatches(); track group.patch.id) {
+                    @let name = patchName(group.patch);
+                    <section
+                      class="app-categorie"
+                      [attr.aria-labelledby]="'recap-patch-' + group.patch.id"
+                    >
+                      <header class="app-patch-tete">
+                        <div class="app-patch-tete__meta">
+                          <span class="pr-version">{{ group.patch.version }}</span>
+                          <time [attr.datetime]="group.patch.date">{{
+                            format.date(group.patch.date)
+                          }}</time>
+                          <app-etiquette-patch [type]="group.patch.type" />
+                        </div>
+                        <h2
+                          class="app-patch-tete__nom"
+                          [id]="'recap-patch-' + group.patch.id"
+                          [attr.lang]="name.isContent ? 'en' : null"
+                        >
+                          {{ name.text }}
+                        </h2>
+                        <a
+                          class="pr-btn pr-btn--discret app-effacer"
+                          [routerLink]="patchLink(group.patch).commands"
+                          >{{ m().patchDetail }}</a
+                        >
+                      </header>
+                      <div class="app-cartes">
+                        @for (card of group.cards; track card.key) {
+                          <ng-container
+                            [ngTemplateOutlet]="cardTemplate"
+                            [ngTemplateOutletContext]="{ $implicit: card }"
+                          />
+                        }
+                      </div>
+                    </section>
+                  }
+                }
+
+                @if (bugfixCount() > 0) {
+                  <section class="app-categorie" aria-labelledby="recap-correctifs-titre">
+                    <h2 class="app-correctifs__titre" id="recap-correctifs-titre">
+                      <button
+                        class="app-repli"
+                        type="button"
+                        aria-controls="recap-correctifs"
+                        [attr.aria-expanded]="bugfixesOpen()"
+                        (click)="toggleBugfixes()"
+                      >
+                        <span>{{ m().bugfixes }}</span>
+                        <span class="pr-section__compte"
+                          >{{ format.number(bugfixCount())
+                          }}<span class="sr-only"
+                            >&nbsp;{{ common().fixNoun(bugfixCount()) }}</span
+                          ></span
+                        >
+                        <app-icone name="bas" />
+                      </button>
+                    </h2>
+                    <div id="recap-correctifs" class="app-cartes" [hidden]="!bugfixesOpen()">
+                      @for (group of bugfixPatches(); track group.patch.id) {
+                        <app-correctifs-patch
+                          [summary]="group"
+                          [name]="patchName(group.patch)"
+                          [filters]="filters()"
+                          [roles]="roles()"
+                          [cardTemplate]="cardTemplate"
+                        />
+                      }
+                    </div>
+                  </section>
+                }
+              }
+            </div>
+          }
+        }
+      }
+    }
+  </div>
+</ion-content>
+
+<ng-template #cardTemplate let-card>
+  <app-carte-changement
+    [block]="card.block"
+    [element]="card.element"
+    [natures]="card.natures"
+    [patchType]="card.patchType"
+    [elementLink]="elementLink(cardElement(card))"
+    [stepCount]="card.stepCount"
+    [stepsLink]="stepsLink(card)"
+    (archivedSourceRequested)="archivedSource.set({ source: $event })"
+  />
+</ng-template>
+
+<!--
+  Panneau des filtres : à l'étape « Que voulez-vous voir ? » et dans la feuille « Filtres ». Dans la
+  feuille, le pied porte déjà l'action vers les résultats : la galerie n'en répète pas une seconde.
+-->
+<ng-template #filtersPanel let-inSheet>
+  <app-selecteur-role [value]="activeRole()" (valueChange)="setRole($event)" />
+  @if (galleryRows().length > 0 || gallerySelection().length > 0) {
+    <app-galerie-filtres
+      [rows]="galleryRows()"
+      [selection]="gallerySelection()"
+      (toggled)="toggleElement($event)"
+      (cleared)="clearElements()"
+    >
+      @if (!inSheet && !filteredOut()) {
+        <button
+          galerieAction
+          class="pr-btn pr-btn--secondaire"
+          type="button"
+          (click)="showTimeline()"
+        >
+          {{ resultsLabel() }}
+        </button>
+      }
+    </app-galerie-filtres>
+  }
+  <div class="app-recap-filtres">
+    <app-barre-filtres
+      [label]="m().filterNature"
+      [options]="natureOptions()"
+      [selected]="url().natures"
+      [count]="changeCount()"
+      [countNoun]="common().changeNoun(changeCount())"
+      [clearable]="anyFilter() && !filteredOut()"
+      (selectedChange)="setNatures($event)"
+      (cleared)="clearFilters()"
+    >
+      <button
+        class="pr-btn pr-btn--discret app-effacer"
+        type="button"
+        [attr.aria-pressed]="showPtb()"
+        (click)="togglePtb()"
+      >
+        {{ common().showPtb }}
+      </button>
+    </app-barre-filtres>
+    @if (categoryOptions().length > 0) {
+      <app-barre-filtres
+        [label]="m().filterCategory"
+        [options]="categoryOptions()"
+        [selected]="url().categories"
+        (selectedChange)="setCategories($event)"
+      />
+    }
+  </div>
+  @if (filteredOut()) {
+    <app-etat-vide
+      [title]="m().emptyFilters"
+      [actionLabel]="common().clearAll"
+      (action)="clearFilters()"
+    />
+  }
+</ng-template>
+
+<ng-template #filtersFooter>
+  <button class="pr-btn pr-btn--principal" type="button" (click)="filtersOpen.set(false)">
+    {{ resultsLabel() }}
+  </button>
+</ng-template>
+
+<app-feuille
+  [open]="filtersOpen()"
+  [title]="m().filters"
+  [full]="true"
+  [footer]="filtersFooter"
+  (closed)="filtersOpen.set(false)"
+>
+  @if (filtersOpen()) {
+    <ng-container
+      [ngTemplateOutlet]="filtersPanel"
+      [ngTemplateOutletContext]="{ $implicit: true }"
+    />
+  }
+</app-feuille>
+
+<app-feuille [open]="periodOpen()" [title]="m().periodTitle" (closed)="periodOpen.set(false)">
+  @if (periodOpen()) {
+    <app-period-form
+      [initial]="periodInitial()"
+      [lastPlayed]="lastPlayed()"
+      [floorDate]="floorDate()"
+      [versions]="versions()"
+      [cancellable]="true"
+      (submitted)="applyPeriod($event)"
+      (cancelled)="periodOpen.set(false)"
+    />
+  }
+</app-feuille>
+
+<app-feuille-source [content]="archivedSource()" (closed)="archivedSource.set(null)" />

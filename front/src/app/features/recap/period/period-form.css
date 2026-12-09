@@ -1,0 +1,16 @@
+.app-periode {
+  display: grid;
+  gap: var(--espace-4);
+}
+
+.app-periode__derniere {
+  justify-self: start;
+  min-height: var(--cible-tactile);
+}
+
+.app-periode__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-3);
+}

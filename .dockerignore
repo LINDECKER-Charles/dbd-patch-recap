@@ -1,0 +1,22 @@
+# Contexte de build = racine du depot. Ce qui n'entre dans aucune image reste dehors : le contexte
+# envoye au builder maigrit, et aucun secret local ne peut y glisser. Les Dockerfiles nettoient
+# quand meme leurs tampons (bin/, obj/, node_modules/) : ce fichier n'est pas une garantie.
+# Ne JAMAIS y ajouter .editorconfig : l'image se construirait sous d'autres regles d'analyse.
+.git
+**/node_modules
+**/bin
+**/obj
+front/.angular
+front/dist
+front/www
+front/android
+front/ios
+front/desktop
+design
+docs
+.env
+.env.*
+!.env*.example
+*.pfx
+*.pem
+*.key

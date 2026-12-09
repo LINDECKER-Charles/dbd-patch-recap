@@ -1,0 +1,319 @@
+{
+  "v": 3,
+  "layout": "files",
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-06T12:41:40Z"
+  },
+  "title": "DBD Patch Recap — charte graphique",
+  "namespace": "PatchRecap",
+  "libraries": [],
+  "sections": {},
+  "groups": [
+    "Pictogrammes",
+    "Formes",
+    "Textures",
+    "Cadres",
+    "Plateformes",
+    "Exemples"
+  ],
+  "assetGroups": {
+    "Pictogrammes": {
+      "name": "Pictogrammes",
+      "tile": "s",
+      "order": [
+        "killer-icon.png",
+        "survivor-icon.png",
+        "difficulty-easy-icon.png",
+        "difficulty-inter-icon.png",
+        "difficulty-hard-icon.png",
+        "difficulty-veryhard-icon.png"
+      ],
+      "files": {
+        "killer-icon.png": {
+          "name": "killer-icon.png",
+          "blob": "bce427e0d5f0058823a2cb7736bdaf1f",
+          "size": 107149,
+          "type": "image/png"
+        },
+        "survivor-icon.png": {
+          "name": "survivor-icon.png",
+          "blob": "6949b0f5f3ba71d7c660a72c9607f658",
+          "size": 128024,
+          "type": "image/png"
+        },
+        "difficulty-easy-icon.png": {
+          "name": "difficulty-easy-icon.png",
+          "blob": "fbd6eca91561af7eadb5c097596d25b5",
+          "size": 21696,
+          "type": "image/png"
+        },
+        "difficulty-inter-icon.png": {
+          "name": "difficulty-inter-icon.png",
+          "blob": "9b038f922c7c6088d0a3923792efac92",
+          "size": 22749,
+          "type": "image/png"
+        },
+        "difficulty-hard-icon.png": {
+          "name": "difficulty-hard-icon.png",
+          "blob": "6211f0dfa0660eb7222f2db14871e9c3",
+          "size": 23880,
+          "type": "image/png"
+        },
+        "difficulty-veryhard-icon.png": {
+          "name": "difficulty-veryhard-icon.png",
+          "blob": "93bc821dacdde19e9322dd954c02052a",
+          "size": 22878,
+          "type": "image/png"
+        }
+      }
+    },
+    "Formes": {
+      "name": "Formes",
+      "tile": "m",
+      "order": [
+        "tag.svg",
+        "separator.svg",
+        "button-border.svg",
+        "round-icon-background.svg"
+      ],
+      "files": {
+        "tag.svg": {
+          "name": "tag.svg",
+          "blob": "89ad6c37b789d35102c5f5806024209d",
+          "size": 18333,
+          "type": "image/svg+xml"
+        },
+        "separator.svg": {
+          "name": "separator.svg",
+          "blob": "b0ecdfe3b28bad9f30fcd56e5671ce30",
+          "size": 24658,
+          "type": "image/svg+xml"
+        },
+        "button-border.svg": {
+          "name": "button-border.svg",
+          "blob": "31da82f47dfbebd2f6c4e55758835652",
+          "size": 19469,
+          "type": "image/svg+xml"
+        },
+        "round-icon-background.svg": {
+          "name": "round-icon-background.svg",
+          "blob": "ea33b95af577c1d1c1550b7039fef810",
+          "size": 22232,
+          "type": "image/svg+xml"
+        }
+      }
+    },
+    "Textures": {
+      "name": "Textures",
+      "tile": "l",
+      "order": [
+        "fog-background.jpg",
+        "section-background-alt.jpg",
+        "card-texture.jpg",
+        "button-texture.png"
+      ],
+      "files": {
+        "fog-background.jpg": {
+          "name": "fog-background.jpg",
+          "blob": "946407e0875c98e5950d77fb2cbda618",
+          "size": 58274,
+          "type": "image/jpeg"
+        },
+        "section-background-alt.jpg": {
+          "name": "section-background-alt.jpg",
+          "blob": "40f551cae8bddb37741aeefc981f00da",
+          "size": 63049,
+          "type": "image/jpeg"
+        },
+        "card-texture.jpg": {
+          "name": "card-texture.jpg",
+          "blob": "9b1648098a8f3923097162599528f389",
+          "size": 79113,
+          "type": "image/jpeg"
+        },
+        "button-texture.png": {
+          "name": "button-texture.png",
+          "blob": "b27d22f31c6e440ad3ea3c471ee7b970",
+          "size": 20656,
+          "type": "image/png"
+        }
+      }
+    },
+    "Cadres": {
+      "name": "Cadres",
+      "tile": "m",
+      "order": [
+        "preview_frame.png",
+        "inclusion-frame-red.png",
+        "inclusion-frame-blue.png",
+        "inclusion-frame-gold.png"
+      ],
+      "files": {
+        "preview_frame.png": {
+          "name": "preview_frame.png",
+          "blob": "be7c88d0048d745a0016a043e4644512",
+          "size": 52426,
+          "type": "image/png"
+        },
+        "inclusion-frame-red.png": {
+          "name": "inclusion-frame-red.png",
+          "blob": "23c6d1ccef45b4bf64a1f3164a12d742",
+          "size": 28982,
+          "type": "image/png"
+        },
+        "inclusion-frame-blue.png": {
+          "name": "inclusion-frame-blue.png",
+          "blob": "9aee871820cd92965cb870583239485b",
+          "size": 68759,
+          "type": "image/png"
+        },
+        "inclusion-frame-gold.png": {
+          "name": "inclusion-frame-gold.png",
+          "blob": "592f06fb5d21f6b82e831b6980cd4192",
+          "size": 67357,
+          "type": "image/png"
+        }
+      }
+    },
+    "Plateformes": {
+      "name": "Plateformes",
+      "tile": "s",
+      "order": [
+        "steam-petit.svg",
+        "microsoft-store-xbox-petit.svg",
+        "playstationtm-store-petit.svg",
+        "microsoft-store-windows-petit.svg",
+        "epic-games-store-grand.svg",
+        "nintendo-eshop-grand.svg"
+      ],
+      "files": {
+        "steam-petit.svg": {
+          "name": "steam-petit.svg",
+          "blob": "3d4a3fcd806a363b3ec93c8723765df1",
+          "size": 1047,
+          "type": "image/svg+xml"
+        },
+        "microsoft-store-xbox-petit.svg": {
+          "name": "microsoft-store-xbox-petit.svg",
+          "blob": "77af3fc9e5c942c77c6f167f3b09ff14",
+          "size": 1272,
+          "type": "image/svg+xml"
+        },
+        "playstationtm-store-petit.svg": {
+          "name": "playstationtm-store-petit.svg",
+          "blob": "b5918c10c7da5825ace7161be794cafd",
+          "size": 3840,
+          "type": "image/svg+xml"
+        },
+        "microsoft-store-windows-petit.svg": {
+          "name": "microsoft-store-windows-petit.svg",
+          "blob": "670adc75bf1da753117d4a4023d1098c",
+          "size": 477,
+          "type": "image/svg+xml"
+        },
+        "epic-games-store-grand.svg": {
+          "name": "epic-games-store-grand.svg",
+          "blob": "fb848dac39b8d96ee2c6a7476fa491b2",
+          "size": 27845,
+          "type": "image/svg+xml"
+        },
+        "nintendo-eshop-grand.svg": {
+          "name": "nintendo-eshop-grand.svg",
+          "blob": "6f3a235d54490890e9b82141e724c58d",
+          "size": 7139,
+          "type": "image/svg+xml"
+        }
+      }
+    },
+    "Exemples": {
+      "name": "Exemples",
+      "tile": "m",
+      "order": [
+        "perk-brutal-strength.png",
+        "perk-sprint-burst.png",
+        "perk-low-profile.png",
+        "perk-best-gift-ever.png",
+        "perk-game-afoot.png",
+        "pouvoir-bear-trap.png",
+        "portrait-the-trapper.png",
+        "portrait-meg-thomas.png",
+        "keyart-doomed-course.jpg",
+        "map-garden-of-joy.jpg"
+      ],
+      "files": {
+        "perk-brutal-strength.png": {
+          "name": "perk-brutal-strength.png",
+          "blob": "85fb21668ac63c07b289a58d332b2ec3",
+          "size": 64318,
+          "type": "image/png"
+        },
+        "perk-sprint-burst.png": {
+          "name": "perk-sprint-burst.png",
+          "blob": "9a827d66e031249a14718ecf7a425bfa",
+          "size": 63291,
+          "type": "image/png"
+        },
+        "perk-low-profile.png": {
+          "name": "perk-low-profile.png",
+          "blob": "c718456a803faccd71c36a5f4ccbebdc",
+          "size": 54806,
+          "type": "image/png"
+        },
+        "perk-best-gift-ever.png": {
+          "name": "perk-best-gift-ever.png",
+          "blob": "574573294be6d4b65363b550169407e1",
+          "size": 22358,
+          "type": "image/png"
+        },
+        "perk-game-afoot.png": {
+          "name": "perk-game-afoot.png",
+          "blob": "bf7518d311f7e5e734a3c3e1ba5d8266",
+          "size": 59797,
+          "type": "image/png"
+        },
+        "pouvoir-bear-trap.png": {
+          "name": "pouvoir-bear-trap.png",
+          "blob": "75f90c2d63fa13bc10e78d9131ec686b",
+          "size": 47371,
+          "type": "image/png"
+        },
+        "portrait-the-trapper.png": {
+          "name": "portrait-the-trapper.png",
+          "blob": "0e6f01e1e2748bd3daebfe12bc1b7eb9",
+          "size": 449073,
+          "type": "image/png"
+        },
+        "portrait-meg-thomas.png": {
+          "name": "portrait-meg-thomas.png",
+          "blob": "bce0691391115ea3dfe4c2e59ea7bb38",
+          "size": 390813,
+          "type": "image/png"
+        },
+        "keyart-doomed-course.jpg": {
+          "name": "keyart-doomed-course.jpg",
+          "blob": "202c907efcbc5303588c15431cdcd330",
+          "size": 170686,
+          "type": "image/jpeg"
+        },
+        "map-garden-of-joy.jpg": {
+          "name": "map-garden-of-joy.jpg",
+          "blob": "38b92c3e48f3dfec04a81cad20f3c333",
+          "size": 87918,
+          "type": "image/jpeg"
+        }
+      }
+    }
+  },
+  "blobs": {},
+  "docs": {
+    "readme": "project/README.md",
+    "sections": []
+  },
+  "lastChange": {
+    "by": "LINDECKER Charles",
+    "at": "2026-12-06T12:47:06Z",
+    "via": "dépôt dbd-auto-recap-patch, design/charte",
+    "note": "Relecture : repli des formes, sélection visible, notes de jetons et fiches alignées"
+  }
+}

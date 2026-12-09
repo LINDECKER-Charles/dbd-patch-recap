@@ -1,0 +1,26 @@
+name: dbd-recap
+
+# Calque de METRIQUES APPLICATIVES — facultatif, staging et prod, a n'ajouter QUE lorsque l'API
+# sert /metrics (prometheus-net.AspNetCore, `app.UseHttpMetrics()` + `MapMetrics()`). Contrat :
+# infra-vps/docs/APPLICATIONS.md §4. La collecte decouvre la cible par ses labels ; une cible
+# vivante dont /metrics ne repond pas fait sonner CibleInjoignable en critique.
+#
+# Rejoindre `observability` publie le nom court `api` a tout l'hote : la pile ne joint jamais
+# `api`, seulement l'alias `dbd-recap-api` du reseau `default`. Ne jamais publier de label
+# `host` ni `job` (renommes `exported_*` par la collecte).
+
+services:
+  api:
+    networks:
+      default:
+        aliases: [dbd-recap-api]
+      observability: {}
+    labels:
+      prometheus.scrape: "true"
+      prometheus.port: "8080"
+      prometheus.path: /metrics
+
+networks:
+  observability:
+    external: true
+    name: observability

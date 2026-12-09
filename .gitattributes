@@ -1,2 +1,8 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Scripts executes dans des conteneurs Linux ou sur le VPS : un CRLF casserait le shebang.
+*.sh text eol=lf
+
+# Wrapper Gradle lance par le runner Linux.
+gradlew text eol=lf

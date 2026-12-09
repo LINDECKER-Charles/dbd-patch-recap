@@ -1,0 +1,15 @@
+dist
+coverage
+tmp
+.angular
+node_modules
+package-lock.json
+android
+ios
+desktop/target
+desktop/gen
+
+# Générés depuis design/charte par tools/design/generate-tokens.mjs : leur forme appartient
+# au générateur et à bundle.css.
+src/theme/tokens.css
+src/theme/composants.css

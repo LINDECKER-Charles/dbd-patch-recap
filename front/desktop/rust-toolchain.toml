@@ -1,0 +1,6 @@
+# La coquille se compile avec la même chaîne sur le poste et dans la CI : rustup l'installe
+# d'après ce fichier, le runner Windows comme un poste neuf.
+[toolchain]
+channel = "1.100.1"
+profile = "minimal"
+components = ["clippy", "rustfmt"]

@@ -1,0 +1,254 @@
+name: _apk
+
+# Reutilisable : APK Android de test (Capacitor) d'un environnement DEJA deploye, signe par la cle
+# stable du canal et publie en prerelease GitHub sur CE depot, public. Canal staging seulement :
+# ni AAB, ni Play Store, ni production mobile.
+#
+# Comme l'application de bureau, il s'execute APRES `_deploy` et sur le MEME commit : l'APK parle
+# a un serveur de sa propre version, par l'origine publique du canal (PUBLIC_SITE_URL du dotenv,
+# relais de l'API et de /media). versionName = version de front/package.json ; versionCode =
+# numero de run, strictement croissant : chaque APK s'installe par-dessus le precedent.
+#
+# Des jobs separes, pour que le code tiers ne voie jamais un secret :
+#   configure — lit le dotenv de l'environnement (ENV_FILE) et n'en livre que la configuration
+#               publique que l'APK embarque. Ne voit de la cle de signature que sa presence :
+#               sans ANDROID_SIGNING_ENV_STAGING, rien ne se construit (notice, pas d'echec) ;
+#   build     — npm, Capacitor et Gradle, sans aucun secret : un APK de release non signe ;
+#   sign      — ni npm ni Gradle : controle l'identite de l'APK (paquet, versions, non
+#               debuggable), l'aligne et le signe ; seul a recevoir la cle du canal ;
+#   publish   — sans cle : recree la prerelease `apk-staging` ; seul a ecrire sur le depot.
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: SHA exact a construire — celui qui vient d'etre deploye.
+        required: true
+        type: string
+      channel:
+        description: Canal livre ; staging seulement (scripts/mobile/apk.py).
+        required: true
+        type: string
+    secrets:
+      ENV_FILE:
+        description: Dotenv de l'environnement deploye, lu pour ses seules valeurs publiques.
+        required: true
+      SIGNING_ENV_FILE:
+        # Facultatif : sans lui, aucun APK n'est livre sur le canal.
+        description: >-
+          Dotenv du coffre portant ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD,
+          ANDROID_KEY_ALIAS et ANDROID_KEY_PASSWORD, cle de signature stable du canal.
+        required: false
+    outputs:
+      # Vides sans livraison : rien n'a ete construit.
+      version-name:
+        description: versionName de l'APK produit, version de front/package.json (`0.4.2`).
+        value: ${{ jobs.configure.outputs.version-name }}
+      version-code:
+        description: versionCode de l'APK produit, numero du run (`183`).
+        value: ${{ jobs.configure.outputs.version-code }}
+      tag:
+        description: Release qui porte l'APK (`apk-staging`).
+        value: ${{ jobs.configure.outputs.tag }}
+
+permissions:
+  contents: read
+
+env:
+  CHANNEL: ${{ inputs.channel }}
+  BUILD_TOOLS: "36.0.0"
+
+jobs:
+  configure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      enabled: ${{ steps.prepare.outputs.enabled }}
+      version-name: ${{ steps.prepare.outputs.version-name }}
+      version-code: ${{ steps.prepare.outputs.version-code }}
+      tag: ${{ steps.prepare.outputs.tag }}
+      asset: ${{ steps.prepare.outputs.asset }}
+      site: ${{ steps.prepare.outputs.site }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - name: Check the extracted commit
+        env:
+          EXPECTED_REF: ${{ inputs.ref }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_REF"
+      - name: Extract the channel's public configuration
+        id: prepare
+        env:
+          ENV_FILE: ${{ secrets.ENV_FILE }}
+          # La presence de la cle, jamais la cle : `secrets` n'existe pas dans un `if:` de job.
+          SIGNING_CONFIGURED: ${{ secrets.SIGNING_ENV_FILE != '' }}
+        run: |
+          python3 scripts/mobile/apk.py preparer --channel "$CHANNEL" \
+            --build "$GITHUB_RUN_NUMBER" --output "$RUNNER_TEMP/apk-config"
+      - name: Hand the public configuration to the build
+        if: steps.prepare.outputs.enabled == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apk-config-${{ inputs.channel }}
+          path: ${{ runner.temp }}/apk-config/
+          if-no-files-found: error
+          retention-days: 1
+
+  build:
+    needs: configure
+    if: needs.configure.outputs.enabled == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      sha256: ${{ steps.apk.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: apk-config-${{ inputs.channel }}
+          path: ${{ runner.temp }}/apk-config
+      - name: Set the channel's Angular environment
+        run: cp "$RUNNER_TEMP/apk-config/environment.mobile.ts" front/src/environments/environment.mobile.ts
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: front/.nvmrc
+          cache: npm
+          cache-dependency-path: front/package-lock.json
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          # Capacitor 8 compile en Java 21 (capacitor.build.gradle).
+          java-version: "21"
+      - name: Install front dependencies
+        working-directory: front
+        run: npm ci
+      - name: Build the front and sync it into the Android project
+        working-directory: front
+        run: npm run cap:sync
+      - name: Complete the Android SDK
+        # La plateforme exigee par le projet doit etre presente telle quelle : une plus recente
+        # ne la remplace pas.
+        run: |
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$sdkmanager" ] || sdkmanager="$(command -v sdkmanager)"
+          "$sdkmanager" "platforms;android-36" "build-tools;$BUILD_TOOLS" > /dev/null
+      - name: Assemble the unsigned release APK
+        # Aucune cle ici : sans signingConfig, Gradle rend app-release-unsigned.apk.
+        working-directory: front/android
+        env:
+          VERSION_CODE: ${{ needs.configure.outputs.version-code }}
+        run: |
+          # Le bit executable n'est pas fiable depuis un poste Windows (core.fileMode).
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease "-PrecapChannel=$CHANNEL" "-PrecapVersionCode=$VERSION_CODE"
+      - name: Isolate the APK
+        id: apk
+        run: |
+          mkdir -p "$RUNNER_TEMP/unsigned"
+          cp front/android/app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/unsigned/"
+          echo "sha256=$(sha256sum "$RUNNER_TEMP/unsigned/app-release-unsigned.apk" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apk-unsigned-${{ inputs.channel }}
+          path: ${{ runner.temp }}/unsigned/app-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: 1
+
+  sign:
+    needs: [configure, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ASSET: ${{ needs.configure.outputs.asset }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - name: Check the extracted commit
+        env:
+          EXPECTED_REF: ${{ inputs.ref }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_REF"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: apk-unsigned-${{ inputs.channel }}
+          path: ${{ runner.temp }}/unsigned
+      - name: Match the APK with the one the build produced
+        env:
+          SHA256: ${{ needs.build.outputs.sha256 }}
+        run: echo "$SHA256  $RUNNER_TEMP/unsigned/app-release-unsigned.apk" | sha256sum -c -
+      - name: Install the Android build-tools
+        run: |
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$sdkmanager" ] || sdkmanager="$(command -v sdkmanager)"
+          "$sdkmanager" "build-tools;$BUILD_TOOLS" > /dev/null
+      - name: Check the APK identity before signing it
+        # Le build n'est pas cru sur parole : paquet du canal, versions recalculees ici depuis le
+        # commit extrait et le numero de run, build de release.
+        run: |
+          python3 scripts/mobile/apk.py verifier --channel "$CHANNEL" --build "$GITHUB_RUN_NUMBER" \
+            --build-tools "$ANDROID_HOME/build-tools/$BUILD_TOOLS" \
+            --apk "$RUNNER_TEMP/unsigned/app-release-unsigned.apk"
+      - name: Align and sign the APK
+        # Keystore decode hors du depot le temps de la signature, mots de passe dans le seul
+        # environnement d'apksigner.
+        env:
+          SIGNING_ENV_FILE: ${{ secrets.SIGNING_ENV_FILE }}
+        run: |
+          python3 scripts/mobile/apk.py signer --build-tools "$ANDROID_HOME/build-tools/$BUILD_TOOLS" \
+            --unsigned "$RUNNER_TEMP/unsigned/app-release-unsigned.apk" --output "$RUNNER_TEMP/release/$ASSET"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apk-release-${{ inputs.channel }}
+          path: ${{ runner.temp }}/release/
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: [configure, sign]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Un workflow reutilisable restreint le jeton de ses jobs : l'appelant accorde l'ecriture.
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SOURCE_SHA: ${{ inputs.ref }}
+      VERSION_NAME: ${{ needs.configure.outputs.version-name }}
+      VERSION_CODE: ${{ needs.configure.outputs.version-code }}
+      SITE: ${{ needs.configure.outputs.site }}
+      TAG: ${{ needs.configure.outputs.tag }}
+      ASSET: ${{ needs.configure.outputs.asset }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: apk-release-${{ inputs.channel }}
+          path: ${{ runner.temp }}/release
+      - name: Publish the staging prerelease
+        run: |
+          # Recreee plutot que completee : son tag designe toujours le commit deploye. Toujours en
+          # prerelease : `releases/latest` reste la release de production du bureau (ADR 0014).
+          gh release delete "$TAG" --yes --cleanup-tag 2> /dev/null || true
+          gh release create "$TAG" "$RUNNER_TEMP/release/$ASSET" \
+            --prerelease --target "$SOURCE_SHA" \
+            --title "Application Android (staging) $VERSION_NAME ($VERSION_CODE)" \
+            --notes "$(printf '%s\n' \
+              "Préversion : APK de test produit après le déploiement de staging." \
+              "" \
+              "| | |" \
+              "|---|---|" \
+              "| Commit déployé | \`$SOURCE_SHA\` |" \
+              "| versionName | \`$VERSION_NAME\` |" \
+              "| versionCode | \`$VERSION_CODE\` |" \
+              "| Serveur | $SITE |" \
+              "" \
+              "Installation : ouvrir ce lien depuis un téléphone Android, télécharger l'APK puis" \
+              "autoriser l'installation depuis cette source. La signature est stable : une" \
+              "nouvelle préversion s'installe par-dessus la précédente, sans désinstallation, et" \
+              "son paquet propre la laisse à côté d'une future version de production.")"

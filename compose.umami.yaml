@@ -1,0 +1,25 @@
+name: dbd-recap
+
+# Calque de MESURE D'AUDIENCE — production SEULEMENT, par-dessus compose.deploy.yaml.
+# Contrat : infra-vps/docs/APPLICATIONS.md §6. La livraison ne l'ajoute qu'a la cible `prod`,
+# et seulement quand le dotenv declare UMAMI_WEBSITE_ID (UUID en minuscules). Staging n'est
+# jamais mesure : ses visites se meleraient a celles de la production.
+#
+# Invariant : `caddy.import: umami` reste un LITTERAL. Une variable vide produirait un `import`
+# sans argument, que l'edge refuse en coupant TOUS les sites du VPS.
+# Invariant : jamais de directive `log` ni de bloc `logging:` ici.
+
+services:
+  web:
+    environment:
+      # Ecrit dans /config.json par l'entrypoint ; le front injecte alors
+      # <script defer src="/u/script.js" data-website-id="..."> (navigateur seulement, jamais
+      # dans l'application Capacitor). Meme origine : la CSP 'self' suffit.
+      PUBLIC_UMAMI_WEBSITE_ID: "${UMAMI_WEBSITE_ID:?UMAMI_WEBSITE_ID est requis}"
+    labels:
+      # Site `caddy` sans index (compose.deploy.yaml) : /u/script.js et /u/api/send vont a Umami.
+      caddy.import: umami
+      # L'identifiant appartient au projet ; Umami le recoit tel quel. Ne jamais le changer.
+      umami.website: "${UMAMI_WEBSITE_ID:?UMAMI_WEBSITE_ID est requis}"
+      umami.domain: "${UMAMI_SITE_DOMAIN:?UMAMI_SITE_DOMAIN est requis}"
+      umami.name: DBD Patch Recap

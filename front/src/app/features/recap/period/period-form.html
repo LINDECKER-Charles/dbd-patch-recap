@@ -1,0 +1,126 @@
+<form class="app-periode" novalidate (submit)="submit($event)">
+  <app-selecteur-role
+    [options]="modeOptions()"
+    [label]="m().startKind"
+    [value]="mode()"
+    (valueChange)="setMode($event)"
+  />
+
+  @if (lastPlayed(); as last) {
+    <button
+      class="pr-btn pr-btn--discret app-periode__derniere"
+      type="button"
+      (click)="useLastGame(last)"
+    >
+      {{ m().useLastGame(format.date(last)) }}
+    </button>
+  }
+
+  @if (mode() === 'date') {
+    <div class="pr-champ">
+      <label class="pr-champ__libelle" [for]="ids.from">{{ m().fromLabel }}</label>
+      <span class="pr-champ__boite">
+        <input
+          type="date"
+          [id]="ids.from"
+          [max]="today"
+          [value]="fromDate()"
+          [attr.aria-invalid]="fromErrorText() ? 'true' : null"
+          [attr.aria-describedby]="describedBy(ids.fromHelp, ids.fromError, !!fromErrorText())"
+          (input)="fromDate.set(valueOf($event))"
+        />
+      </span>
+      <p class="pr-champ__aide" [id]="ids.fromHelp">{{ m().fromHelp }}</p>
+      @if (fromErrorText(); as text) {
+        <p class="app-erreur" [id]="ids.fromError">{{ text }}</p>
+      }
+    </div>
+    <div class="app-filtres">
+      <p class="pr-legende" [id]="ids.shortcuts">{{ m().shortcutsLabel }}</p>
+      <div class="pr-filtres" role="group" [attr.aria-labelledby]="ids.shortcuts">
+        @for (shortcut of availableShortcuts(); track shortcut) {
+          <button
+            class="pr-puce"
+            type="button"
+            [attr.aria-pressed]="activeShortcut() === shortcut"
+            (click)="applyShortcut(shortcut)"
+          >
+            {{ m()[shortcutKey[shortcut]] }}
+          </button>
+        }
+      </div>
+    </div>
+  } @else {
+    <div class="pr-champ">
+      <label class="pr-champ__libelle" [for]="ids.version">{{ m().versionLabel }}</label>
+      <span class="pr-champ__boite">
+        <select
+          class="app-select"
+          [id]="ids.version"
+          [attr.aria-invalid]="fromErrorText() ? 'true' : null"
+          [attr.aria-describedby]="
+            describedBy(
+              versions() === null ? ids.versionHelp : null,
+              ids.versionError,
+              !!fromErrorText()
+            )
+          "
+          (change)="fromVersion.set(valueOf($event))"
+        >
+          <option value="" [selected]="fromVersion() === ''">—</option>
+          @for (version of versions() ?? []; track version.id) {
+            <option [value]="version.version" [selected]="version.version === fromVersion()">
+              {{ m().versionOption(version.version, format.date(version.date)) }}
+            </option>
+          }
+        </select>
+      </span>
+      @if (versions() === null) {
+        <p class="pr-champ__aide" [id]="ids.versionHelp">{{ m().versionsUnavailable }}</p>
+      }
+      @if (fromErrorText(); as text) {
+        <p class="app-erreur" [id]="ids.versionError">{{ text }}</p>
+      }
+    </div>
+  }
+
+  <div class="pr-champ">
+    <label class="pr-champ__libelle" [for]="ids.to">{{ m().toLabel }}</label>
+    <span class="pr-champ__boite">
+      <input
+        type="date"
+        [id]="ids.to"
+        [max]="today"
+        [value]="toDate()"
+        [attr.aria-invalid]="toErrorText() ? 'true' : null"
+        [attr.aria-describedby]="describedBy(ids.toHelp, ids.toError, !!toErrorText())"
+        (input)="toDate.set(valueOf($event))"
+      />
+    </span>
+    <p class="pr-champ__aide" [id]="ids.toHelp">{{ m().toHelp }}</p>
+    @if (toErrorText(); as text) {
+      <p class="app-erreur" [id]="ids.toError">{{ text }}</p>
+    }
+  </div>
+
+  @if (mode() === 'date') {
+    <label class="pr-case">
+      <input
+        class="pr-case__boite"
+        type="checkbox"
+        [checked]="remember()"
+        (change)="remember.set(checkedOf($event))"
+      />
+      <span>{{ m().remember }}</span>
+    </label>
+  }
+
+  <div class="app-periode__actions">
+    <app-bouton variant="primary" type="submit" [disabled]="!valid()">
+      {{ m().chooseFilters }}
+    </app-bouton>
+    @if (cancellable()) {
+      <app-bouton variant="quiet" (activated)="cancelled.emit()">{{ m().cancel }}</app-bouton>
+    }
+  </div>
+</form>

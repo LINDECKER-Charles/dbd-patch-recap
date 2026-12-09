@@ -1,0 +1,7 @@
+# Plancher des navigateurs officiellement supportés par Angular 22 : viser plus bas fait
+# échouer le build. La WebView Android suit Chrome via le Play Store.
+Chrome >= 119
+Edge >= 119
+Firefox >= 119
+Safari >= 17
+iOS >= 17
