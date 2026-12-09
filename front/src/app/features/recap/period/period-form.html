@@ -104,8 +104,13 @@
   </div>
 
   @if (mode() === 'date') {
-    <label class="app-case">
-      <input type="checkbox" [checked]="remember()" (change)="remember.set(checkedOf($event))" />
+    <label class="pr-case">
+      <input
+        class="pr-case__boite"
+        type="checkbox"
+        [checked]="remember()"
+        (change)="remember.set(checkedOf($event))"
+      />
       <span>{{ m().remember }}</span>
     </label>
   }

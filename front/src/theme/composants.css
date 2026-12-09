@@ -100,6 +100,69 @@
 
 .pr-role__opt--tous[aria-checked="true"] { background: var(--rouge); border-color: var(--rouge); }
 
+/* ---------- Case à cocher ---------- */
+
+/* Case native (`appearance: none`) : clavier, formulaire et lecteurs d'écran inchangés.
+   Le losange est un pseudo-élément pivoté, pas un clip-path, pour ne rogner ni le contour
+   de focus ni la lueur. */
+
+.pr-case {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-3);
+  min-height: var(--cible-tactile);
+  font: 400 16px/24px var(--font-texte);
+  color: var(--texte);
+  cursor: pointer;
+}
+
+.pr-case__boite {
+  position: relative;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  appearance: none;
+  background: none;
+  border: 0;
+  border-radius: var(--rayon-nul);
+  cursor: inherit;
+}
+
+.pr-case__boite::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  box-sizing: border-box;
+  border: 2px solid var(--bordure);
+  transform: rotate(45deg);
+  transition: background-color 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
+
+.pr-case__boite::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 10px;
+  box-sizing: border-box;
+  border: solid var(--sur-plein);
+  border-width: 0 2px 2px 0;
+  transform: translate(-50%, -62%) rotate(45deg);
+  opacity: 0;
+}
+
+.pr-case:hover .pr-case__boite:not(:checked, :disabled)::before { border-color: var(--bordure-claire); }
+
+.pr-case__boite:checked::before { background: var(--rouge); border-color: var(--rouge); box-shadow: var(--lueur-rouge); }
+
+.pr-case__boite:checked::after { opacity: 1; }
+
+.pr-case:has(.pr-case__boite:disabled) { color: var(--texte-discret); cursor: not-allowed; }
+
+.pr-case__boite:disabled::before { border-color: var(--surface-haute); background: none; box-shadow: none; }
+
 /* ---------- Étiquette de type de patch ---------- */
 
 .pr-patch {

@@ -20,23 +20,6 @@
   list-style: none;
 }
 
-.app-case {
-  display: flex;
-  align-items: center;
-  gap: var(--espace-3);
-  min-height: var(--cible-tactile);
-  font: 400 15px/22px var(--font-texte);
-  cursor: pointer;
-
-  input {
-    flex: none;
-    width: 20px;
-    height: 20px;
-    margin: 0;
-    accent-color: var(--rouge);
-  }
-}
-
 // Marque de l'application en texte : jamais de logo du jeu ni de Behaviour.
 .app-marque {
   margin: 0;
