@@ -9,7 +9,8 @@
 #     .csproj ; sans eux le SDK retomberait sur ses defauts (TFM, analyseurs,
 #     TreatWarningsAsErrors) sans le dire ;
 #   - DbdPatchRecap.Infrastructure embarque tools/catalog/catalog.seed.json par un chemin relatif
-#     (CatalogSeedPath) : il doit se resoudre ici comme dans le depot.
+#     (CatalogSeedPath), DbdPatchRecap.Api tools/catalog/icons.seed.json (GameIconsPath) : ils
+#     doivent se resoudre ici comme dans le depot.
 # DbdPatchRecap.Infrastructure porte le DbContext et les migrations ; DbdPatchRecap.Api, qui
 # reference Microsoft.EntityFrameworkCore.Design, sert de projet de demarrage au bundle.
 
@@ -41,7 +42,7 @@ RUN dotnet restore src/DbdPatchRecap.Api/DbdPatchRecap.Api.csproj --runtime "${R
 # Etape 2 : les sources, par un tampon nettoye. Un bin/ ou obj/ du poste Windows porte un
 # project.assets.json aux chemins Windows : recopie sur le restore, il casse `--no-restore`.
 # Les projets de tests restent hors de l'image : la CI les joue, l'artefact ne les porte pas.
-COPY tools/catalog/catalog.seed.json /source/tools/catalog/
+COPY tools/catalog/catalog.seed.json tools/catalog/icons.seed.json /source/tools/catalog/
 COPY back/src/ /staging-src/
 RUN find /staging-src -type d \( -name bin -o -name obj \) -prune -exec rm -rf {} + \
     && cp -a /staging-src/. src/ \
