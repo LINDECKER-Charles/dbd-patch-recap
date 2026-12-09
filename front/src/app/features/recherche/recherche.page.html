@@ -1,0 +1,167 @@
+<app-barre [title]="m().title" [heading]="true" [settings]="true" />
+<ion-content>
+  @if (offline()) {
+    <app-bandeau-hors-ligne [message]="m().offline" />
+  }
+  <div class="app-lecture app-pile">
+    <app-champ-recherche [(value)]="fieldValue" (termChange)="onTermChange($event)" />
+
+    @let current = state();
+    @if (current.kind !== 'idle') {
+      <!-- prettier-ignore -->
+      <p class="pr-compte" aria-live="polite">@if (view(); as results) {<strong>{{ results.counts.elements }}</strong> {{ m().elementNoun(results.counts.elementCount) }}<ng-container>{{ dot }}</ng-container><strong>{{ results.counts.changes }}</strong> {{ common().changeNoun(results.counts.changeCount) }}@if (results.counts.patches > 0) {<ng-container>{{ dot }}</ng-container><strong>{{ format.number(results.counts.patches) }}</strong> {{ common().patchNoun(results.counts.patches) }}}}</p>
+    }
+
+    @if (current.kind === 'idle') {
+      @if (term().length > 0) {
+        <p class="app-aide">{{ m().minLength(minLength) }}</p>
+      } @else if (recent.items().length > 0) {
+        <section aria-labelledby="recherche-recentes">
+          <h2 class="pr-legende app-sous-titre" id="recherche-recentes">
+            {{ m().recentHeading }}
+          </h2>
+          <ul class="app-recents">
+            @for (item of recent.items(); track item) {
+              <li>
+                <button class="app-recent" type="button" (click)="useRecent(item)">
+                  <app-icone name="loupe" />
+                  <span>{{ item }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+          <div class="app-recents__pied">
+            <app-bouton variant="quiet" (activated)="recent.clear()">{{
+              m().clearRecent
+            }}</app-bouton>
+          </div>
+        </section>
+      }
+    } @else if (current.kind === 'loading') {
+      <app-squelette [shapes]="['row', 'row', 'row']" [label]="m().loading" />
+    } @else if (current.kind === 'error') {
+      <app-etat-erreur [title]="m().errorTitle" (retry)="retry()" />
+    } @else if (view(); as results) {
+      @if (results.empty) {
+        <app-etat-vide [title]="m().noResult(term())" />
+      }
+
+      @if (results.elements.length > 0) {
+        <section aria-labelledby="recherche-elements">
+          <h2 class="pr-legende app-sous-titre" id="recherche-elements">
+            {{ m().elementsHeading }}{{ dot }}{{ results.counts.elements }}
+          </h2>
+          <ul class="app-resultats">
+            @for (item of results.elements; track item.hit.element.key) {
+              <li>
+                <a
+                  class="app-resultat"
+                  [routerLink]="item.link.commands"
+                  [queryParams]="item.link.queryParams"
+                >
+                  <app-icone-element
+                    [kind]="item.hit.element.kind"
+                    [name]="item.hit.element.name"
+                    [image]="item.hit.element.icon"
+                    size="small"
+                  />
+                  <span class="app-resultat__texte">
+                    <!-- prettier-ignore -->
+                    <span class="app-nom" lang="en">@for (segment of item.name; track $index) {@if (segment.mark) {<mark>{{ segment.text }}</mark>} @else {<ng-container>{{ segment.text }}</ng-container>}}</span>
+                    @if (item.frenchName; as frenchName) {
+                      <!-- prettier-ignore -->
+                      <span class="app-nom-fr" lang="fr">@for (segment of frenchName; track $index) {@if (segment.mark) {<mark>{{ segment.text }}</mark>} @else {<ng-container>{{ segment.text }}</ng-container>}}</span>
+                    }
+                    @if (item.alias; as alias) {
+                      <!-- prettier-ignore -->
+                      <span class="app-ancien-nom">{{ m().formerly }} <span lang="en">@for (segment of alias; track $index) {@if (segment.mark) {<mark>{{ segment.text }}</mark>} @else {<ng-container>{{ segment.text }}</ng-container>}}</span></span>
+                    }
+                    <!-- prettier-ignore -->
+                    <span class="pr-change__type">{{ item.kind }}@if (item.hit.element.owner; as owner) {<ng-container>{{ dot }}</ng-container><span lang="en">{{ owner.name }}</span>}{{ dot }}{{ item.changes }}</span>
+                  </span>
+                  <app-icone name="chevron" />
+                </a>
+              </li>
+            }
+          </ul>
+          @if (results.moreElements) {
+            <app-bouton variant="quiet" (activated)="showAllElements()">{{
+              allElements() ? m().showMore : m().showAllElements
+            }}</app-bouton>
+          }
+        </section>
+      }
+
+      @if (results.changes.length > 0) {
+        <section aria-labelledby="recherche-changements">
+          <h2 class="pr-legende app-sous-titre" id="recherche-changements">
+            {{ m().changesHeading }}{{ dot }}{{ results.counts.changes }}
+          </h2>
+          <ul class="app-resultats">
+            @for (item of results.changes; track item.hit.block.id) {
+              <li>
+                <a
+                  class="app-resultat app-resultat--texte"
+                  [routerLink]="item.link.commands"
+                  [queryParams]="item.link.queryParams"
+                >
+                  <span class="pr-version">{{ item.hit.block.source.version }}</span>
+                  <span class="app-resultat__texte">
+                    <!-- prettier-ignore -->
+                    <span class="pr-change__type">{{ item.context }}@if (item.hit.element; as element) {<ng-container>{{ dot }}</ng-container><span lang="en">{{ element.name }}</span>}</span>
+                    <span class="pr-change__badges">
+                      @for (nature of item.hit.block.natures; track nature) {
+                        <app-badge-nature [nature]="nature" />
+                      }
+                    </span>
+                    <!-- prettier-ignore -->
+                    <span class="app-extrait" lang="en">@for (segment of item.segments; track $index) {@if (segment.mark) {<mark>{{ segment.text }}</mark>} @else {<ng-container>{{ segment.text }}</ng-container>}}</span>
+                  </span>
+                  <app-icone name="chevron" />
+                </a>
+              </li>
+            }
+          </ul>
+          @if (results.moreChanges) {
+            <app-bouton variant="quiet" (activated)="showMoreChanges()">{{
+              m().showMore
+            }}</app-bouton>
+          }
+        </section>
+      }
+
+      @if (results.patches.length > 0) {
+        <section aria-labelledby="recherche-patchs">
+          <h2 class="pr-legende app-sous-titre" id="recherche-patchs">
+            {{ m().patchesHeading }}{{ dot }}{{ format.number(results.counts.patches) }}
+          </h2>
+          <ul class="app-resultats">
+            @for (item of results.patches; track item.patch.id) {
+              <li>
+                <a
+                  class="app-resultat app-resultat--texte"
+                  [routerLink]="item.link.commands"
+                  [queryParams]="item.link.queryParams"
+                >
+                  <span class="pr-version">{{ item.patch.version }}</span>
+                  <span class="app-resultat__texte">
+                    <span class="app-nom" [attr.lang]="item.name.isContent ? 'en' : null">{{
+                      item.name.text
+                    }}</span>
+                    <span class="pr-change__badges">
+                      <app-etiquette-patch [type]="item.patch.type" />
+                      <time class="pr-change__type" [attr.datetime]="item.patch.date">{{
+                        format.date(item.patch.date)
+                      }}</time>
+                    </span>
+                  </span>
+                  <app-icone name="chevron" />
+                </a>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    }
+  </div>
+</ion-content>

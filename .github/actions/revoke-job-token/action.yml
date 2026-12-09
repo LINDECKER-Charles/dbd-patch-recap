@@ -1,0 +1,20 @@
+name: Révoquer le jeton du job
+description: >-
+  Révoquer le GITHUB_TOKEN du job dès que l'hôte n'en a plus besoin : la copie confiée au VPS
+  pour tirer les images meurt avec la livraison au lieu de vivre jusqu'à la fin du job.
+  Aucune étape suivante du job ne doit plus appeler GitHub avec ce jeton.
+
+inputs:
+  token:
+    description: Jeton à révoquer.
+    required: false
+    default: ${{ github.token }}
+
+runs:
+  using: composite
+  steps:
+    - name: Révoquer le jeton
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+      run: gh api --method DELETE /installation/token --silent

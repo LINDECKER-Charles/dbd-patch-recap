@@ -1,0 +1,108 @@
+name: _tests
+
+# « Le code est-il vert ? » : aucun deploiement, aucun acces au registre, aucun secret.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  dotnet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: back
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: back/global.json
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('back/**/*.csproj', 'back/Directory.Build.props') }}
+          restore-keys: ${{ runner.os }}-nuget-
+      - run: dotnet restore DbdPatchRecap.slnx
+      - run: dotnet format DbdPatchRecap.slnx --verify-no-changes --no-restore
+      - run: dotnet build DbdPatchRecap.slnx --configuration Release --no-restore
+      # Les tests d'integration demarrent leur propre postgres:18-alpine (Testcontainers) : le
+      # runner ubuntu fournit Docker, aucun service `postgres:` ici.
+      - run: dotnet test DbdPatchRecap.slnx --configuration Release --no-build --no-restore
+
+  front:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: front
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: front/.nvmrc
+          cache: npm
+          cache-dependency-path: front/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  # Coquille de bureau (Tauri) : format, lints et tests de la garde de navigation et des mises a
+  # jour, sous Windows, seule cible livree. Le front n'y est pas construit : cargo en mode
+  # developpement n'embarque aucun fichier du front.
+  desktop:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: front/desktop
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the shell's Rust toolchain
+        run: |
+          # Sans ancre de fin : le runner Windows extrait en CRLF.
+          toolchain="$(sed -n 's/^channel = "\([0-9.]*\)".*/\1/p' rust-toolchain.toml)"
+          test -n "$toolchain"
+          rustup toolchain install "$toolchain" --profile minimal --component clippy,rustfmt
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            front/desktop/target
+          key: ${{ runner.os }}-desktop-${{ hashFiles('front/desktop/Cargo.lock', 'front/desktop/rust-toolchain.toml') }}
+          restore-keys: ${{ runner.os }}-desktop-
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+
+  # Composition et livraison (scripts/tests) : chaque combinaison de calques se resout et passe
+  # les gardes de la livraison, la pile de developpement et chaque configuration mutee y sont
+  # refusees ; livrer.sh, distant.sh (faux docker), roles.py et l'entrypoint web sont exerces.
+  # Workflows et scripts shell passent actionlint et shellcheck.
+  infra:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Delivery tests
+        run: python3 -m unittest discover -s scripts/tests -v
+      - name: Workflows
+        run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -color
+      - name: Shell scripts
+        run: shellcheck -S warning scripts/delivery/*.sh docker/web/entrypoint.sh

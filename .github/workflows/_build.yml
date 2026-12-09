@@ -1,0 +1,96 @@
+name: _build
+
+# Construit UNE fois les trois images du commit de fusion et les pousse sur GHCR, nommees par ce
+# commit. Les sorties sont des references par DIGEST : tout l'aval deploie exactement ces octets.
+on:
+  workflow_call:
+    inputs:
+      ref:
+        required: true
+        type: string
+    outputs:
+      api:
+        value: ${{ jobs.build.outputs.api }}
+      worker:
+        value: ${{ jobs.build.outputs.worker }}
+      web:
+        value: ${{ jobs.build.outputs.web }}
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      api: ${{ steps.refs.outputs.api }}
+      worker: ${{ steps.refs.outputs.worker }}
+      web: ${{ steps.refs.outputs.web }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - name: Identify the image repository
+        env:
+          EXPECTED_REF: ${{ inputs.ref }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_REF"
+          echo "IMG=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/dbd-recap" >> "$GITHUB_ENV"
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push api
+        id: api
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/back/Dockerfile
+          target: api
+          push: true
+          platforms: linux/amd64
+          cache-from: type=gha,scope=back
+          cache-to: type=gha,mode=max,scope=back
+          tags: ${{ env.IMG }}/api:sha-${{ inputs.ref }}
+          labels: org.opencontainers.image.revision=${{ inputs.ref }}
+      - name: Build and push worker
+        id: worker
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/back/Dockerfile
+          target: worker
+          push: true
+          platforms: linux/amd64
+          cache-from: type=gha,scope=back
+          tags: ${{ env.IMG }}/worker:sha-${{ inputs.ref }}
+          labels: org.opencontainers.image.revision=${{ inputs.ref }}
+      - name: Build and push web
+        id: web
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/web/Dockerfile
+          push: true
+          platforms: linux/amd64
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,mode=max,scope=web
+          tags: ${{ env.IMG }}/web:sha-${{ inputs.ref }}
+          labels: org.opencontainers.image.revision=${{ inputs.ref }}
+      - name: Publish digest references
+        id: refs
+        env:
+          API_DIGEST: ${{ steps.api.outputs.digest }}
+          WORKER_DIGEST: ${{ steps.worker.outputs.digest }}
+          WEB_DIGEST: ${{ steps.web.outputs.digest }}
+        run: |
+          {
+            echo "api=$IMG/api@$API_DIGEST"
+            echo "worker=$IMG/worker@$WORKER_DIGEST"
+            echo "web=$IMG/web@$WEB_DIGEST"
+          } >> "$GITHUB_OUTPUT"

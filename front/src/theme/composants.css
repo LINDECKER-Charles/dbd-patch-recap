@@ -1,0 +1,687 @@
+/* Fichier généré par tools/design/generate-tokens.mjs depuis design/charte/project/components/bundle.css.
+   Ne pas éditer : modifier la charte puis relancer `npm run tokens`. */
+
+/* DBD Patch Recap — styles des composants de la charte.
+   Toutes les valeurs passent par les variables générées depuis tokens.json (tokens.css).
+   Préfixe pr- : un composant Angular/Ionic reprend la classe et le balisage tels quels. */
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: var(--ombre-focus);
+}
+
+/* ---------- Mise en page des aperçus ---------- */
+
+.pr-legende {
+  margin: 0;
+  font: 700 12px/16px var(--font-texte);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--texte-doux);
+}
+
+.pr-version { font: 700 20px/24px var(--font-titre); font-variant-numeric: tabular-nums; }
+
+/* ---------- Bouton ---------- */
+
+.pr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espace-2);
+  box-sizing: border-box;
+  min-height: var(--cible-tactile);
+  min-width: var(--cible-tactile);
+  padding: 0 var(--espace-6);
+  border: 2px solid transparent;
+  border-radius: var(--rayon-nul);
+  background: none;
+  color: var(--texte);
+  font: 700 16px/16px var(--font-titre);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.3s, border-color 0.3s;
+}
+
+.pr-btn--principal { background-color: var(--rouge); color: var(--sur-plein); }
+
+.pr-btn--principal:hover { background-color: var(--rouge-survol); }
+
+.pr-btn--secondaire { border-color: var(--rouge); }
+
+.pr-btn--secondaire:hover { background-color: var(--rouge-sombre); }
+
+.pr-btn--discret { padding: 0 var(--espace-2); text-decoration: underline; text-underline-offset: 4px; }
+
+.pr-btn--discret:hover { color: var(--texte-doux); }
+
+.pr-btn:disabled,
+.pr-btn[aria-disabled="true"] {
+  background-color: var(--surface-haute);
+  border-color: transparent;
+  color: var(--texte-discret);
+  cursor: not-allowed;
+}
+
+.pr-btn svg { width: 16px; height: 16px; flex: none; }
+
+/* ---------- Sélecteur de rôle ---------- */
+
+.pr-role { display: flex; width: 100%; }
+
+.pr-role__opt {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espace-2);
+  min-height: var(--cible-tactile);
+  margin-left: -2px;
+  padding: 0 var(--espace-2);
+  border: 2px solid var(--bordure-claire);
+  background: none;
+  color: var(--texte);
+  font: 700 16px/16px var(--font-titre);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.pr-role__opt:first-child { margin-left: 0; }
+
+.pr-role__opt[aria-checked="true"] { position: relative; z-index: 1; color: var(--sur-plein); }
+
+.pr-role__opt--tueur[aria-checked="true"] { background: var(--role-tueur); border-color: var(--role-tueur); }
+
+.pr-role__opt--survivant[aria-checked="true"] { background: var(--role-survivant); border-color: var(--role-survivant); }
+
+.pr-role__opt--tous[aria-checked="true"] { background: var(--rouge); border-color: var(--rouge); }
+
+/* ---------- Case à cocher ---------- */
+
+/* Case native (`appearance: none`) : clavier, formulaire et lecteurs d'écran inchangés.
+   Le losange est un pseudo-élément pivoté, pas un clip-path, pour ne rogner ni le contour
+   de focus ni la lueur. */
+
+.pr-case {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-3);
+  min-height: var(--cible-tactile);
+  font: 400 16px/24px var(--font-texte);
+  color: var(--texte);
+  cursor: pointer;
+}
+
+.pr-case__boite {
+  position: relative;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  appearance: none;
+  background: none;
+  border: 0;
+  border-radius: var(--rayon-nul);
+  cursor: inherit;
+}
+
+.pr-case__boite::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  box-sizing: border-box;
+  border: 2px solid var(--bordure);
+  transform: rotate(45deg);
+  transition: background-color 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
+
+.pr-case__boite::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 10px;
+  box-sizing: border-box;
+  border: solid var(--sur-plein);
+  border-width: 0 2px 2px 0;
+  transform: translate(-50%, -62%) rotate(45deg);
+  opacity: 0;
+}
+
+.pr-case:hover .pr-case__boite:not(:checked, :disabled)::before { border-color: var(--bordure-claire); }
+
+.pr-case__boite:checked::before { background: var(--rouge); border-color: var(--rouge); box-shadow: var(--lueur-rouge); }
+
+.pr-case__boite:checked::after { opacity: 1; }
+
+.pr-case:has(.pr-case__boite:disabled) { color: var(--texte-discret); cursor: not-allowed; }
+
+.pr-case__boite:disabled::before { border-color: var(--surface-haute); background: none; box-shadow: none; }
+
+/* ---------- Étiquette de type de patch ---------- */
+
+.pr-patch {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 14px;
+  clip-path: var(--biseau, polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%));
+  background: var(--surface-haute);
+  color: var(--texte);
+  font: 700 12px/16px var(--font-titre);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.pr-patch--chapitre { background: var(--rouge); color: var(--sur-plein); }
+
+.pr-patch--mi-chapitre { background: var(--rouge-sombre); color: var(--sur-plein); }
+
+.pr-patch--ptb { background: var(--or-sombre); color: var(--or); }
+
+.pr-patch--backend { color: var(--texte-doux); }
+
+/* ---------- Badge de nature ---------- */
+
+.pr-nature {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid currentColor;
+  font: 700 12px/16px var(--font-titre);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.pr-nature svg { width: 12px; height: 12px; flex: none; }
+
+.pr-nature--ajout { color: var(--nature-ajout); }
+
+.pr-nature--buff { color: var(--nature-buff); }
+
+.pr-nature--nerf { color: var(--nature-nerf); }
+
+.pr-nature--refonte { color: var(--nature-refonte); }
+
+.pr-nature--retrait,
+.pr-nature--correctif,
+.pr-nature--confort { color: var(--nature-neutre); }
+
+.pr-nature--non-classee { color: var(--nature-neutre); border-style: dashed; }
+
+/* ---------- Icône d'élément et emplacement vide ---------- */
+
+.pr-icone { display: block; width: 64px; height: 64px; object-fit: contain; }
+
+.pr-icone--portrait,
+.pr-icone--vue { object-fit: cover; }
+
+.pr-icone--petite { width: 48px; height: 48px; }
+
+.pr-icone--choisie { outline: 2px solid var(--rouge); outline-offset: 2px; box-shadow: var(--lueur-rouge); }
+
+.pr-vide {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  background: var(--surface-haute);
+  color: var(--texte-doux);
+}
+
+.pr-vide--competence { clip-path: var(--losange, polygon(50% 0, 100% 50%, 50% 100%, 0 50%)); }
+
+.pr-vide--addon,
+.pr-vide--objet { clip-path: var(--biseau, polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%)); }
+
+.pr-vide--offrande { border-radius: var(--rayon-rond); }
+
+/* Contenu de la forme : le pictogramme de la famille, ou l'image prêtée par le propriétaire. */
+
+.pr-vide .pr-picto { width: 50%; height: 50%; stroke-width: 2px; }
+
+.pr-vide--competence .pr-picto { width: 40%; height: 40%; }
+
+.pr-vide__image { display: block; width: 76%; height: 76%; object-fit: contain; }
+
+/* Le losange rogne les coins : le glyphe d'une compétence tient dans son cercle inscrit (70,7 %). */
+
+.pr-vide--competence .pr-vide__image { width: 70%; height: 70%; }
+
+/* ---------- Pictogramme maison ---------- */
+
+.pr-picto {
+  display: block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75px;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+.pr-puce .pr-picto { width: 16px; height: 16px; }
+
+.pr-role__opt .pr-picto { width: 20px; height: 20px; }
+
+/* ---------- Carte de changement ---------- */
+
+.pr-change {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: var(--espace-3);
+  padding: var(--espace-4);
+  background: var(--surface);
+}
+
+.pr-change__icone { width: 56px; height: 56px; object-fit: contain; }
+
+.pr-change__corps { min-width: 0; }
+
+.pr-change__type { margin: 0; font: 700 12px/16px var(--font-texte); letter-spacing: 0.05em; text-transform: uppercase; color: var(--texte-doux); }
+
+.pr-change__nom { margin: 2px 0 var(--espace-2); font: 700 20px/24px var(--font-titre); color: var(--texte); overflow-wrap: anywhere; }
+
+.pr-change--retrait .pr-change__nom { text-decoration: line-through; text-decoration-color: var(--texte-doux); }
+
+.pr-change__badges { display: flex; flex-wrap: wrap; gap: var(--espace-2); margin-bottom: var(--espace-3); }
+
+.pr-change__texte { margin: 0 0 var(--espace-3); font: 400 16px/24px var(--font-texte); }
+
+.pr-change__pied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espace-2);
+}
+
+/* Cibles tactiles (44 px) : « Modifiée N fois » prend la hauteur de cible ; le nom garde le rythme du
+   titre, seule sa zone de toucher s'étend (pseudo-élément) sur la légende et l'écart des badges. */
+
+.pr-change__etapes { display: inline-flex; align-items: center; min-height: var(--cible-tactile); color: var(--texte); font: 400 14px/20px var(--font-texte); text-decoration: underline; text-underline-offset: 3px; }
+
+.pr-change__nom a { position: relative; }
+
+.pr-change__nom a::after { content: ""; position: absolute; inset-block: min(0px, calc((100% - var(--cible-tactile)) / 2)); inset-inline: min(0px, calc((100% - var(--cible-tactile)) / 2)); }
+
+/* ---------- Référence source ---------- */
+
+.pr-source {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espace-1);
+  min-height: var(--cible-tactile);
+  color: var(--texte-doux);
+  font: 700 12px/16px var(--font-texte);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.pr-source:hover { color: var(--texte); }
+
+.pr-source svg { width: 12px; height: 12px; flex: none; }
+
+.pr-ref { margin: 0; padding: var(--espace-4); border: 1px solid var(--surface-haute); background: var(--fond); }
+
+.pr-ref__chemin { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--espace-2); margin-bottom: var(--espace-3); }
+
+.pr-ref__texte { margin: 0 0 var(--espace-3); font: 400 15px/22px var(--font-texte); color: var(--texte); }
+
+.pr-ref__texte::before { content: "« "; color: var(--texte-doux); }
+
+.pr-ref__texte::after { content: " »"; color: var(--texte-doux); }
+
+.pr-ref__meta { margin: var(--espace-2) 0 0; font: 400 14px/20px var(--font-texte); color: var(--texte-doux); }
+
+/* ---------- État net ---------- */
+
+.pr-etat { padding: var(--espace-4); background: var(--surface); }
+
+.pr-etat__titre { margin: 0 0 var(--espace-1); font: 700 20px/24px var(--font-titre); }
+
+.pr-etat__colonnes { display: grid; gap: var(--espace-3); margin: var(--espace-4) 0; }
+
+.pr-etat__bloc { padding: var(--espace-3); background: var(--fond); }
+
+.pr-etat__bloc p { margin: 0; }
+
+.pr-etat__bloc .pr-legende { margin-bottom: var(--espace-2); }
+
+.pr-etat del { color: var(--texte-doux); text-decoration-thickness: 2px; }
+
+.pr-etat ins { text-decoration: none; box-shadow: inset 0 -2px 0 var(--or); }
+
+.pr-etapes { list-style: none; margin: 0; padding: 0; }
+
+.pr-etapes li {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: var(--espace-2) var(--espace-3);
+  align-items: start;
+  padding: var(--espace-3) 0;
+  border-top: 1px solid var(--surface-haute);
+}
+
+.pr-etapes .pr-version { font-size: 16px; line-height: 24px; }
+
+.pr-etapes p { margin: var(--espace-1) 0 0; font: 400 14px/20px var(--font-texte); color: var(--texte); }
+
+@media (min-width: 720px) { .pr-etat__colonnes { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- Puces de filtre ---------- */
+
+.pr-filtres { display: flex; gap: var(--espace-2); overflow-x: auto; padding: 4px 4px var(--espace-1); scrollbar-width: none; }
+
+.pr-filtres::-webkit-scrollbar { display: none; }
+
+.pr-puce {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espace-2);
+  flex: none;
+  min-height: var(--cible-tactile);
+  padding: 0 var(--espace-4);
+  border: 0;
+  background: none;
+  color: var(--texte);
+  font: 700 14px/16px var(--font-titre);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.pr-puce::before { content: ""; position: absolute; inset: 0; z-index: -1; clip-path: var(--biseau, polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%)); background: var(--surface-haute); }
+
+.pr-puce:hover::before { background: var(--rouge-sombre); }
+
+.pr-puce[aria-pressed="true"]::before { background: var(--rouge); }
+
+.pr-puce[aria-pressed="true"]:hover::before { background: var(--rouge-survol); }
+
+.pr-compte { margin: var(--espace-2) 0 0; font: 400 14px/20px var(--font-texte); color: var(--texte-doux); }
+
+.pr-compte strong { color: var(--texte); }
+
+/* ---------- Galerie de filtres ---------- */
+
+/* Tuiles compactes à toutes les largeurs (visuel 40 px, nom sur une ligne, cible 64 × 62 px) ; le
+   retrait de 6 px des rangées garde entiers l'anneau de focus et l'anneau de sélection. Moins de
+   1024 px : une ligne qui défile par rangée ; bureau : grille de 10 colonnes (GALLERY_COLUMNS), le
+   repère « Correctifs seuls » y devient un filet sur la première entrée qui le suit, sans case.
+   La zone de sélection (aide d'attente, puces, action de l'écran) existe dès le premier rendu, à la
+   hauteur d'une cible tactile : choisir ne décale ni n'insère rien sous le doigt. Dernier enfant de
+   la galerie, elle colle au bas de l'écran tant que la galerie défile (galerie en flex : une case
+   de grille bornerait l'adhérence à elle-même). */
+
+.pr-galerie { display: flex; flex-direction: column; gap: var(--espace-2); }
+
+.pr-galerie__selection {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--espace-2);
+  box-sizing: content-box;
+  height: var(--cible-tactile);
+  margin-inline: calc(-1 * var(--espace-4));
+  padding-inline: var(--espace-4);
+  border-top: 1px solid var(--surface-haute);
+  background: var(--fond);
+}
+
+.pr-galerie__selection > * { flex: none; white-space: nowrap; }
+
+.pr-galerie__selection > .pr-btn { padding-inline: var(--espace-3); }
+
+/* L'aide ou les puces prennent la place ; l'action garde la sienne. */
+
+.pr-galerie__selection > .pr-galerie__aide,
+.pr-galerie__selection > .pr-galerie__defile { flex: 1 1 auto; min-width: 0; }
+
+/* Anneau de focus en dedans : la zone a la hauteur exacte d'une cible et ses puces défilent. */
+
+.pr-galerie__selection :focus-visible { outline-offset: -2px; }
+
+.pr-galerie__aide {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--texte-doux);
+  font: 400 14px/20px var(--font-texte);
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.pr-galerie__defile {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-2);
+  height: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.pr-galerie__defile::-webkit-scrollbar { display: none; }
+
+.pr-galerie__defile > * { flex: none; }
+
+.pr-galerie__puces { display: flex; gap: var(--espace-2); margin: 0; padding: 0; list-style: none; }
+
+.pr-galerie__puce { display: inline-flex; align-items: center; gap: var(--espace-2); padding-inline: var(--espace-3); text-transform: none; letter-spacing: 0; white-space: nowrap; }
+
+.pr-galerie__puce::before { background: var(--rouge); }
+
+.pr-galerie__puce:hover::before { background: var(--rouge-survol); }
+
+.pr-galerie__rangee { display: grid; }
+
+.pr-galerie__tete { display: flex; align-items: center; justify-content: space-between; gap: var(--espace-2); min-height: 20px; }
+
+.pr-galerie__compte { margin-left: var(--espace-1); color: var(--texte); font-variant-numeric: tabular-nums; }
+
+.pr-galerie__seuls { font-weight: 400; letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; }
+
+.pr-galerie__entrees {
+  display: flex;
+  gap: var(--espace-1);
+  margin-inline: -6px;
+  padding: 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 6px;
+  scrollbar-width: thin;
+}
+
+.pr-galerie__entree {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  box-sizing: border-box;
+  width: 64px;
+  min-height: var(--cible-tactile);
+  padding: 2px;
+  border: 0;
+  background: none;
+  color: var(--texte-doux);
+  font: 700 12px/16px var(--font-titre);
+  text-align: center;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+/* Focus clavier ramené en vue au-dessus de la zone de sélection collée en bas. */
+
+.pr-galerie__entree,
+.pr-galerie__tete > .pr-btn { scroll-margin-bottom: calc(var(--cible-tactile) + 1px); }
+
+.pr-galerie__entree:hover,
+.pr-galerie__entree[aria-pressed="true"] { color: var(--texte); }
+
+/* Anneau de sélection sur un cadre sans découpe : un emplacement vide en losange ou en biseau
+   rognerait le contour (« Formes »). */
+
+.pr-galerie__visuel { position: relative; display: block; width: 40px; height: 40px; }
+
+/* Descendants : dans l'app, l'hôte du composant d'icône s'intercale (display: contents). */
+
+.pr-galerie__visuel .pr-icone,
+.pr-galerie__visuel .pr-vide { width: 100%; height: 100%; }
+
+[aria-pressed="true"] > .pr-galerie__visuel { outline: 2px solid var(--rouge); outline-offset: 2px; box-shadow: var(--lueur-rouge); }
+
+.pr-galerie__badge {
+  position: absolute;
+  top: -6px;
+  right: -10px;
+  box-sizing: border-box;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 var(--espace-1);
+  border-radius: var(--rayon-rond);
+  background: var(--surface-haute);
+  color: var(--texte);
+  font: 700 12px/20px var(--font-titre);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.pr-galerie__nom { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Éléments qui n'ont que des correctifs : après le repère, en retrait tant qu'ils ne sont ni survolés
+   ni choisis. */
+
+.pr-galerie__entree--seuls { color: var(--texte-discret); }
+
+.pr-galerie__entree--seuls .pr-galerie__visuel :is(.pr-icone, .pr-vide) { opacity: 0.6; filter: grayscale(1); transition: opacity 0.3s; }
+
+.pr-galerie__entree--seuls:hover .pr-galerie__visuel :is(.pr-icone, .pr-vide),
+.pr-galerie__entree--seuls[aria-pressed="true"] .pr-galerie__visuel :is(.pr-icone, .pr-vide) { opacity: 1; filter: none; }
+
+.pr-galerie__repere {
+  flex: none;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 64px;
+  padding-left: var(--espace-2);
+  border-left: 1px solid var(--surface-haute);
+  color: var(--texte-discret);
+  font: 400 12px/14px var(--font-texte);
+  text-align: center;
+}
+
+@media (min-width: 1024px) {
+  .pr-galerie { gap: var(--espace-3); }
+  .pr-galerie__rangee { gap: var(--espace-1); }
+  .pr-galerie__tete { min-height: 32px; }
+  .pr-galerie__entrees { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); overflow-x: visible; }
+  .pr-galerie__entree { width: auto; }
+  .pr-galerie__repere { display: none; }
+  .pr-galerie__repere + .pr-galerie__entree { position: relative; }
+  .pr-galerie__repere + .pr-galerie__entree::before { content: ""; position: absolute; top: var(--espace-2); bottom: var(--espace-2); left: -3px; width: 1px; background: var(--texte-discret); }
+}
+
+/* ---------- Champ de recherche ---------- */
+
+.pr-champ { display: grid; gap: var(--espace-2); }
+
+.pr-champ__libelle { font: 700 12px/16px var(--font-texte); letter-spacing: 0.05em; text-transform: uppercase; }
+
+.pr-champ__boite { position: relative; display: block; }
+
+.pr-champ input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--cible-tactile);
+  padding: 0 44px 0 var(--espace-3);
+  border: 1px solid var(--bordure-claire);
+  border-radius: var(--rayon-nul);
+  background: var(--fond-barre);
+  color: var(--texte);
+  font: 400 16px/24px var(--font-texte);
+}
+
+.pr-champ input::placeholder { color: var(--texte-doux); }
+
+.pr-champ__icone { position: absolute; top: 50%; right: 14px; width: 16px; height: 16px; transform: translateY(-50%); color: var(--texte); pointer-events: none; }
+
+.pr-champ__aide { margin: 0; font: 400 14px/20px var(--font-texte); color: var(--texte-doux); }
+
+/* ---------- En-tête de catégorie ---------- */
+
+.pr-section { display: flex; align-items: baseline; justify-content: space-between; gap: var(--espace-3); padding-bottom: var(--espace-3); }
+
+.pr-section__titre {
+  position: relative;
+  margin: 0;
+  padding-bottom: var(--espace-3);
+  font: 700 24px/28px var(--font-titre);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.pr-section__titre::after { content: ""; position: absolute; left: 0; bottom: 0; width: 56px; height: 4px; clip-path: var(--biseau, polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%)); background: var(--rouge); }
+
+.pr-section__compte { font: 700 16px/16px var(--font-titre); color: var(--texte-doux); font-variant-numeric: tabular-nums; }
+
+/* ---------- En-tête de récap ---------- */
+
+.pr-recap { padding: var(--espace-8) var(--espace-4) var(--espace-6); background: linear-gradient(180deg, var(--rouge-nuit), var(--fond)); }
+
+.pr-recap__titre { margin: var(--espace-2) 0 var(--espace-3); font: 700 40px/40px var(--font-titre); text-transform: uppercase; }
+
+.pr-recap__bilan { margin: 0 0 var(--espace-6); font: 400 16px/24px var(--font-texte); color: var(--texte-doux); }
+
+.pr-recap__bilan strong { color: var(--texte); font-weight: 700; }
+
+.pr-recap__actions { display: flex; flex-wrap: wrap; gap: var(--espace-3); }
+
+/* ---------- Chronologie des patchs ---------- */
+
+.pr-chrono { list-style: none; margin: 0; padding: 0; }
+
+.pr-chrono__item { position: relative; display: grid; grid-template-columns: 88px 1fr; gap: var(--espace-3); padding-bottom: var(--espace-6); }
+
+.pr-chrono__item::before { content: ""; position: absolute; left: 92px; top: 6px; bottom: 0; width: 2px; background: var(--surface-haute); }
+
+.pr-chrono__item::after { content: ""; position: absolute; left: 88px; top: 6px; width: 10px; height: 10px; background: var(--texte-doux); transform: rotate(45deg); }
+
+.pr-chrono__item--chapitre::after { background: var(--rouge); }
+
+.pr-chrono__item--ptb::after { background: var(--or); }
+
+.pr-chrono__date { display: grid; align-content: start; gap: 2px; text-align: right; padding-right: var(--espace-3); }
+
+.pr-chrono__date time { font: 700 12px/16px var(--font-texte); letter-spacing: 0.05em; text-transform: uppercase; color: var(--texte-doux); }
+
+.pr-chrono__corps { display: grid; gap: var(--espace-2); padding-left: var(--espace-4); min-width: 0; }
+
+.pr-chrono__visuel { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--rayon-media); box-shadow: var(--ombre-interne); }
+
+.pr-chrono__nom { margin: 0; font: 700 20px/24px var(--font-titre); }
+
+.pr-chrono__resume { margin: 0; font: 400 14px/20px var(--font-texte); color: var(--texte-doux); }
+
+.pr-chrono__corps > .pr-patch { justify-self: start; }

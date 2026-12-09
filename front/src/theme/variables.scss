@@ -1,0 +1,98 @@
+// Correspondance Ionic (charte, section « Correspondance Ionic »). Les jetons viennent de
+// tokens.css, généré depuis la charte : aucune valeur n'est redéfinie ici. La palette sombre
+// d'Ionic n'est pas chargée : elle écraserait ces variables.
+
+:root {
+  --ion-font-family: var(--font-texte);
+  --ion-background-color: var(--fond);
+  --ion-background-color-rgb: 0, 0, 0;
+  --ion-text-color: var(--texte);
+  --ion-text-color-rgb: 255, 255, 255;
+  --ion-border-color: var(--surface-haute);
+  --ion-toolbar-background: var(--fond-barre);
+  --ion-toolbar-color: var(--texte);
+  --ion-toolbar-border-color: var(--surface-haute);
+  --ion-tab-bar-background: var(--fond-barre);
+  --ion-tab-bar-color: var(--texte-doux);
+  --ion-tab-bar-color-selected: var(--texte);
+  --ion-tab-bar-border-color: var(--surface-haute);
+  --ion-item-background: var(--surface);
+  --ion-card-background: var(--surface);
+  --ion-color-primary: var(--rouge);
+  --ion-color-primary-rgb: 204, 0, 0;
+  --ion-color-primary-contrast: var(--texte);
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: var(--rouge-survol);
+  --ion-color-primary-tint: var(--rouge-survol);
+  --ion-color-medium: var(--texte-doux);
+  --ion-color-medium-rgb: 179, 184, 188;
+}
+
+body {
+  background: var(--fond);
+  color: var(--texte);
+  font-family: var(--font-texte);
+  font-size: 16px;
+  line-height: 24px;
+  -webkit-font-smoothing: antialiased;
+}
+
+ion-content {
+  --background: var(--fond);
+}
+
+// Barre d'app : fond-barre, filet surface-haute, pas d'ombre md.
+ion-header.app-barre {
+  box-shadow: none;
+
+  &::after {
+    display: none;
+  }
+}
+
+ion-toolbar {
+  --min-height: 52px;
+  --padding-start: var(--espace-4);
+  --padding-end: var(--espace-4);
+  --border-width: 0 0 1px 0;
+}
+
+ion-modal {
+  --border-radius: 0;
+  --background: var(--surface);
+  --box-shadow: var(--ombre-portee);
+
+  &::part(handle) {
+    background: var(--texte-discret);
+  }
+}
+
+ion-tab-bar {
+  height: calc(56px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--surface-haute);
+}
+
+ion-tab-button {
+  --color: var(--texte-doux);
+  --color-selected: var(--texte);
+  --ripple-color: transparent;
+  min-height: var(--cible-tactile);
+  font: 700 12px/14px var(--font-titre);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+
+  &.tab-selected {
+    box-shadow: inset 0 2px 0 var(--rouge);
+  }
+
+  .app-ico {
+    width: 22px;
+    height: 22px;
+    margin-bottom: 4px;
+  }
+
+  ion-label {
+    font: inherit;
+    letter-spacing: inherit;
+  }
+}

@@ -1,0 +1,33 @@
+@if (shown() !== null && !framed()) {
+  <img
+    [class]="imageClass()"
+    [src]="shown()"
+    [alt]="decorative() ? '' : name()"
+    [width]="pixels()"
+    [height]="pixels()"
+    loading="lazy"
+    decoding="async"
+    (error)="onError()"
+  />
+} @else {
+  <span
+    [class]="frameClass()"
+    [attr.role]="decorative() ? null : 'img'"
+    [attr.aria-label]="decorative() ? null : name()"
+    [attr.aria-hidden]="decorative() ? 'true' : null"
+    [attr.lang]="decorative() ? null : 'en'"
+  >
+    @if (shown(); as src) {
+      <img
+        class="pr-vide__image"
+        [src]="src"
+        alt=""
+        loading="lazy"
+        decoding="async"
+        (error)="onError()"
+      />
+    } @else {
+      <app-picto [name]="picto()" />
+    }
+  </span>
+}

@@ -1,0 +1,82 @@
+name: _deploy
+
+# Livraison SSH d'UNE cible, parametree : staging et prod passent par le meme chemin.
+on:
+  workflow_call:
+    inputs:
+      ref:
+        required: true
+        type: string
+      environment:
+        required: true
+        type: string
+      api-image:
+        required: true
+        type: string
+      worker-image:
+        required: true
+        type: string
+      web-image:
+        required: true
+        type: string
+    secrets:
+      SSH_KEY:
+        required: true
+      SSH_KNOWN_HOSTS:
+        required: true
+      SSH_HOST:
+        required: true
+      SSH_USER:
+        required: false
+      DEPLOY_PATH:
+        required: true
+      ENV_FILE:
+        required: true
+
+# Le jeton du job part sur le VPS pour tirer les images : lecture seule, jamais celui d'un job qui
+# pousse, et revoque des la livraison finie.
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: deploy-${{ inputs.environment }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555 # v0.10.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_KEY }}
+      - name: Pin the SSH host key
+        env:
+          KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          test -n "$KNOWN_HOSTS"
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+      - name: Deploy exact digests and verify readiness
+        env:
+          TARGET: ${{ inputs.environment }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          ENV_FILE: ${{ secrets.ENV_FILE }}
+          API_IMAGE: ${{ inputs.api-image }}
+          WORKER_IMAGE: ${{ inputs.worker-image }}
+          WEB_IMAGE: ${{ inputs.web-image }}
+          APPLICATION_VERSION: ${{ inputs.ref }}
+          REGISTRY_USER: ${{ github.actor }}
+          REGISTRY_TOKEN: ${{ github.token }}
+        run: bash scripts/delivery/livrer.sh
+      - name: Revoke the token handed to the host
+        if: always()
+        continue-on-error: true
+        uses: ./.github/actions/revoke-job-token
