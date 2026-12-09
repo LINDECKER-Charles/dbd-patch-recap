@@ -3,6 +3,8 @@
 .env.staging
 .env.prod
 .env.test
+.env.desktop-staging
+.env.desktop-prod
 !.env*.example
 
 # Certificats et cles : jamais dans le depot.
