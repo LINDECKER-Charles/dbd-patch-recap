@@ -1,0 +1,39 @@
+// Compléments de l'écran Recherche absents de app.scss.
+
+.app-ancien-nom {
+  font: 400 14px/20px var(--font-texte);
+  color: var(--texte-doux);
+}
+
+.app-extrait {
+  overflow-wrap: anywhere;
+}
+
+.app-recents {
+  display: grid;
+  gap: var(--espace-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app-recent {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-3);
+  width: 100%;
+  min-height: var(--cible-tactile);
+  padding: 0 var(--espace-3);
+  border: 0;
+  background: var(--surface);
+  color: var(--texte);
+  font: 400 15px/22px var(--font-texte);
+  text-align: start;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.app-recents__pied {
+  display: flex;
+  justify-content: flex-end;
+}

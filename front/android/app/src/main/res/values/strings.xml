@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">DBD Patch Recap</string>
+    <string name="app_name_staging">DBD Patch Recap Staging</string>
+    <string name="title_activity_main">DBD Patch Recap</string>
+    <string name="package_name">com.lindecker.deadbydaylightrecap</string>
+    <string name="custom_url_scheme">com.lindecker.deadbydaylightrecap</string>
+</resources>

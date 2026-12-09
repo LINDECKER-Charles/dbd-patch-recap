@@ -1,0 +1,23 @@
+<section class="pr-recap app-recap">
+  <p class="pr-legende">{{ legend() }}</p>
+  <h1 class="pr-recap__titre" tabindex="-1">
+    <time [attr.datetime]="interval().from">{{ title() }}</time>
+  </h1>
+  <!-- prettier-ignore -->
+  <p class="pr-recap__bilan">@for (fragment of fragments(); track fragment.noun) {<strong>{{ fragment.count }}</strong>&nbsp;{{ fragment.noun }}@if (!$last) {<ng-container>&nbsp;· </ng-container>}} @empty {<ng-container>{{ emptyLabel() }}</ng-container>}</p>
+  <div class="pr-recap__actions">
+    @if (showRelaunch()) {
+      <button class="pr-btn pr-btn--principal" type="button" (click)="relaunch.emit()">
+        {{ m().relaunch }}
+      </button>
+    }
+    <button class="pr-btn pr-btn--secondaire" type="button" (click)="changePeriod.emit()">
+      <app-icone name="calendrier" />{{ m().changePeriod }}
+    </button>
+    @if (showViewToggle()) {
+      <button class="pr-btn pr-btn--discret" type="button" (click)="toggleView.emit()">
+        {{ toggleLabel() }}
+      </button>
+    }
+  </div>
+</section>

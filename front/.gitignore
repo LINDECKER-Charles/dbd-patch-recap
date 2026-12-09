@@ -1,0 +1,14 @@
+# Dépendances et sorties de build
+node_modules/
+dist/
+.angular/
+coverage/
+tmp/
+
+# Projets natifs Capacitor (générés par `npx cap add`). `android/` est versionné : il porte le
+# canal, la version et les icônes ; son propre .gitignore écarte les sorties de build et les clés.
+ios/
+
+# Éditeurs
+.idea/
+*.swp

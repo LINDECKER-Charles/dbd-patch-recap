@@ -1,0 +1,7 @@
+{
+  "name": "dbd-recap",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}

@@ -1,0 +1,111 @@
+/* Fichier généré par tools/design/generate-tokens.mjs depuis design/charte/project/tokens.json.
+   Ne pas éditer : modifier la charte puis relancer `npm run tokens`. */
+
+:root {
+  color-scheme: dark;
+  --fond: #000000;
+  --fond-barre: #0a0c10;
+  --surface: #121212;
+  --surface-haute: #292d2e;
+  --texte: #ffffff;
+  --texte-doux: #b3b8bc;
+  --texte-discret: #6f777c;
+  --bordure: var(--texte-discret);
+  --bordure-claire: var(--texte);
+  --rouge: #cc0000;
+  --rouge-survol: #990f0f;
+  --rouge-sombre: #690504;
+  --rouge-nuit: #300303;
+  --or: #ffc969;
+  --or-sombre: #624118;
+  --role-tueur: #aa1a18;
+  --role-survivant: #2e63a1;
+  --sur-plein: var(--texte);
+  --sur-or: var(--fond);
+  --nature-ajout: var(--or);
+  --nature-buff: #5ad1e6;
+  --nature-nerf: #ff8a4c;
+  --nature-refonte: #c9a0ff;
+  --nature-neutre: var(--texte-doux);
+  --focus: var(--texte);
+  --voile: rgba(0,0,0,0.65);
+  --espace-1: 4px;
+  --espace-2: 8px;
+  --espace-3: 12px;
+  --espace-4: 16px;
+  --espace-6: 24px;
+  --espace-8: 32px;
+  --espace-12: 48px;
+  --cible-tactile: 44px;
+  --largeur-lecture: 720px;
+  --rayon-nul: 0;
+  --rayon-media: 5px;
+  --rayon-rond: 9999px;
+  --ombre-focus: 0 0 3px 2px #000000;
+  --lueur-rouge: 0 0 10px 0 #690504;
+  --ombre-portee: 5px 5px 15px 5px rgba(0,0,0,0.5);
+  --ombre-interne: inset 0 0 10px 5px rgba(0,0,0,0.2);
+  --biseau: polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);
+  --losange: polygon(50% 0,100% 50%,50% 100%,0 50%);
+  --font-titre: "Roboto Condensed", Arial, Helvetica, sans-serif;
+  --font-texte: Roboto, Arial, Helvetica, sans-serif;
+}
+
+.ts-titre-ecran {
+  font: 700 40px/40px var(--font-titre);
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.ts-titre-page {
+  font: 700 28px/32px var(--font-titre);
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.ts-titre-section {
+  font: 700 24px/28px var(--font-titre);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.ts-titre-carte {
+  font: 700 20px/24px var(--font-titre);
+  letter-spacing: 0;
+}
+
+.ts-version {
+  font: 700 20px/24px var(--font-titre);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.ts-bouton {
+  font: 700 16px/16px var(--font-titre);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.ts-etiquette {
+  font: 700 12px/16px var(--font-titre);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.ts-corps {
+  font: 400 16px/24px var(--font-texte);
+}
+
+.ts-corps-petit {
+  font: 400 14px/20px var(--font-texte);
+}
+
+.ts-citation {
+  font: 400 15px/22px var(--font-texte);
+}
+
+.ts-meta {
+  font: 700 12px/16px var(--font-texte);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}

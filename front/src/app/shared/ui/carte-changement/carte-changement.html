@@ -1,0 +1,61 @@
+<article class="pr-change" [class.pr-change--retrait]="removed()">
+  @if (resolvedElement(); as element) {
+    <app-icone-element
+      [kind]="element.kind"
+      [name]="element.name"
+      [image]="element.icon"
+      size="card"
+    />
+  } @else {
+    <span class="pr-vide pr-vide--generique pr-vide--carte pr-change__icone" aria-hidden="true">
+      <app-picto [name]="categoryPicto()" />
+    </span>
+  }
+  <div class="pr-change__corps">
+    <!-- prettier-ignore -->
+    <p class="pr-change__type">{{ typeLabel() }}@if (resolvedElement()?.owner; as owner) {<ng-container>{{ dot }}</ng-container><span lang="en">{{ owner.name }}</span>}</p>
+    @if (title(); as name) {
+      <h3 class="pr-change__nom">
+        @if (elementLink(); as link) {
+          <a lang="en" [routerLink]="link.commands" [queryParams]="link.queryParams">{{ name }}</a>
+        } @else {
+          <span lang="en">{{ name }}</span>
+        }
+        @if (frenchName(); as nameFr) {
+          <span class="app-nom-fr">{{ nameFr }}</span>
+        }
+      </h3>
+    }
+    <div class="pr-change__badges">
+      @for (nature of resolvedNatures(); track nature) {
+        <app-badge-nature [nature]="nature" />
+      }
+      @if (patchType(); as type) {
+        <app-etiquette-patch [type]="type" />
+      }
+    </div>
+    <app-lignes-note
+      class="pr-change__texte"
+      [lines]="block().lines"
+      [title]="title()"
+      [deferred]="block().deferred"
+    />
+    <div class="pr-change__pied">
+      @if (steps(); as action) {
+        <a
+          class="pr-change__etapes"
+          [routerLink]="action.link.commands"
+          [queryParams]="action.link.queryParams"
+          >{{ action.label }}</a
+        >
+      } @else {
+        <span></span>
+      }
+      <app-reference-source
+        [source]="block().source"
+        [elementName]="resolvedElement()?.name ?? null"
+        (archivedRequested)="archivedSourceRequested.emit($event)"
+      />
+    </div>
+  </div>
+</article>

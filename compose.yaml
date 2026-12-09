@@ -1,0 +1,204 @@
+name: dbd-recap
+
+# Socle oriente production. Le developpement local s'ajoute par compose.override.yaml (fusionne
+# automatiquement par `docker compose`), les environnements servis par compose.deploy.yaml
+# (selectionne par COMPOSE_FILE, qui ecarte l'override).
+#
+# La substitution lit le .env a la racine du depot : `cp .env.example .env` avant le premier
+# `docker compose up`. Un `${VAR:?}` de ce fichier echoue meme si l'override pose la cle :
+# l'interpolation se fait fichier par fichier, avant la fusion.
+
+# Retention locale bornee des journaux, pour TOUS les conteneurs. json-file est impose : le
+# collecteur de l'hote (Vector, infra-vps) relit les journaux par l'API Docker Engine, qui ne
+# rejoue que json-file, local et journald. Tout pilote de transfert rend la pile invisible dans
+# Grafana, sans erreur. Aucun calque ne redeclare `logging:`.
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+# Aucune capacite Linux par defaut, aucune regagnee par setuid : chaque service ne rajoute que ce
+# que son image exige (Postgres seul, qui prepare son volume en root avant de basculer).
+x-hardening: &hardening
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+# Chaine du PROPRIETAIRE : migrations toujours, API et worker en developpement seulement.
+# compose.deploy.yaml rend a l'API le role de lecture `dbd_recap_api`, au worker `dbd_recap_worker`.
+# Les services se joignent par leurs ALIAS prefixes, jamais par leur nom court (APPLICATIONS.md §4).
+x-owner-connection: &owner-connection Host=dbd-recap-postgres;Port=5432;Database=${POSTGRES_DB:-dbd_recap};Username=${POSTGRES_USER:-dbd_recap};Password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD est requis}
+
+services:
+  postgres:
+    <<: *hardening
+    # Le conteneur de sauvegarde d'infra-vps suit la majeure la plus haute des bases : 18 y est
+    # deja (Bloodborne). Monter de majeure = demander d'abord a infra-vps (APPLICATIONS.md §7).
+    image: postgres:18-alpine
+    # L'entrypoint prepare le volume en root puis bascule sur `postgres` (su-exec).
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    read_only: true
+    tmpfs:
+      - /var/run/postgresql:mode=2775,uid=70,gid=70
+      - /tmp:mode=1777
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-dbd_recap}
+      # Aucune valeur par defaut : une pile servie ne demarre jamais sur un mot de passe publie.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD est requis}
+      POSTGRES_DB: ${POSTGRES_DB:-dbd_recap}
+    command:
+      - postgres
+      - -c
+      - shared_buffers=128MB
+      - -c
+      - max_connections=40
+    volumes:
+      # postgres:18+ range ses donnees sous /var/lib/postgresql/18/docker et REFUSE un volume
+      # monte a l'ancien /var/lib/postgresql/data. Monter un cran plus haut, jamais /data.
+      - pgdata:/var/lib/postgresql
+    networks:
+      default:
+        aliases: [dbd-recap-postgres]
+    restart: unless-stopped
+    logging: *default-logging
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # Migrations EF : bundle `efbundle` embarque dans l'image de l'API, lance par la livraison
+  # (`run --rm --no-deps migrate`) AVANT le nouveau code. Le profil le tient hors de `up` ;
+  # `restart: "no"` : la veille des stagings ne le relance jamais.
+  # En developpement : `docker compose run --rm migrate` apres `docker compose build api`.
+  migrate:
+    <<: *hardening
+    profiles: [migrations]
+    image: ${API_IMAGE:-${REGISTRY:-dbd-recap}/api:${IMAGE_TAG:-latest}}
+    entrypoint: ["/app/efbundle"]
+    read_only: true
+    tmpfs: [/tmp]
+    environment:
+      ConnectionStrings__Default: *owner-connection
+      # efbundle est un executable mono-fichier qui extrait ses fichiers embarques au demarrage :
+      # sans dossier inscriptible il meurt (verifie). Rootfs en lecture seule : le tmpfs /tmp.
+      DOTNET_BUNDLE_EXTRACT_BASE_DIR: /tmp
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+    logging: *default-logging
+
+  api:
+    <<: *hardening
+    image: ${API_IMAGE:-${REGISTRY:-dbd-recap}/api:${IMAGE_TAG:-latest}}
+    build:
+      context: .
+      dockerfile: docker/back/Dockerfile
+      target: api
+    read_only: true
+    tmpfs: [/tmp]
+    environment:
+      # Production y compris en staging : la repetition exerce les memes chemins de code.
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ConnectionStrings__Default: *owner-connection
+      # Origines des applications empaquetees (Capacitor Android/iOS). Le site, lui, est servi
+      # sous la meme origine que /api et n'a besoin d'aucun CORS. Vide = liste de dev de l'API.
+      Cors__AllowedOrigins: ${CORS_ORIGINS:-}
+      # Visuels (Q10) : faux hors developpement. Vrai, l'API rend des ImageRef dont l'url est
+      # relative au site (/media/<chemin relatif a dbd-assets/assets>), servie par nginx.
+      Media__Enabled: ${MEDIA_ENABLED:-false}
+      Observability__Environment: ${OBSERVABILITY_ENVIRONMENT:-development}
+      Observability__Version: ${APPLICATION_VERSION:-local}
+    networks:
+      default:
+        aliases: [dbd-recap-api]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    logging: *default-logging
+    healthcheck:
+      # /live et non /ready : la sonde dit « le processus repond ». Sur /ready, une coupure de
+      # Postgres ferait redemarrer l'API en boucle au lieu de la laisser rendre des 503.
+      test: ["CMD", "curl", "--fail", "--silent", "--output", "/dev/null", "http://127.0.0.1:8080/health/live"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  worker:
+    <<: *hardening
+    image: ${WORKER_IMAGE:-${REGISTRY:-dbd-recap}/worker:${IMAGE_TAG:-latest}}
+    build:
+      context: .
+      dockerfile: docker/back/Dockerfile
+      target: worker
+    read_only: true
+    tmpfs: [/tmp]
+    environment:
+      DOTNET_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ConnectionStrings__Default: *owner-connection
+      # Steam ISteamNews/GetNewsForApp : public, sans cle. Frequence en minutes ; la fraicheur
+      # exigee est 24 h, une passe par heure laisse de la marge aux echecs transitoires.
+      Ingestion__SteamAppId: "381210"
+      Ingestion__IntervalMinutes: ${INGESTION_INTERVAL_MINUTES:-60}
+      Ingestion__UserAgent: ${INGESTION_USER_AGENT:-DbdPatchRecap/1.0 (+non-commercial)}
+      # Signal de vivacite lu par le healthcheck : touche a chaque tour de la boucle de garde,
+      # pas seulement apres une ingestion (qui ne passe qu'une fois par heure).
+      Worker__HeartbeatPath: /tmp/dbd-recap-worker.alive
+      Observability__Environment: ${OBSERVABILITY_ENVIRONMENT:-development}
+      Observability__Version: ${APPLICATION_VERSION:-local}
+    networks:
+      default:
+        aliases: [dbd-recap-worker]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    logging: *default-logging
+    healthcheck:
+      test: ["CMD-SHELL", "find /tmp/dbd-recap-worker.alive -mmin -3 2>/dev/null | grep -q ."]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+  web:
+    <<: *hardening
+    image: ${WEB_IMAGE:-${REGISTRY:-dbd-recap}/web:${IMAGE_TAG:-latest}}
+    build:
+      context: .
+      dockerfile: docker/web/Dockerfile
+    # nginx tourne sous l'utilisateur nginx (101) et ecoute 8080 : aucune capacite a rajouter.
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777
+    environment:
+      # « Build once » : la meme image sert staging et prod. L'entrypoint ecrit
+      # /tmp/runtime/config.json a chaque demarrage, servi sous /config.json.
+      # apiUrl y reste vide (meme origine) : nginx relaie /api/, et le site marche sous tout nom
+      # que l'edge lui envoie. PUBLIC_SITE_URL ne sert qu'aux liens absolus (siteUrl).
+      PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:-http://localhost:${WEB_PORT:-4310}}
+      PUBLIC_SITE_ENVIRONMENT: ${PUBLIC_SITE_ENVIRONMENT:-development}
+      # Vide hors production : aucun traceur. Pose par compose.umami.yaml seulement.
+      PUBLIC_UMAMI_WEBSITE_ID: ""
+    networks:
+      default:
+        aliases: [dbd-recap-web]
+    # Aucun port ici : l'entree publique est l'edge partage (compose.deploy.yaml) ; le dev publie
+    # ${WEB_PORT} par l'override.
+    restart: unless-stopped
+    logging: *default-logging
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--output-document=/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  # Le renommage de COMPOSE_PROJECT_NAME cree un volume NEUF ET VIDE : c'est l'unique isolation
+  # entre dbd-recap-staging et dbd-recap-prod.
+  pgdata:

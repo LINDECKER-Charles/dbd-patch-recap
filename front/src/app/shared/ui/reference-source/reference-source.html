@@ -1,0 +1,38 @@
+@if (variant() === 'link') {
+  @if (live()) {
+    <!-- prettier-ignore -->
+    <a class="pr-source" [href]="source().url" target="_blank" rel="noopener noreferrer">{{ source().version }}@if (shortPath()) {<ng-container>{{ dot }}</ng-container><span lang="en">{{ shortPath() }}</span>}<app-icone name="lien" /><span class="sr-only">{{ m().sourceExternal }}</span></a>
+  } @else {
+    <button
+      class="pr-source app-source-bouton"
+      type="button"
+      aria-haspopup="dialog"
+      (click)="archivedRequested.emit(source())"
+    >
+      <!-- prettier-ignore -->
+      <span>{{ source().version }}@if (shortPath()) {<ng-container>{{ dot }}</ng-container><span lang="en">{{ shortPath() }}</span>}<span class="sr-only">{{ dot }}{{ archivedLabel() }}</span></span>
+    </button>
+  }
+} @else {
+  <figure class="pr-ref">
+    <figcaption class="pr-ref__chemin">
+      <span class="pr-version">{{ source().version }}</span>
+      @if (fullPath()) {
+        <span class="pr-legende" lang="en">{{ fullPath() }}</span>
+      }
+    </figcaption>
+    @if (quote(); as text) {
+      <blockquote class="pr-ref__texte" lang="en">{{ text }}</blockquote>
+    }
+    @if (live()) {
+      <a class="pr-source" [href]="source().url" target="_blank" rel="noopener noreferrer"
+        >{{ m().sourceRead }}<app-icone name="lien" /><span class="sr-only">{{
+          m().sourceExternal
+        }}</span></a
+      >
+    } @else {
+      <p class="pr-ref__meta">{{ archivedLabel() }}</p>
+    }
+    <p class="pr-ref__meta">{{ metaLabel() }}</p>
+  </figure>
+}

@@ -1,0 +1,37 @@
+[package]
+name = "dbd-recap-desktop"
+# La version livrée est celle de `front/package.json` (lue par `tauri.conf.json`), suivie en CI du
+# numéro de run (`0.1.0+183`) : celle-ci ne sert qu'à cargo.
+version = "0.0.0"
+description = "Application de bureau de DBD Patch Recap"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+[lib]
+name = "dbd_recap_desktop_lib"
+crate-type = ["rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.8.0", features = [] }
+
+[dependencies]
+# Exigé par `tauri::generate_context!` : il y désérialise la configuration embarquée.
+serde_json = "1.0"
+# Langue du dialogue de mise à jour, prise au système comme la page prend `navigator.languages`.
+sys-locale = "0.3"
+tauri = { version = "2.13.0", features = [] }
+# Le dialogue natif qui propose une mise à jour : aucune permission n'en est donnée à la page.
+tauri-plugin-dialog = "2.9.0"
+# Ouvrir un lien externe dans le navigateur du poste, depuis la coquille seule.
+tauri-plugin-opener = "2.7.3"
+# Une seconde instance remet la fenêtre existante au premier plan au lieu d'en ouvrir une autre.
+tauri-plugin-single-instance = "2.5.5"
+tauri-plugin-updater = "2.14.1"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

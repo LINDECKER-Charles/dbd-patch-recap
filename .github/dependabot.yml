@@ -1,0 +1,172 @@
+# Dependabot : mises à jour de version hebdomadaires pour chaque manifeste du dépôt.
+#
+# Décisions :
+# - `target-branch: dev`. Le pipeline est dev → test → main (ci.yml) ; `main` n'est atteinte
+#   que par la barrière test → main, donc les PR de dépendances atterrissent sur dev. Ce fichier
+#   n'est lu que depuis la branche par défaut (main) : il reste inerte tant qu'il n'y est pas promu.
+# - Les mises à jour de sécurité automatiques restent coupées dans les réglages du dépôt : elles
+#   ciblent toujours main, et une PR fusionnée directement dans main ferait refuser la
+#   promotion (_promote exige que main soit identique au SHA validé en staging). Les alertes,
+#   elles, sont actives ; un correctif de sécurité passe par dev comme le reste.
+# - Une seule fenêtre hebdomadaire (lundi 06:00 Europe/Paris) pour que les PR arrivent en un lot.
+# - Mineur + patch groupés par écosystème ; les majeures restent des PR individuelles.
+# - Les images de base Docker ignorent les majeures : dotnet 10, node 22 et nginx 1.31 sont liés
+#   au code (global.json, front/.nvmrc, configuration nginx) et se montent à la main.
+# - Pas d'écosystème gradle : les versions du projet Android (front/android/variables.gradle)
+#   sont celles que fixe Capacitor et montent avec lui (`npx cap migrate`).
+# - Pas d'écosystème docker-compose : la seule image épinglée par Compose (postgres:18-alpine)
+#   suit une étiquette de majeure, dont la montée est une migration de données manuelle.
+# - `cooldown` : une version n'est proposée qu'une semaine après sa publication ; un paquet
+#   compromis est le plus souvent retiré du registre dans ce délai.
+
+version: 2
+
+updates:
+  # ─────────────────────────────── Backend (.NET) ─────────────────────────────
+  - package-ecosystem: nuget
+    directory: /back
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Paris
+    target-branch: dev
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: build
+      include: scope
+    ignore:
+      # Les paquets Microsoft.* / System.* et le fournisseur EF Core de Npgsql suivent la majeure
+      # du TFM (net10.0), figée par back/global.json et les images du Dockerfile.
+      - dependency-name: "Microsoft.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "System.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Npgsql.EntityFrameworkCore.PostgreSQL"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "EFCore.NamingConventions"
+        update-types: ["version-update:semver-major"]
+    groups:
+      nuget-minor-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  # ─────────────────────────────── Front (Angular / Ionic / Capacitor) ────────
+  - package-ecosystem: npm
+    directory: /front
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Paris
+    target-branch: dev
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: build
+      include: scope
+    ignore:
+      # Angular, Ionic, Capacitor et Tauri montent de majeure avec leur guide de migration.
+      - dependency-name: "@angular/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@ionic/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@capacitor/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@tauri-apps/*"
+        update-types: ["version-update:semver-major"]
+      # TypeScript et Vitest suivent les peerDependencies du builder Angular.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "vitest"
+        update-types: ["version-update:semver-major"]
+      # La majeure de @types/node décrit celle du runtime (front/.nvmrc, docker/web/Dockerfile).
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+    groups:
+      npm-minor-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  # ─────────────────────────────── Bureau (Tauri) ─────────────────────────────
+  - package-ecosystem: cargo
+    directory: /front/desktop
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Paris
+    target-branch: dev
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: build
+      include: scope
+    ignore:
+      - dependency-name: "tauri*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      cargo-minor-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  # ─────────────────────────────── Images Docker ──────────────────────────────
+  - package-ecosystem: docker
+    directory: /docker/back
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Paris
+    target-branch: dev
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: build
+      include: scope
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: docker
+    directory: /docker/web
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Paris
+    target-branch: dev
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: build
+      include: scope
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  # ─────────────────────────────── GitHub Actions ─────────────────────────────
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Paris
+    target-branch: dev
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      actions-minor-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]
