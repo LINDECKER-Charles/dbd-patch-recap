@@ -8,6 +8,7 @@ Convention de commits (maintenue par /commit).
   - `front/**` → `front`
   - `design/**` → `design`
   - `docker/**` → `infra`
+  - `media/**` → `media`
   - `compose*.yaml` → `infra`
   - `scripts/**` → `infra`
   - `.github/**` → `ci`

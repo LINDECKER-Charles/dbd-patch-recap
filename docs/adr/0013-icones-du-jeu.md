@@ -52,7 +52,8 @@ L'utilisateur exige une vraie icône pour tout ce qui n'est pas un concept (déc
   dépôt ou renommés (*Ultrasonic Speaker*, *Chili*…), les objets de pouvoir (*Hand of Vecna*,
   jouets de The Terrifier), *Fog Vial* et *Invoking Salt*.
 - Aucun visuel n'entre dans le dépôt de l'application : seuls des chemins relatifs au fonds.
-  Sous Q10, staging et production restent sans image (ADR 0007).
+  Sous Q10, staging et production restaient sans image (ADR 0007) ; l'ADR 0016 les sert partout,
+  en copies dérivées sous `media/`.
 - Mettre à jour les icônes du jeu, c'est changer le commit figé de `dbd_complements.py`, relancer
   le script puis `build_icon_index.py`. Une nouvelle catégorie de tueur inconnue du référentiel
   arrête le générateur.

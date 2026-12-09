@@ -106,9 +106,9 @@ services:
       # Origines des applications empaquetees (Capacitor Android/iOS). Le site, lui, est servi
       # sous la meme origine que /api et n'a besoin d'aucun CORS. Vide = liste de dev de l'API.
       Cors__AllowedOrigins: ${CORS_ORIGINS:-}
-      # Visuels (Q10) : faux hors developpement. Vrai, l'API rend des ImageRef dont l'url est
-      # relative au site (/media/<chemin relatif a dbd-assets/assets>), servie par nginx.
-      Media__Enabled: ${MEDIA_ENABLED:-false}
+      # Visuels (ADR 0016) : l'API rend des ImageRef dont l'url est relative au site
+      # (/media/<chemin relatif a dbd-assets/assets>), servie par nginx depuis l'image web.
+      Media__Enabled: "true"
       Observability__Environment: ${OBSERVABILITY_ENVIRONMENT:-development}
       Observability__Version: ${APPLICATION_VERSION:-local}
     networks:

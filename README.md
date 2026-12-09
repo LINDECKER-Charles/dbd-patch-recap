@@ -13,10 +13,11 @@ partie ? », puis permet de remonter l'historique d'un perk, d'un killer ou d'un
 MVP implémenté : collecte et analyse des notes Steam (worker .NET), API en lecture seule,
 front Angular + Ionic (récapitulatif par intervalle, vue état net et vue chronologique,
 chronologie des patchs, fiche élément, recherche), application de bureau Windows (Tauri), images
-Docker et chaîne de livraison. Rien
-n'est encore publié : ni dépôt distant, ni domaine, ni secrets (voir « Déployer »). Les visuels
-de Behaviour ne sont servis qu'en développement (question Q10 ouverte). Architecture :
-[docs/architecture.md](docs/architecture.md).
+Docker et chaîne de livraison. En
+production sur [deadbydaylight-patch.com](https://deadbydaylight-patch.com) ; l'application de
+bureau est dans les [releases](https://github.com/LINDECKER-Charles/dbd-patch-recap/releases). Les
+visuels de Behaviour sont servis depuis l'image web ([ADR 0016](docs/adr/0016-visuels-servis.md)).
+Architecture : [docs/architecture.md](docs/architecture.md).
 
 ## Stack retenue
 
@@ -28,8 +29,8 @@ de Behaviour ne sont servis qu'en développement (question Q10 ouverte). Archite
 
 ## Démarrer en local
 
-Prérequis : Docker, et le dépôt voisin `dbd-assets` (le fonds `../dbd-assets/assets` est monté
-en lecture seule pour servir `/media` ; `DBD_ASSETS_DIR` dans `.env` pointe ailleurs au besoin).
+Prérequis : Docker et Git LFS (`git lfs install`, puis `git lfs pull` si le clone a précédé
+l'installation) : les visuels de `media/` entrent dans l'image web.
 
 ```bash
 cp -n .env.example .env                  # valeurs de développement, non secrètes
@@ -80,6 +81,15 @@ la prerelease `desktop-staging` suit `dev`, la release `vX.Y.Z` suit la producti
 publiée qu'une fois par version de `front/package.json`. Les installations se mettent à jour
 d'elles-mêmes depuis la release de leur canal. Chaîne et clés :
 [docs/devops/EXPLOITATION.md](docs/devops/EXPLOITATION.md#application-de-bureau).
+
+## Contribuer
+
+Issues et PR vers `dev` : [guide de contribution](.github/CONTRIBUTING.md),
+[code de conduite](.github/CODE_OF_CONDUCT.md), [aide](.github/SUPPORT.md). Une faille de
+sécurité se signale en privé : [politique de sécurité](.github/SECURITY.md).
+
+Code publié tous droits réservés. *Dead by Daylight* et ses visuels appartiennent à Behaviour
+Interactive ; ce projet n'est ni affilié à Behaviour Interactive ni approuvé par elle.
 
 ## Documentation
 

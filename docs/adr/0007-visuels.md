@@ -1,5 +1,7 @@
 # 0007 — Visuels de Behaviour hors dépôt, servis en développement seulement
 
+> Remplacée par l'[ADR 0016](0016-visuels-servis.md) : Q10 tranchée, visuels servis partout.
+
 ## Contexte
 
 Question Q10 non tranchée : l'usage des icônes, portraits et key arts de Behaviour dans

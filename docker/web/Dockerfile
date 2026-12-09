@@ -4,8 +4,8 @@
 #
 # Contexte = RACINE du depot (docker/web/* vit hors de front/).
 # « Build once » : AUCUNE URL ni identifiant d'environnement dans l'image ; l'entrypoint ecrit
-# config.json au demarrage. Aucun visuel de Behaviour non plus (Q10) : /srv/media reste vide,
-# seul le developpement y monte le fonds de dbd-assets.
+# config.json au demarrage. Les visuels (media/, copies derivees du fonds de dbd-assets, Git LFS)
+# sont les memes partout (ADR 0016).
 
 FROM node:22-alpine AS build
 WORKDIR /app
@@ -33,10 +33,19 @@ RUN npm run build \
     && chmod -R go+rX,go-w /web-root
 
 FROM nginx:1.31-alpine AS runtime
-# Page de demonstration retiree : elle masquerait une copie de build ratee. /srv/media existe
-# vide pour que /media/ reponde 404 hors developpement.
+# Page de demonstration retiree : elle masquerait une copie de build ratee.
 RUN rm -rf /usr/share/nginx/html/* /etc/nginx/conf.d/* \
-    && mkdir -p /srv/media /etc/nginx/snippets
+    && mkdir -p /etc/nginx/snippets
+# Un checkout sans Git LFS ne laisse que des pointeurs texte de 130 octets, que nginx servirait
+# en 200 : le build refuse un dossier sans visuel ou contenant un seul pointeur.
+COPY media/ /srv/media/
+RUN if [ -z "$(find /srv/media -type f -name '*.webp' | head -n 1)" ]; then \
+        echo "ERREUR: media/ ne contient aucun visuel." >&2; exit 1; \
+    fi \
+    && if find /srv/media -type f -size -1024c -exec grep -l '^version https://git-lfs' {} + | grep -q .; then \
+        echo "ERREUR: media/ contient des pointeurs Git LFS (checkout sans lfs: true ?)." >&2; exit 1; \
+    fi \
+    && chmod -R go+rX,go-w /srv/media
 COPY docker/web/nginx.conf /etc/nginx/nginx.conf
 COPY docker/web/default.conf /etc/nginx/conf.d/default.conf
 COPY docker/web/security-headers.conf /etc/nginx/snippets/security-headers.conf

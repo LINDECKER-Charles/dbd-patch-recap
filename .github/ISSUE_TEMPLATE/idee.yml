@@ -1,0 +1,22 @@
+name: Idée
+description: Une fonctionnalité ou une amélioration du récap.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: besoin
+    attributes:
+      label: Besoin
+      description: Le problème rencontré ou ce que vous voulez pouvoir faire, avant toute solution.
+    validations:
+      required: true
+  - type: textarea
+    id: proposition
+    attributes:
+      label: Proposition
+      description: Facultatif. La solution envisagée, et les alternatives écartées.
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: Contribution
+      options:
+        - label: Je peux proposer une PR une fois l'approche validée.

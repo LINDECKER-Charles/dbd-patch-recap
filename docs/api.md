@@ -74,7 +74,7 @@ interface ElementRef {
   nameFr: string | null;    // nom de la version française officielle, si connu
   role: Role | null;        // null : élément neutre (map, système…)
   owner: { key: string; kind: ElementKind; slug: string; name: string } | null;
-  icon: ImageRef | null;    // règle Icône ; null si les visuels sont désactivés (Q10) ou si rien ne le représente
+  icon: ImageRef | null;    // règle Icône ; null si les visuels sont désactivés ou si rien ne le représente
 }
 
 interface PatchRef {
@@ -491,12 +491,12 @@ contrôle hors blancs (`400 invalid-query` sinon ; un `q` fait de blancs seuleme
 
 ## Visuels
 
-Quand `Media__Enabled=true` (développement local seulement, question Q10), les `ImageRef.url`
+Quand `Media__Enabled=true` (partout, [ADR 0016](adr/0016-visuels-servis.md)), les `ImageRef.url`
 valent `/media/<chemin relatif au fonds dbd-assets/assets>`, chemins tirés du référentiel. L'API
-ne sert aucun fichier : en développement, le conteneur `web` (nginx) sert `/media/` depuis un
-montage en lecture seule du fonds. Sinon, toutes les images valent `null` et `/media/` répond
-`404`. Le front préfixe les URL par `apiUrl` (indispensable sous Capacitor) et reste complet
-sans aucune image.
+ne sert aucun fichier : le conteneur `web` (nginx) sert `/media/<chemin>` depuis la copie WebP
+dérivée `<chemin>.webp` que porte son image (`media/` du dépôt, Git LFS). Faux, toutes les images
+valent `null`. Le front préfixe les URL par `apiUrl` (indispensable sous Capacitor) et reste
+complet sans aucune image.
 
 ## Santé
 
