@@ -138,7 +138,17 @@ public sealed class CatalogSeeder(RecapDbContext database)
         foreach (var alias in aliases)
         {
             var normalized = NameNormalizer.Normalize(alias);
-            if (normalized.Length == 0 || element.Aliases.Exists(existing => existing.Normalized == normalized))
+            var existing = normalized.Length == 0 ? null : element.Aliases.Find(known => known.Normalized == normalized);
+            if (existing is { Source: AliasSource.French })
+            {
+                // L'analyse ne lit que les alias du référentiel : un nom français homonyme lui cède sa ligne.
+                existing.Alias = alias;
+                existing.Source = AliasSource.Catalog;
+                added++;
+                continue;
+            }
+
+            if (normalized.Length == 0 || existing is not null)
             {
                 continue;
             }
