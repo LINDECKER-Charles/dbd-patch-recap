@@ -35,3 +35,6 @@ L'interface doit montrer une icône pour chaque élément et pour chaque choix d
 - Trancher Q10 ne change pas la règle : seules les images du fonds apparaissent ou disparaissent.
 - Une vraie icône d'add-on ou d'objet suppose d'abord une source admise dans le fonds et une
   entrée au référentiel : la règle la préférera alors d'elle-même à l'image prêtée.
+- Complétée par l'ADR 0013 : les personnages sous licence ont leurs visuels officiels, et les
+  icônes extraites du jeu passent avant l'image prêtée. Le cadre ne se décide plus d'après la
+  famille mais d'après `ImageRef.framed`.

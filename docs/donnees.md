@@ -36,8 +36,8 @@ Steam ISteamNews ──► collecte ──► source_notes (brut immuable, hach�
   retélécharger (`reparse`). Archive et rejeu d'une exécution sont validés en **une seule
   transaction**, sous un verrou consultatif : un rejeu est atomique, les lecteurs voient l'état
   précédent jusqu'à sa validation (voir [ingestion/exploitation.md](ingestion/exploitation.md)).
-- **Référentiel** : amorcé par `catalog.seed.json` (généré depuis le fonds `dbd-assets`, noms et
-  métadonnées seulement, aucun visuel), complété par les éléments découverts dans les notes
+- **Référentiel** : amorcé par `catalog.seed.json` (généré depuis le fonds `dbd-assets`, noms,
+  métadonnées et chemins de visuels, aucune image), complété par les éléments découverts dans les notes
   (add-ons, objets, offrandes, perks génériques, absents du fonds). Les découvertes sont un
   résultat d'analyse : chaque rejeu repart du seed seul (éléments `catalog` et leurs alias),
   recalcule les alias `discovered`, puis supprime les éléments découverts qu'aucun bloc, état ni
