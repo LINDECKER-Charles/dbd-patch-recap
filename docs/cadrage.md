@@ -140,7 +140,7 @@ sources ──► collecteurs ──► archive brute ──► analyse et norma
 | Q5 | Qualification buff / nerf / rework | Heuristique sur le texte, contrôlée à la main ; une aide par modèle de langage reste une option à évaluer |
 | Q6 | Traduction française du contenu des notes | Différée (redécidé le 2026-12-09) ; le texte anglais d'origine reste la référence affichée. Aucune source officielle : Steam ne localise que les annonces marketing, les patch notes reviennent en anglais même demandées en français. Piste envisagée : traduction automatique par le worker (14 400 lignes distinctes, 1,39 M caractères à cette date), avec le glossaire des noms français du référentiel, stockée à côté de l'original et indexée par le texte source et la langue. Affichage prévu : original par défaut, traduction à un toucher par bloc |
 | Q7 | Périmètre : PTB, événements, boutique, Archives, cosmétiques | PTB visibles sur demande ; boutique et cosmétiques hors périmètre |
-| Q8 | Cible bureau | Tauri, comme Bloodborne Legendary Run, à confirmer ; une PWA peut suffire au départ |
+| Q8 | Cible bureau | Tranchée : Tauri, Windows d'abord, distribuée par les releases GitHub du dépôt ([ADR 0014](adr/0014-bureau-tauri.md)) |
 | Q9 | Hébergement | VPS existant derrière l'edge partagé, à confirmer |
 | Q10 | Utilisation des visuels de Behaviour dans l'application | À vérifier avant toute publication |
 

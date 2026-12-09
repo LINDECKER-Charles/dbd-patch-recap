@@ -6,10 +6,14 @@ le contrat HTTP dans [api.md](api.md), le schéma et la chaîne d'ingestion dans
 
 ```
 Steam ISteamNews ─► worker (.NET) ─► PostgreSQL ◄─ api (.NET, lecture seule) ◄─ web (nginx) ◄─ edge Caddy (infra-vps)
-                    collecte,                        /api/*                      Angular + Ionic
-                    archive brute,                                               /config.json
-                    analyse                                                      /media (dev seulement)
+                    collecte,                        /api/*                      Angular + Ionic          ▲
+                    archive brute,                                               /config.json             │ https://<site>/api/*
+                    analyse                                                      /media (dev seulement)   │
+                                                                application de bureau (Tauri) ────────────┘
 ```
+
+L'application de bureau embarque le même front ; elle joint l'API par le relais du site, depuis
+l'origine `https://tauri.localhost` ([ADR 0014](adr/0014-bureau-tauri.md)).
 
 ## Dépôt
 
@@ -23,9 +27,11 @@ Steam ISteamNews ─► worker (.NET) ─► PostgreSQL ◄─ api (.NET, lectur
 | `back/src/DbdPatchRecap.Worker` | Generic host : collecte périodique, `reparse`, `import-file` |
 | `back/tests/*` | xUnit ; `Ingestion.Tests` sur fixtures réelles, `Api.Tests` sur PostgreSQL Testcontainers |
 | `front/` | Angular 22 standalone + Ionic 9 (mode `md`) + Capacitor 8 |
+| `front/desktop/` | Coquille de bureau Tauri 2 (Rust) : fenêtre, garde de navigation, mises à jour |
 | `docker/` | Dockerfiles `back` (api, worker, efbundle) et `web` (nginx) |
 | `compose*.yaml` | Socle, développement local, déploiement, calques facultatifs |
 | `scripts/delivery/` | Livraison SSH vers le VPS |
+| `scripts/desktop/` | Livraison de l'application de bureau : configuration du canal, signature, manifeste |
 | `tools/catalog/` | Génération de `catalog.seed.json` depuis le fonds `dbd-assets` |
 | `design/charte/` | Charte graphique et maquette, source du thème du front |
 
@@ -55,7 +61,7 @@ exemple un encodage `%` invalide (`400`).
 | Clé | Service | Rôle |
 |---|---|---|
 | `ConnectionStrings__Default` | api, worker, migrate | Chaîne Npgsql. En développement, le propriétaire de la base pour les trois. En environnement servi (`compose.deploy.yaml`) : rôle `dbd_recap_api` (SELECT seul) pour l'API, `Maximum Pool Size=10` ; rôle `dbd_recap_worker` (SELECT, INSERT, UPDATE, DELETE, ni DDL ni superutilisateur) pour le worker, pool 4 ; le propriétaire reste à `migrate`. Mots de passe : `API_DB_PASSWORD`, `WORKER_DB_PASSWORD` (voir [devops/SECRETS.md](devops/SECRETS.md)) |
-| `Cors__AllowedOrigins` | api | Origines autorisées, séparées par des virgules (Capacitor : `https://localhost`, `capacitor://localhost`) |
+| `Cors__AllowedOrigins` | api | Origines autorisées, séparées par des virgules (Capacitor : `https://localhost`, `capacitor://localhost` ; bureau : `https://tauri.localhost`) |
 | `ForwardedHeaders__CloudflareClientIp` | api | Booléen, faux par défaut. Vrai (posé par `compose.cloudflare.yaml` seul) : l'adresse du client vient de `CF-Connecting-IP` au lieu de `X-Forwarded-For` ; sûr uniquement sous la garde `origine-cloudflare` de l'edge. Pairs acceptés pour les en-têtes relayés : réseaux privés Docker seulement |
 | `RateLimit__PermitLimit`, `RateLimit__WindowSeconds` | api | Fenêtre fixe par adresse cliente sur `/api` (`120` requêtes par `60` s) |
 | `Media__Enabled` | api | Émet les URL `/media/…` (développement seulement, Q10) |
