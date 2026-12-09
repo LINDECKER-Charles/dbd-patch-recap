@@ -403,7 +403,8 @@ export interface NetState {
 
 export interface SearchElementHit {
   element: ElementRef;
-  match: 'name' | 'alias' | 'owner';
+  match: 'name' | 'alias' | 'french-name' | 'owner';
+  /** Ancien nom, ou nom français, qui a trouvé l'élément. */
   matchedAlias: string | null;
   changeCount: number;
 }

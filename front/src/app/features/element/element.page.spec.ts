@@ -11,7 +11,7 @@ import { NBSP } from '../../core/format/format';
 import { RecapService } from '../../core/data/recap-service';
 import { Preferences } from '../../core/preferences/preferences';
 import { ElementPage } from './element.page';
-import { changeBlock, changeLine, itemOwnedAddon } from '../../../testing/fixtures';
+import { changeBlock, changeLine, elementRef, itemOwnedAddon } from '../../../testing/fixtures';
 import { elementDetail } from './testing/element-fixtures';
 import { facetOf, sampleRecap } from '../recap/testing/recap-fixtures';
 
@@ -110,6 +110,15 @@ describe('ElementPage', () => {
     expect(textOf(root.querySelector('.app-etat-actuel'))).toContain('Break into a sprint');
     expect(textOf(root)).toContain('Sprint');
     expect(textOf(root.querySelector('.app-alias'))).toContain(`jusqu'au 13${NBSP}juin${NBSP}2023`);
+  });
+
+  it('donne le nom français des compétences d’un personnage', async () => {
+    const { root } = await renderPage(() =>
+      of(loaded(elementDetail({ children: [{ kind: 'perk', elements: [elementRef()] }] }))),
+    );
+
+    expect(textOf(root.querySelector('.app-grille-perks [lang="en"]'))).toBe('Sprint Burst');
+    expect(textOf(root.querySelector('.app-grille-perks .app-nom-fr'))).toBe('Sprint');
   });
 
   it('liste l’historique du plus récent au plus ancien, PTB masquées par défaut', async () => {

@@ -212,8 +212,9 @@ internal sealed class DerivedDataWriter(RecapDbContext database, DateTimeOffset 
 
     /// <summary>
     /// Ancien nom relevé par un renommage : alias daté du dernier patch live antérieur, où ce nom avait encore cours. Un
-    /// alias déjà connu, du référentiel ou relevé plus tôt, est laissé tel quel ; le rejeu complet efface d'abord les
-    /// alias relevés (<see cref="EfIngestionStore.ReplaceArchiveDerivedAsync"/>) pour les recalculer tous.
+    /// alias déjà connu, du référentiel ou relevé plus tôt, est laissé tel quel ; un nom français homonyme devient cet
+    /// ancien nom. Le rejeu complet efface d'abord les alias relevés
+    /// (<see cref="EfIngestionStore.ReplaceArchiveDerivedAsync"/>) pour les recalculer tous.
     /// </summary>
     private async Task AddAliasesAsync(ParsedNote note, Patch primary, Dictionary<string, Element> elements, CancellationToken cancellationToken)
     {
@@ -226,10 +227,12 @@ internal sealed class DerivedDataWriter(RecapDbContext database, DateTimeOffset 
                 continue;
             }
 
-            var known = element.Id != 0 && await database.ElementAliases
-                .AnyAsync(alias => alias.ElementId == element.Id && alias.Normalized == normalized, cancellationToken)
-                .ConfigureAwait(false);
-            if (known)
+            var known = element.Id == 0
+                ? null
+                : await database.ElementAliases
+                    .FirstOrDefaultAsync(alias => alias.ElementId == element.Id && alias.Normalized == normalized, cancellationToken)
+                    .ConfigureAwait(false);
+            if (known is not null && known.Source != AliasSource.French)
             {
                 continue;
             }
@@ -239,6 +242,16 @@ internal sealed class DerivedDataWriter(RecapDbContext database, DateTimeOffset 
                 .OrderByDescending(patch => patch.VersionSort)
                 .FirstOrDefaultAsync(cancellationToken)
                 .ConfigureAwait(false);
+            if (known is not null)
+            {
+                // Un ancien nom homonyme du nom français : il prend la ligne (fiche, ancien slug) ; seed-catalog n'y
+                // remet pas de nom français tant qu'il existe.
+                known.Alias = signal.Alias;
+                known.UntilPatch = until;
+                known.Source = AliasSource.Discovered;
+                continue;
+            }
+
             database.ElementAliases.Add(new ElementAlias
             {
                 Element = element,

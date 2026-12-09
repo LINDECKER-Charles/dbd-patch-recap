@@ -115,4 +115,26 @@ public sealed class ArchiveReplayTests(PostgresFixture fixture) : IntegrationTes
         Assert.False(await check.Elements.AnyAsync(element => element.Origin == ElementOrigin.Discovered));
         Assert.True(await check.ElementAliases.AnyAsync(alias => alias.Source == AliasSource.Catalog));
     }
+
+    [Fact]
+    public async Task A_former_name_homonymous_to_the_french_name_takes_its_row_and_keeps_it()
+    {
+        var (first, _) = await ArchiveTwoNotesAsync();
+        await ReplayAsync(CollecteNotes.Parsed(
+            first,
+            "10.3.1",
+            [new ElementLink("perk:sprint-burst", "heading")],
+            [],
+            [new ElementAliasSignal("perk:sprint-burst", "Course Effrenee")]));
+
+        await using (var database = CreateDbContext())
+        {
+            await new CatalogSeeder(database).SeedAsync(CancellationToken.None);
+        }
+
+        await using var check = CreateDbContext();
+        var alias = await check.ElementAliases.SingleAsync(alias => alias.Element!.Key == "perk:sprint-burst" && alias.Normalized == "course effrenee");
+        Assert.Equal(("Course Effrenee", AliasSource.Discovered), (alias.Alias, alias.Source));
+        Assert.False(await check.ElementAliases.AnyAsync(alias => alias.Element!.Key == "perk:sprint-burst" && alias.Source == AliasSource.French));
+    }
 }

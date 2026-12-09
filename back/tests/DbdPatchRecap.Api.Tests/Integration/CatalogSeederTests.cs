@@ -128,6 +128,79 @@ public sealed class CatalogSeederTests(PostgresFixture fixture) : IntegrationTes
     }
 
     [Fact]
+    public async Task The_french_name_is_a_searchable_alias_only_when_it_differs()
+    {
+        await SeedAsync();
+
+        await using var database = CreateDbContext();
+        var elements = await database.Elements.Include(element => element.Aliases).ToListAsync();
+        var sprintBurst = elements.Single(element => element.Key == "perk:sprint-burst");
+        var meg = elements.Single(element => element.Key == "survivor:meg-thomas");
+        var pig = elements.Single(element => element.Key == "killer:the-pig");
+        Assert.Equal(("Course effrénée", "course effrenee"), FrenchAlias(sprintBurst));
+        Assert.Equal(("Le Cochon", "le cochon"), FrenchAlias(pig));
+        Assert.Equal("Meg Thomas", meg.NameFr);
+        Assert.DoesNotContain(meg.Aliases, alias => alias.Source == AliasSource.French);
+        Assert.All(
+            elements.SelectMany(element => element.Aliases.Where(alias => alias.Source == AliasSource.French), (element, alias) => (element, alias)),
+            pair =>
+            {
+                Assert.Equal(pair.element.NameFr, pair.alias.Alias);
+                Assert.NotEqual(pair.element.NormalizedName, pair.alias.Normalized);
+                Assert.Null(pair.alias.UntilPatchId);
+            });
+
+        static (string, string) FrenchAlias(Element element)
+        {
+            var alias = Assert.Single(element.Aliases, alias => alias.Source == AliasSource.French);
+            return (alias.Alias, alias.Normalized);
+        }
+    }
+
+    [Fact]
+    public async Task A_stale_french_name_is_replaced_by_the_catalog_one()
+    {
+        await SeedAsync();
+        await using (var database = CreateDbContext())
+        {
+            var french = await database.ElementAliases.SingleAsync(alias => alias.Element!.Key == "perk:sprint-burst" && alias.Source == AliasSource.French);
+            french.Alias = "Ancienne traduction";
+            french.Normalized = "ancienne traduction";
+            await database.SaveChangesAsync();
+        }
+
+        var report = await SeedAsync();
+
+        await using var check = CreateDbContext();
+        var aliases = await check.ElementAliases.Where(alias => alias.Element!.Key == "perk:sprint-burst" && alias.Source == AliasSource.French).ToListAsync();
+        Assert.Equal("Course effrénée", Assert.Single(aliases).Alias);
+        Assert.Equal((1, 1), (report.Updated, report.AliasesAdded));
+        Assert.False((await SeedAsync()).ChangedData);
+    }
+
+    [Fact]
+    public async Task A_catalog_alias_takes_over_a_homonymous_french_name()
+    {
+        await SeedAsync();
+        await using (var database = CreateDbContext())
+        {
+            // Comme si « Terrifier » était entré au référentiel après son nom français.
+            var alias = await database.ElementAliases.SingleAsync(alias => alias.Element!.Key == "killer:the-terrifier" && alias.Normalized == "terrifier");
+            alias.Source = AliasSource.French;
+            await database.SaveChangesAsync();
+        }
+
+        var report = await SeedAsync();
+
+        await using var check = CreateDbContext();
+        var aliases = await check.ElementAliases.Where(alias => alias.Element!.Key == "killer:the-terrifier" && alias.Normalized == "terrifier").ToListAsync();
+        Assert.Equal(AliasSource.Catalog, Assert.Single(aliases).Source);
+        Assert.False(await check.ElementAliases.AnyAsync(alias => alias.Element!.Key == "killer:the-terrifier" && alias.Source == AliasSource.French));
+        Assert.Equal(1, report.AliasesAdded);
+        Assert.False((await SeedAsync()).ChangedData);
+    }
+
+    [Fact]
     public async Task A_renamed_catalog_element_keeps_its_former_name_as_alias()
     {
         await SeedAsync();

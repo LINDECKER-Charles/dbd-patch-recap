@@ -174,6 +174,12 @@ export class FilterGallery {
     });
   }
 
+  /** Infobulle d'une tuile : nom complet, suivi du nom français en interface française. */
+  protected tileTitle(element: ElementRef): string {
+    const frenchName = this.labels.frenchName(element);
+    return frenchName === null ? element.name : `${element.name} (${frenchName})`;
+  }
+
   protected countLabel(facet: RecapFacet): string {
     const parts: string[] = [];
     if (facet.changes > 0) {

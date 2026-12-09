@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace DbdPatchRecap.Api.Features.Search;
 
 /// <summary>
-/// Recherche (UC4, F7). Éléments : noms et anciens noms sous leur forme normalisée (sans accents ni
+/// Recherche (UC4, F7). Éléments : noms, anciens noms et noms français sous leur forme normalisée (sans accents ni
 /// casse, celle des colonnes indexées en trigrammes), classés exact, puis préfixe (du nom ou d'un de
 /// ses mots), puis similarité <c>pg_trgm</c> ; à rang exact, une compétence passe en tête. Les enfants
 /// d'un élément trouvé par nom exact ou préfixe suivent, en correspondance <c>owner</c>.
@@ -23,6 +23,7 @@ internal sealed class SearchService(RecapDbContext database, BlockReader blocks)
     private const string HeadlineOptions = "StartSel=⟦, StopSel=⟧, MaxWords=30, MinWords=12, ShortWord=2, MaxFragments=1, FragmentDelimiter=\" … \"";
 
     private static readonly string[] ExcludedRoles = [.. BlockQueries.HistoryExcludedRoles.Select(EnumText.ToText)];
+    private static readonly string FrenchSource = EnumText.ToText(AliasSource.French);
 
     public async Task<SearchResultDto> SearchAsync(string query, int limit, ReferenceData reference, CancellationToken cancellationToken)
     {
@@ -39,7 +40,7 @@ internal sealed class SearchService(RecapDbContext database, BlockReader blocks)
         var rows = await database.Database
             .SqlQuery<ElementCandidateRow>($"""
                 WITH hits AS (
-                    SELECT e.id AS element_id, FALSE AS via_alias, NULL::text AS alias,
+                    SELECT e.id AS element_id, FALSE AS via_alias, FALSE AS french, NULL::text AS alias,
                            CASE WHEN e.normalized_name = {term} THEN 3
                                 WHEN e.normalized_name LIKE {prefix} OR e.normalized_name LIKE {wordPrefix} THEN 2
                                 ELSE 1 END AS tier,
@@ -47,7 +48,7 @@ internal sealed class SearchService(RecapDbContext database, BlockReader blocks)
                     FROM elements e
                     WHERE e.normalized_name = {term} OR e.normalized_name LIKE {prefix} OR e.normalized_name LIKE {wordPrefix} OR e.normalized_name % {term}
                     UNION ALL
-                    SELECT a.element_id, TRUE, a.alias,
+                    SELECT a.element_id, TRUE, a.source = {FrenchSource}, a.alias,
                            CASE WHEN a.normalized = {term} THEN 3
                                 WHEN a.normalized LIKE {prefix} OR a.normalized LIKE {wordPrefix} THEN 2
                                 ELSE 1 END,
@@ -55,7 +56,7 @@ internal sealed class SearchService(RecapDbContext database, BlockReader blocks)
                     FROM element_aliases a
                     WHERE a.normalized = {term} OR a.normalized LIKE {prefix} OR a.normalized LIKE {wordPrefix} OR a.normalized % {term}
                 )
-                SELECT DISTINCT ON (element_id) element_id, via_alias, alias, tier, score
+                SELECT DISTINCT ON (element_id) element_id, via_alias, french, alias, tier, score
                 FROM hits
                 ORDER BY element_id, tier DESC, via_alias, score DESC
                 """)
@@ -81,7 +82,7 @@ internal sealed class SearchService(RecapDbContext database, BlockReader blocks)
         return [.. direct
             .Select(hit => new ElementHitDto(
                 hit.Element.Ref,
-                hit.Row.ViaAlias ? SearchMatch.Alias : SearchMatch.Name,
+                MatchOf(hit.Row),
                 hit.Row.ViaAlias ? hit.Row.Alias : null,
                 hit.Element.ChangeCount))
             .Concat(owned)
@@ -158,10 +159,13 @@ internal sealed class SearchService(RecapDbContext database, BlockReader blocks)
             .Select(patch => patch.Ref)];
     }
 
+    private static SearchMatch MatchOf(ElementCandidateRow row) =>
+        !row.ViaAlias ? SearchMatch.Name : row.French ? SearchMatch.FrenchName : SearchMatch.Alias;
+
     private static string EscapeLike(string value) =>
         value.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("%", "\\%", StringComparison.Ordinal).Replace("_", "\\_", StringComparison.Ordinal);
 
-    private sealed record ElementCandidateRow(long ElementId, bool ViaAlias, string? Alias, int Tier, double Score);
+    private sealed record ElementCandidateRow(long ElementId, bool ViaAlias, bool French, string? Alias, int Tier, double Score);
 
     private sealed record ChangeCandidateRow(long BlockId, string Headline, double Rank);
 }

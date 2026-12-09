@@ -249,10 +249,16 @@ export class RecherchePage {
 
   private elementHit(hit: SearchElementHit, term: string) {
     const { element } = hit;
+    // Le nom français qui a trouvé l'élément s'affiche dans les deux langues : sans lui, le résultat
+    // ne s'expliquerait pas.
+    const matchedFrench = hit.match === 'french-name' ? hit.matchedAlias : null;
+    const frenchName = matchedFrench ?? this.labels.frenchName(element);
     return {
       hit,
       link: this.links.element(element),
       name: highlightQuery(element.name, hit.match === 'name' ? term : ''),
+      frenchName:
+        frenchName === null ? null : highlightQuery(frenchName, matchedFrench === null ? '' : term),
       alias:
         hit.match === 'alias' && hit.matchedAlias !== null
           ? highlightQuery(hit.matchedAlias, term)

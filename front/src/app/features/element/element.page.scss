@@ -45,6 +45,8 @@
 
 .app-fiche__enfant {
   display: grid;
+  // Noms alignés en haut d'une tuile à l'autre, avec ou sans nom français dessous.
+  align-content: start;
   justify-items: center;
   justify-self: stretch;
   gap: 6px;

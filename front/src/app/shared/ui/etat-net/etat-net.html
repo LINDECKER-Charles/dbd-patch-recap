@@ -14,6 +14,9 @@
       <h3 class="pr-etat__titre" [id]="headingId()" lang="en">{{ state().element.name }}</h3>
     }
   }
+  @if (frenchName(); as nameFr) {
+    <p class="app-nom-fr">{{ nameFr }}</p>
+  }
   <p class="pr-compte">
     {{ countLabel() }}
     @if (bounds(); as range) {

@@ -6,6 +6,9 @@ internal enum SearchMatch
 {
     Name,
     Alias,
+
+    /// <summary>Trouvé par son nom français officiel, rendu dans <c>matchedAlias</c>.</summary>
+    FrenchName,
     Owner,
 }
 

@@ -18,6 +18,7 @@ const TRAPPER = elementRef({
   kind: 'killer',
   slug: 'the-trapper',
   name: 'The Trapper',
+  nameFr: null,
   role: 'killer',
   owner: null,
 });
@@ -33,7 +34,12 @@ function perkRow(count: number, fixOnly = 0): FacetRow {
   return {
     kind: 'perk',
     facets: Array.from({ length: count }, (_, index) => ({
-      element: elementRef({ key: `perk:p-${index}`, slug: `p-${index}`, name: `Perk ${index}` }),
+      element: elementRef({
+        key: `perk:p-${index}`,
+        slug: `p-${index}`,
+        name: `Perk ${index}`,
+        nameFr: null,
+      }),
       changes: index < fixOnly ? 0 : 1,
       bugfixes: index < fixOnly ? 1 : 0,
     })),
@@ -113,6 +119,14 @@ describe('FilterGallery', () => {
     // Image muette : le nom est écrit, en entier dans l'infobulle quand l'ellipse le coupe.
     expect(trapper.querySelector('[aria-hidden="true"].pr-vide')).not.toBeNull();
     expect(trapper.title).toBe('The Trapper');
+    // Nom français officiel en complément, dans l'infobulle seulement (tuile compacte).
+    expect(sprint.title).toBe('Sprint Burst (Sprint)');
+  });
+
+  it('infobulle sans nom français en interface anglaise', async () => {
+    const { root } = await renderGallery(ROWS, [], { language: 'en' });
+
+    expect(tiles(root)[1].title).toBe('Sprint Burst');
   });
 
   it('un objet de survivant propriétaire d’add-ons : sa rangée, son entrée et sa puce', async () => {

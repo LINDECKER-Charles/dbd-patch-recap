@@ -68,6 +68,10 @@
                   <span class="app-resultat__texte">
                     <!-- prettier-ignore -->
                     <span class="app-nom" lang="en">@for (segment of item.name; track $index) {@if (segment.mark) {<mark>{{ segment.text }}</mark>} @else {<ng-container>{{ segment.text }}</ng-container>}}</span>
+                    @if (item.frenchName; as frenchName) {
+                      <!-- prettier-ignore -->
+                      <span class="app-nom-fr" lang="fr">@for (segment of frenchName; track $index) {@if (segment.mark) {<mark>{{ segment.text }}</mark>} @else {<ng-container>{{ segment.text }}</ng-container>}}</span>
+                    }
                     @if (item.alias; as alias) {
                       <!-- prettier-ignore -->
                       <span class="app-ancien-nom">{{ m().formerly }} <span lang="en">@for (segment of alias; track $index) {@if (segment.mark) {<mark>{{ segment.text }}</mark>} @else {<ng-container>{{ segment.text }}</ng-container>}}</span></span>

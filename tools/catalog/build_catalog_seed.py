@@ -347,13 +347,15 @@ def main() -> None:
         if f is not None and not (mine & url_ids(f)):
             f = None
         rslug = slug(title)
-        chaps = [c["slug"] for c in n["chapter"] if c["slug"] in chapter_by_slug] or (
+        # Royaume non localise : le site FR donne le slug en guise de titre, ce n'est pas un nom francais.
+        fr_title = clean(f["title"]) if f else None
+        chaps =[c["slug"] for c in n["chapter"] if c["slug"] in chapter_by_slug] or (
             [REALM_CHAPTER_OVERRIDES[rslug]] if rslug in REALM_CHAPTER_OVERRIDES else [])
         views = sorted(r["path"].removeprefix("assets/") for r in media.map.get(rslug, []))
         cur = chapter_by_slug[chaps[0]] if chaps else None
         realm = add({
             "key": f"realm:{rslug}", "kind": "realm", "name": title if " " in title or "-" not in title else title.replace("-", " ").title(),
-            "nameFr": clean(f["title"]) if f else None, "role": None, "ownerKey": None,
+            "nameFr": None if fr_title == rslug else fr_title, "role": None, "ownerKey": None,
             "chapterKey": cur["key"] if cur else None,
             "releaseDate": cur["releaseDate"] if cur else None,
             "description": clean(n["description"]), "descriptionFr": clean(f["description"]) if f else None,

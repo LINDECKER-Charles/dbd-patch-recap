@@ -171,10 +171,7 @@ export class ElementPage {
       element,
       typeLabel: this.labels.kind(element.kind),
       showKind: element.role === null || !ROLE_KINDS.has(element.kind),
-      frenchName:
-        this.language() === 'fr' && element.nameFr && element.nameFr !== element.name
-          ? element.nameFr
-          : null,
+      frenchName: this.labels.frenchName(element),
       since: availableSince(detail),
       summary: officialSummary(detail.officialSummary, this.language()),
       // Sans texte actuel : périmé par des changements partiels, sinon aucun texte complet (api.md).

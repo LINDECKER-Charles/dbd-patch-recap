@@ -450,8 +450,8 @@ interface SearchResult {
   query: string;
   elements: {
     element: ElementRef;
-    match: 'name' | 'alias' | 'owner';
-    matchedAlias: string | null;    // ancien nom qui a trouvé l'élément
+    match: 'name' | 'alias' | 'french-name' | 'owner';
+    matchedAlias: string | null;    // ancien nom, ou nom français, qui a trouvé l'élément
     changeCount: number;
   }[];
   changes: {
@@ -464,9 +464,11 @@ interface SearchResult {
 }
 ```
 
-Classement des éléments : nom ou ancien nom exact, puis préfixe, puis similarité trigramme
-(`pg_trgm`), accents et casse ignorés. **F7** : un nom de compétence, actuel ou ancien, met sa
-fiche en tête. `q` est rogné (blancs de tête et de fin retirés) avant toute règle : rogné, il compte
+Classement des éléments : nom, ancien nom ou nom français exact, puis préfixe, puis similarité
+trigramme (`pg_trgm`), accents et casse ignorés. **F7** : un nom de compétence, actuel, ancien ou
+français, met sa fiche en tête. Le nom français officiel (`ElementRef.nameFr`, quand il diffère du
+nom anglais) est cherchable dans les deux langues d'interface (`match: 'french-name'`) ; ce n'est
+ni un ancien nom (absent de `ElementDetail.aliases`) ni un ancien slug. `q` est rogné (blancs de tête et de fin retirés) avant toute règle : rogné, il compte
 de 2 à 100 caractères Unicode (points de code : un emoji compte pour un), sans caractère de
 contrôle hors blancs (`400 invalid-query` sinon ; un `q` fait de blancs seulement est donc refusé).
 `query` renvoie la forme rognée.

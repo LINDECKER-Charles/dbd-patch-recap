@@ -168,6 +168,9 @@
                       size="grid"
                     />
                     <span lang="en">{{ child.name }}</span>
+                    @if (labels.frenchName(child); as frenchName) {
+                      <span class="app-nom-fr">{{ frenchName }}</span>
+                    }
                   </a>
                 </li>
               }
@@ -190,6 +193,9 @@
                     />
                     <span class="app-resultat__texte">
                       <span class="app-nom" lang="en">{{ child.name }}</span>
+                      @if (labels.frenchName(child); as frenchName) {
+                        <span class="app-nom-fr">{{ frenchName }}</span>
+                      }
                       <span class="pr-change__type">{{ labels.kind(child.kind) }}</span>
                     </span>
                     <app-icone name="chevron" />
