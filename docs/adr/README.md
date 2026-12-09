@@ -20,3 +20,4 @@ ouvertes du [cadrage](../cadrage.md#questions-ouvertes) par les propositions qui
 | [0012](0012-parcours-recap.md) | Récap en trois temps : période, filtres, chronologie ; filtres rouverts en feuille | — |
 | [0013](0013-icones-du-jeu.md) | Vraies icônes : fiches officielles archivées et icônes extraites du jeu | Q10 |
 | [0014](0014-bureau-tauri.md) | Application de bureau Tauri, distribuée par les releases du dépôt | Q8 |
+| [0015](0015-android-de-test.md) | APK Android de test, canal staging seulement, en préversion du dépôt | — |

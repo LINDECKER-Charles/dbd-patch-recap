@@ -22,6 +22,7 @@ Le fonctionnement de la chaîne (calques Compose, livraison, promotion) est déc
 | `PROD_PATH` | oui | `/opt/dbd-recap-prod`, distinct de staging |
 | `ENV_PROD` | oui | Dotenv complet de production (modèle [`.env.prod.example`](../../.env.prod.example)) |
 | `DESKTOP_SIGNING_ENV_STAGING`, `DESKTOP_SIGNING_ENV_PROD` | si bureau | Dotenv `.env.desktop-staging` / `.env.desktop-prod` du coffre, une seule clé : `TAURI_SIGNING_PRIVATE_KEY`, clé privée de mise à jour du canal. Requis dès que `DESKTOP_UPDATER_PUBKEY` est posée dans le dotenv du même canal |
+| `ANDROID_SIGNING_ENV_STAGING` | si APK de test | Dotenv `.env.android-staging` du coffre : clé de signature **stable** de l'APK de staging (format au prérequis 11). Absent : aucun APK n'est livré, sans échec |
 | `GITHUB_TOKEN` | auto | Fourni par Actions, ne pas créer |
 
 Aucune variable GitHub n'est nécessaire : le propriétaire du registre se déduit à l'exécution
@@ -38,6 +39,7 @@ le TLS appartient à l'edge d'infra-vps, et les tests démarrent leur propre Pos
 | `.env.prod` | `dbd-recap-prod` | `ENV_PROD` |
 | `.env.desktop-staging` | — (signature de l'installeur) | `DESKTOP_SIGNING_ENV_STAGING` |
 | `.env.desktop-prod` | — (signature de l'installeur) | `DESKTOP_SIGNING_ENV_PROD` |
+| `.env.android-staging` | — (signature de l'APK de test) | `ANDROID_SIGNING_ENV_STAGING` |
 
 `.env` se crée depuis [`.env.example`](../../.env.example), qui ne porte que des valeurs de
 développement non secrètes. Les deux autres se construisent dans le coffre.
@@ -52,7 +54,7 @@ développement non secrètes. Les deux autres se construisent dans le coffre.
 | `POSTGRES_PASSWORD` | **secret** | **secret** | Propriétaire de la base (superutilisateur créé par l'image) : `migrate` seul en environnement servi. `[A-Za-z0-9_-]{16,}`, une valeur par environnement |
 | `API_DB_PASSWORD` | **secret** | **secret** | Rôle de lecture `dbd_recap_api` de l'API. Même format, différent du propriétaire |
 | `WORKER_DB_PASSWORD` | **secret** | **secret** | Rôle `dbd_recap_worker` du worker (lecture et écriture des données, ni DDL ni superutilisateur). Même format, différent des deux autres |
-| `CORS_ORIGINS` | oui | oui | Origines des applications Capacitor et de l'application de bureau (`https://localhost,capacitor://localhost,ionic://localhost,https://tauri.localhost`). La livraison du bureau refuse une liste sans `https://tauri.localhost` |
+| `CORS_ORIGINS` | oui | oui | Origines des applications Capacitor et de l'application de bureau (`https://localhost,capacitor://localhost,ionic://localhost,https://tauri.localhost`). La livraison du bureau refuse une liste sans `https://tauri.localhost`, celle de l'APK une liste sans `https://localhost` |
 | `DESKTOP_UPDATER_PUBKEY` | facultatif | facultatif | Clé **publique** de mise à jour du bureau (`.key.pub` de `tauri signer generate`), une par canal. Vide : aucun installeur livré sur ce canal |
 | `INGESTION_INTERVAL_MINUTES` | oui | oui | `60` |
 | `UMAMI_WEBSITE_ID`, `UMAMI_SITE_DOMAIN` | — | facultatif | Mesure d'audience ; UUID v4 en minuscules, généré **une fois**, jamais changé ni recopié en staging |
@@ -159,3 +161,36 @@ gh secret set ENV_STAGING < .env.staging
     Ajouter aussi `https://tauri.localhost` à `CORS_ORIGINS` du même dotenv avant le `gh secret
     set`. **Perdre la clé privée** d'un canal, c'est perdre la mise à jour automatique de toutes
     ses installations : une nouvelle paire n'est acceptée que par une réinstallation manuelle.
+11. **APK Android de test (facultatif, staging seulement).** Une clé de signature **stable**, propre
+    à staging, jamais réutilisée pour une production mobile. Aucune nouvelle clé dans
+    `.env.staging` : l'APK reprend `PUBLIC_SITE_URL`, `PUBLIC_SITE_ENVIRONMENT` et `CORS_ORIGINS`
+    (qui doit admettre `https://localhost`). Format exact de `.env.android-staging`, une ligne par
+    clé :
+
+    | Clé | Valeur |
+    |---|---|
+    | `ANDROID_KEYSTORE_BASE64` | Keystore PKCS12 encodé en base64 **sur une seule ligne** (`base64 -w0`) |
+    | `ANDROID_KEYSTORE_PASSWORD` | Mot de passe du keystore |
+    | `ANDROID_KEY_ALIAS` | Alias de la clé dans le keystore (`dbd-recap-staging`) |
+    | `ANDROID_KEY_PASSWORD` | Mot de passe de la clé ; en PKCS12, le même que celui du keystore |
+
+    Depuis Git Bash, à la racine du dépôt, JDK 21 sur le `PATH` (aucun mot de passe en argument) :
+
+    ```bash
+    DOSSIER="$(mktemp -d)" KS_PASS="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
+    export KS_PASS
+    keytool -genkeypair -keystore "$DOSSIER/staging.p12" -storetype PKCS12 -storepass:env KS_PASS \
+      -alias dbd-recap-staging -keyalg RSA -keysize 4096 -validity 10000 \
+      -dname "CN=DBD Patch Recap Staging"
+    base64 -w0 "$DOSSIER/staging.p12" | coffre definir dbd-auto-recap-patch .env.android-staging ANDROID_KEYSTORE_BASE64
+    printf '%s' "$KS_PASS" | coffre definir dbd-auto-recap-patch .env.android-staging ANDROID_KEYSTORE_PASSWORD
+    printf '%s' "$KS_PASS" | coffre definir dbd-auto-recap-patch .env.android-staging ANDROID_KEY_PASSWORD
+    printf '%s' dbd-recap-staging | coffre definir dbd-auto-recap-patch .env.android-staging ANDROID_KEY_ALIAS
+    unset KS_PASS; rm -rf "$DOSSIER"
+    coffre deployer dbd-auto-recap-patch
+    gh secret set ANDROID_SIGNING_ENV_STAGING < .env.android-staging
+    ```
+
+    Le prochain push sur `dev` publie la préversion `apk-staging`. **Perdre cette clé** oblige
+    chaque testeur à désinstaller l'APK avant d'installer le suivant ; la remplacer se fait de
+    même, par les mêmes commandes.
