@@ -72,6 +72,26 @@ public sealed class CatalogSeederTests(PostgresFixture fixture) : IntegrationTes
     }
 
     [Fact]
+    public async Task An_existing_element_gains_the_visuals_added_to_the_catalog()
+    {
+        await SeedAsync();
+        await using (var database = CreateDbContext())
+        {
+            var shape = await database.Elements.SingleAsync(element => element.Key == "killer:the-shape");
+            shape.Media = ElementMedia.None;
+            await database.SaveChangesAsync();
+        }
+
+        var report = await SeedAsync();
+
+        await using var check = CreateDbContext();
+        var media = await check.Elements.Where(element => element.Key == "killer:the-shape").Select(element => element.Media).SingleAsync();
+        Assert.Equal("03-personnages/tueurs/the-shape/portrait.png", media.Portrait);
+        Assert.Equal(1, report.Updated);
+        Assert.False((await SeedAsync()).ChangedData);
+    }
+
+    [Fact]
     public async Task Seeding_twice_changes_nothing()
     {
         await SeedAsync();
