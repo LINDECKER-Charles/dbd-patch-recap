@@ -35,7 +35,15 @@ printf '%s\n' "${ENV_FILE:?ENV_FILE absent}" | tr -d '\r' > "$work/env.source"
 value() { # derniere affectation, comme Compose ; jamais imprimee
   sed -n "s/^$1=//p" "$work/env.source" | tail -n 1 | sed -e 's/^["'\'']//' -e 's/["'\'']$//'
 }
-password_ok() { [[ "$1" =~ ^[A-Za-z0-9_-]{16,}$ ]]; }
+# Le mot de passe de la base locale est publie (.env.example) : il n'est jamais livre.
+local_password=$(sed -n 's/^POSTGRES_PASSWORD=//p' .env.example | tr -d '')
+[[ -n "$local_password" ]] || die ".env.example : POSTGRES_PASSWORD introuvable"
+check_password() { # $1 : cle du dotenv ; la valeur n'est jamais imprimee
+  local secret
+  secret=$(value "$1")
+  [[ "$secret" =~ ^[A-Za-z0-9_-]{16,}$ ]] || die "$1 : 16 caracteres au moins, lettres, chiffres, - et _"
+  [[ "$secret" != "$local_password" ]] || die "$1 : mot de passe de la base locale, publie dans le depot"
+}
 
 project=$(value COMPOSE_PROJECT_NAME)
 [[ "$project" == "dbd-recap-$TARGET" ]] || die "COMPOSE_PROJECT_NAME doit valoir dbd-recap-$TARGET"
@@ -43,7 +51,7 @@ project=$(value COMPOSE_PROJECT_NAME)
 # Un role par usage, un secret par role : verifier_compose.py controle les valeurs, il les veut
 # distinctes.
 for key in POSTGRES_PASSWORD API_DB_PASSWORD WORKER_DB_PASSWORD; do
-  password_ok "$(value "$key")" || die "$key : 16 caracteres au moins, lettres, chiffres, - et _"
+  check_password "$key"
 done
 [[ "$(value API_DB_PASSWORD)" != "$(value POSTGRES_PASSWORD)" ]] || die "API_DB_PASSWORD doit differer du proprietaire"
 for other in POSTGRES_PASSWORD API_DB_PASSWORD; do
@@ -62,7 +70,7 @@ if [[ "$TARGET" == prod ]]; then
   fi
   backup=$(value BACKUP_ROLE_PASSWORD)
   if [[ -n "$backup" ]]; then
-    password_ok "$backup" || die "BACKUP_ROLE_PASSWORD : 16 caracteres au moins, lettres, chiffres, - et _"
+    check_password BACKUP_ROLE_PASSWORD
     layers+=":compose.sauvegarde.yaml"
   fi
   case "$(value CLOUDFLARE_ORIGIN_ONLY | tr '[:upper:]' '[:lower:]')" in

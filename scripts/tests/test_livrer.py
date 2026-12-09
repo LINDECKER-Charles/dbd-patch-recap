@@ -56,5 +56,11 @@ class LivrerTests(TemporaryDirectoryTestCase):
                 self.assertRefusedBeforeSsh(self.deliver(WORKER_DB_PASSWORD=values[other]), "WORKER_DB_PASSWORD")
 
 
+    def test_published_local_password_is_never_delivered(self) -> None:
+        published = dotenv(ROOT / ".env.example")["POSTGRES_PASSWORD"]
+        for key in ("POSTGRES_PASSWORD", "API_DB_PASSWORD", "WORKER_DB_PASSWORD", "BACKUP_ROLE_PASSWORD"):
+            with self.subTest(key=key):
+                self.assertRefusedBeforeSsh(self.deliver(**{key: published}), key)
+
 if __name__ == "__main__":
     unittest.main()
