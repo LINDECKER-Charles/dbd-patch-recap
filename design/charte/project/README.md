@@ -212,7 +212,7 @@ Mode Ionic : `md` sur les deux plateformes, pour garder les coins droits et la m
 
 | Groupe | Composants |
 |---|---|
-| Actions | Bouton, SelecteurRole |
+| Actions | Bouton, SelecteurRole, CaseACocher |
 | Statuts | EtiquettePatch, BadgeNature |
 | Contenu | IconeElement, CarteChangement, EtatNet, ReferenceSource |
 | Navigation | BarreFiltres, GalerieFiltres, ChampRecherche, EnTeteCategorie, EnTeteRecap, ElementChronologie |
