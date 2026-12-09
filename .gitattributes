@@ -6,3 +6,8 @@
 
 # Wrapper Gradle lance par le runner Linux.
 gradlew text eol=lf
+
+# Visuels derives du fonds de dbd-assets (tools/catalog/build_media.py, ADR 0016) : Git LFS.
+# Seul le build de l'image web les tire (actions/checkout lfs: true) ; les autres jobs voient
+# les pointeurs.
+media/**/*.webp filter=lfs diff=lfs merge=lfs -text
