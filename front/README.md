@@ -1,8 +1,9 @@
 # DBD Patch Recap — front
 
-Angular 22 standalone (OnPush, signals, zone.js) + Ionic 9 en mode `md` + Capacitor 8. Ionic ne
-fournit que la coque (`ion-app`, `ion-tabs`, `ion-header`, `ion-content`, `ion-modal`) ; le contenu
-est en balisage natif avec les classes `pr-*` de la charte (`design/charte/`).
+Angular 22 standalone (OnPush, signals, zone.js) + Ionic 9 en mode `md` + Capacitor 8 + Tauri 2
+(application de bureau, `desktop/`). Ionic ne fournit que la coque (`ion-app`, `ion-tabs`,
+`ion-header`, `ion-content`, `ion-modal`) ; le contenu est en balisage natif avec les classes
+`pr-*` de la charte (`design/charte/`).
 
 Contrat d'API : `docs/api.md`. Architecture et ports : `docs/architecture.md`.
 
@@ -10,17 +11,19 @@ Contrat d'API : `docs/api.md`. Architecture et ports : `docs/architecture.md`.
 
 Node 22 (`.nvmrc`), npm.
 
-| Commande             | Effet                                                                                            |
-| -------------------- | ------------------------------------------------------------------------------------------------ |
-| `npm ci`             | installe les dépendances (lockfile)                                                              |
-| `npm start`          | serveur de dev sur http://localhost:4200, `/api` → :8210 et `/media` → :4310 (`proxy.conf.json`) |
-| `npm run build`      | build de production dans `dist/front/browser`                                                    |
-| `npm test`           | tests du générateur de thème (`node --test`) puis tests unitaires (Vitest + jsdom)               |
-| `npm run test:watch` | tests unitaires en continu                                                                       |
-| `npm run lint`       | ESLint (angular-eslint), Prettier en contrôle, thème à jour par rapport à la charte              |
-| `npm run format`     | Prettier en écriture                                                                             |
-| `npm run tokens`     | régénère `src/theme/tokens.css` et `src/theme/composants.css` depuis la charte                   |
-| `npm run cap:sync`   | build puis synchronisation des projets natifs Capacitor                                          |
+| Commande                | Effet                                                                                              |
+| ----------------------- | -------------------------------------------------------------------------------------------------- |
+| `npm ci`                | installe les dépendances (lockfile)                                                                |
+| `npm start`             | serveur de dev sur http://localhost:4200, `/api` → :8210 et `/media` → :4310 (`proxy.conf.json`)   |
+| `npm run build`         | build de production dans `dist/front/browser`                                                      |
+| `npm test`              | tests du générateur de thème (`node --test`) puis tests unitaires (Vitest + jsdom)                 |
+| `npm run test:watch`    | tests unitaires en continu                                                                         |
+| `npm run lint`          | ESLint (angular-eslint), Prettier en contrôle, thème à jour par rapport à la charte                |
+| `npm run format`        | Prettier en écriture                                                                               |
+| `npm run tokens`        | régénère `src/theme/tokens.css` et `src/theme/composants.css` depuis la charte                     |
+| `npm run cap:sync`      | build puis synchronisation des projets natifs Capacitor                                            |
+| `npm run desktop:dev`   | application de bureau (Tauri) sur le serveur de dev ; Rust 1.100.1 (`desktop/rust-toolchain.toml`) |
+| `npm run desktop:build` | installeur Windows (NSIS) de la variante de développement, branchée sur la pile locale             |
 
 ## Thème
 
@@ -58,6 +61,7 @@ src/
       media/        URL des images de l'API
       layout/       largeur d'écran (Viewport) pour ce que le CSS seul ne décide pas
       navigation/   AppLinks (liens dans l'onglet courant), titres de document
+      platform/     coquille empaquetée (Capacitor ou Tauri) : ni /config.json ni Umami
     shared/
       layout/barre/ barre de page (ion-header)
       ui/           composants de la charte + états (squelette, vide, erreur, hors ligne),
@@ -68,6 +72,7 @@ src/
   testing/          socle de tests (providers, rendu, jeux de données)
   theme/            tokens.css, composants.css (générés), variables.scss, app.scss
 public/config.json  configuration de dev, remplacée au déploiement
+desktop/           coquille Tauri 2 (Rust) : fenêtre, liens externes au navigateur, mises à jour
 ```
 
 ## Ajouter ou construire un écran
@@ -120,8 +125,10 @@ Chaque écran vit dans son dossier `features/<écran>/` et ne touche pas aux fic
 }
 ```
 
-`apiUrl` vide = même origine (proxy en dev, nginx en production). L'app empaquetée (Capacitor) ne lit
-pas ce fichier et utilise `environment.prod.ts`.
+`apiUrl` vide = même origine (proxy en dev, nginx en production). Une app empaquetée ne lit pas ce
+fichier : Capacitor utilise `environment.prod.ts`, Tauri `environment.desktop.ts` (configuration
+`desktop`), que la CI réécrit avec l'origine publique du canal livré
+([EXPLOITATION.md](../docs/devops/EXPLOITATION.md#application-de-bureau)).
 
 Umami (navigateur, production) reçoit les URL sans requête ni fragment (`data-exclude-search`,
 `data-exclude-hash`) : la date de dernière partie (`debut`) et la recherche (`q`) restent sur

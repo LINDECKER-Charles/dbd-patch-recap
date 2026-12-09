@@ -11,6 +11,7 @@ front/dist
 front/www
 front/android
 front/ios
+front/desktop
 design
 docs
 .env

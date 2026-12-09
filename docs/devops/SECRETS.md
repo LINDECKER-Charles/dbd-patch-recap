@@ -21,6 +21,7 @@ Le fonctionnement de la chaîne (calques Compose, livraison, promotion) est déc
 | `PROD_SSH_KEY`, `PROD_SSH_KNOWN_HOSTS`, `PROD_HOST`, `PROD_SSH_USER` | oui (sauf `PROD_SSH_USER`) | Mêmes valeurs que staging si c'est le même VPS |
 | `PROD_PATH` | oui | `/opt/dbd-recap-prod`, distinct de staging |
 | `ENV_PROD` | oui | Dotenv complet de production (modèle [`.env.prod.example`](../../.env.prod.example)) |
+| `DESKTOP_SIGNING_ENV_STAGING`, `DESKTOP_SIGNING_ENV_PROD` | si bureau | Dotenv `.env.desktop-staging` / `.env.desktop-prod` du coffre, une seule clé : `TAURI_SIGNING_PRIVATE_KEY`, clé privée de mise à jour du canal. Requis dès que `DESKTOP_UPDATER_PUBKEY` est posée dans le dotenv du même canal |
 | `GITHUB_TOKEN` | auto | Fourni par Actions, ne pas créer |
 
 Aucune variable GitHub n'est nécessaire : le propriétaire du registre se déduit à l'exécution
@@ -35,6 +36,8 @@ le TLS appartient à l'edge d'infra-vps, et les tests démarrent leur propre Pos
 | `.env` | `dbd-recap` (poste de développement) | — |
 | `.env.staging` | `dbd-recap-staging` | `ENV_STAGING` |
 | `.env.prod` | `dbd-recap-prod` | `ENV_PROD` |
+| `.env.desktop-staging` | — (signature de l'installeur) | `DESKTOP_SIGNING_ENV_STAGING` |
+| `.env.desktop-prod` | — (signature de l'installeur) | `DESKTOP_SIGNING_ENV_PROD` |
 
 `.env` se crée depuis [`.env.example`](../../.env.example), qui ne porte que des valeurs de
 développement non secrètes. Les deux autres se construisent dans le coffre.
@@ -49,7 +52,8 @@ développement non secrètes. Les deux autres se construisent dans le coffre.
 | `POSTGRES_PASSWORD` | **secret** | **secret** | Propriétaire de la base (superutilisateur créé par l'image) : `migrate` seul en environnement servi. `[A-Za-z0-9_-]{16,}`, une valeur par environnement |
 | `API_DB_PASSWORD` | **secret** | **secret** | Rôle de lecture `dbd_recap_api` de l'API. Même format, différent du propriétaire |
 | `WORKER_DB_PASSWORD` | **secret** | **secret** | Rôle `dbd_recap_worker` du worker (lecture et écriture des données, ni DDL ni superutilisateur). Même format, différent des deux autres |
-| `CORS_ORIGINS` | oui | oui | Origines des applications Capacitor (`https://localhost,capacitor://localhost,ionic://localhost`) |
+| `CORS_ORIGINS` | oui | oui | Origines des applications Capacitor et de l'application de bureau (`https://localhost,capacitor://localhost,ionic://localhost,https://tauri.localhost`). La livraison du bureau refuse une liste sans `https://tauri.localhost` |
+| `DESKTOP_UPDATER_PUBKEY` | facultatif | facultatif | Clé **publique** de mise à jour du bureau (`.key.pub` de `tauri signer generate`), une par canal. Vide : aucun installeur livré sur ce canal |
 | `INGESTION_INTERVAL_MINUTES` | oui | oui | `60` |
 | `UMAMI_WEBSITE_ID`, `UMAMI_SITE_DOMAIN` | — | facultatif | Mesure d'audience ; UUID v4 en minuscules, généré **une fois**, jamais changé ni recopié en staging |
 | `BACKUP_ROLE_PASSWORD` | — | facultatif, **secret** | Rôle `dbd_recap_sauvegarde` ; même valeur que `SAUVEGARDE_DBDRECAP_MOT_DE_PASSE` d'infra-vps |
@@ -136,3 +140,22 @@ gh secret set ENV_STAGING < .env.staging
    Cloudflare. Limite connue de la garde : un client IPv6 relayé par le proxy userland de Docker
    passe sous une adresse privée et peut alors choisir son `CF-Connecting-IP` (APPLICATIONS.md
    §10 d'infra-vps : vérifier l'IPv6 de l'hôte avant d'activer).
+10. **Application de bureau (facultatif, par canal).** Une paire de clés **par canal** : une
+    signature de staging ne doit jamais être acceptée par une installation de production. Depuis
+    Git Bash, dans `front/` (exemple pour staging ; prod : `desktop-prod`, `.env.prod`,
+    `DESKTOP_SIGNING_ENV_PROD`, `ENV_PROD`) :
+
+    ```bash
+    CLE="$(mktemp -d)/dbd-recap-desktop-staging.key"
+    npx tauri signer generate --ci -w "$CLE"        # sans mot de passe : la clé ne vit qu'au coffre
+    coffre definir dbd-auto-recap-patch .env.desktop-staging TAURI_SIGNING_PRIVATE_KEY < "$CLE"
+    coffre definir dbd-auto-recap-patch .env.staging DESKTOP_UPDATER_PUBKEY < "$CLE.pub"
+    rm -f "$CLE" "$CLE.pub"
+    coffre deployer dbd-auto-recap-patch
+    gh secret set DESKTOP_SIGNING_ENV_STAGING < ../.env.desktop-staging
+    gh secret set ENV_STAGING < ../.env.staging
+    ```
+
+    Ajouter aussi `https://tauri.localhost` à `CORS_ORIGINS` du même dotenv avant le `gh secret
+    set`. **Perdre la clé privée** d'un canal, c'est perdre la mise à jour automatique de toutes
+    ses installations : une nouvelle paire n'est acceptée que par une réinstallation manuelle.

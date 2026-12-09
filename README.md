@@ -12,7 +12,8 @@ partie ? », puis permet de remonter l'historique d'un perk, d'un killer ou d'un
 
 MVP implémenté : collecte et analyse des notes Steam (worker .NET), API en lecture seule,
 front Angular + Ionic (récapitulatif par intervalle, vue état net et vue chronologique,
-chronologie des patchs, fiche élément, recherche), images Docker et chaîne de livraison. Rien
+chronologie des patchs, fiche élément, recherche), application de bureau Windows (Tauri), images
+Docker et chaîne de livraison. Rien
 n'est encore publié : ni dépôt distant, ni domaine, ni secrets (voir « Déployer »). Les visuels
 de Behaviour ne sont servis qu'en développement (question Q10 ouverte). Architecture :
 [docs/architecture.md](docs/architecture.md).
@@ -21,7 +22,7 @@ de Behaviour ne sont servis qu'en développement (question Q10 ouverte). Archite
 
 | Couche | Technologie |
 |---|---|
-| Front | Angular + Ionic, empaqueté mobile par Capacitor (prioritaire), bureau en second temps |
+| Front | Angular + Ionic, empaqueté mobile par Capacitor (prioritaire) et bureau Windows par Tauri |
 | API et ingestion | .NET (ASP.NET Core) |
 | Persistance | PostgreSQL |
 
@@ -61,6 +62,24 @@ Rien n'est publié à ce jour. Avant le premier déploiement : dépôt distant, 
 SSH de CI, dotenv servis dans le coffre et secrets GitHub, listés dans
 [docs/devops/SECRETS.md](docs/devops/SECRETS.md). Chaîne de livraison, calques Compose, veille
 des stagings et retour arrière : [docs/devops/EXPLOITATION.md](docs/devops/EXPLOITATION.md).
+
+## Application de bureau
+
+Le même front dans une coquille Tauri 2 (`front/desktop`), pour Windows
+([ADR 0014](docs/adr/0014-bureau-tauri.md)). Prérequis : Rust (rustup installe la chaîne fixée
+par `front/desktop/rust-toolchain.toml`) et WebView2, présent sur Windows 10 et 11.
+
+```bash
+cd front
+npm run desktop:dev      # fenêtre sur `ng serve`, rechargement à chaud
+npm run desktop:build    # installeur de la variante de développement, branchée sur la pile locale
+```
+
+Les variantes staging et production ne se construisent que dans la CI, après chaque déploiement :
+la prerelease `desktop-staging` suit `dev`, la release `vX.Y.Z` suit la production et n'est
+publiée qu'une fois par version de `front/package.json`. Les installations se mettent à jour
+d'elles-mêmes depuis la release de leur canal. Chaîne et clés :
+[docs/devops/EXPLOITATION.md](docs/devops/EXPLOITATION.md#application-de-bureau).
 
 ## Documentation
 

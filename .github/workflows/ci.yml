@@ -5,9 +5,11 @@ name: CI/CD
 #
 #   push dev  -> _tests -> merge dev->test -> _build (api, worker, web par digest)
 #             -> _deploy STAGING -> mark-staging (:staging = digests valides en staging)
+#                                -> _desktop staging (prerelease GitHub `desktop-staging`)
 #   merge manuel test->main -> push main
 #             -> _promote (digests de :staging, sans rebuild, refus si main differe du valide)
 #             -> _deploy PROD -> mark-prod (:prod = digests livres en prod)
+#                             -> _desktop production (release GitHub `vX.Y.Z`, immuable)
 #   « Run workflow » sur main (workflow_dispatch) -> meme chemin, livraison forcee : dotenv de
 #             prod modifie, livraison a refaire alors que :prod designe deja ces digests.
 #
@@ -114,6 +116,19 @@ jobs:
             ${{ needs.build.outputs.worker }}
             ${{ needs.build.outputs.web }}
 
+  # Installeur Windows du commit qui vient de tourner en staging, publie sur ce depot public.
+  desktop-staging:
+    needs: [merge-to-test, deploy-staging]
+    uses: ./.github/workflows/_desktop.yml
+    permissions:
+      contents: write
+    with:
+      ref: ${{ needs.merge-to-test.outputs.sha }}
+      channel: staging
+    secrets:
+      ENV_FILE: ${{ secrets.ENV_STAGING }}
+      SIGNING_ENV_FILE: ${{ secrets.DESKTOP_SIGNING_ENV_STAGING }}
+
   # Lecture seule : _promote decide de livrer en comparant :staging a :prod, sans rien retaguer.
   promote:
     if: >-
@@ -146,6 +161,24 @@ jobs:
       SSH_USER: ${{ secrets.PROD_SSH_USER }}
       DEPLOY_PATH: ${{ secrets.PROD_PATH }}
       ENV_FILE: ${{ secrets.ENV_PROD }}
+
+  # Le commit promu (valide en staging), jamais celui du merge sur main. Garde sur l'absence de
+  # la release vX.Y.Z (_desktop), pas sur `deploy` : une version relevee sans changement d'image,
+  # ou un relancement apres mark-prod, doit encore pouvoir publier l'application de bureau.
+  desktop-prod:
+    needs: [promote, deploy-prod]
+    if: >-
+      !cancelled() && needs.promote.result == 'success'
+      && (needs.deploy-prod.result == 'success' || needs.deploy-prod.result == 'skipped')
+    uses: ./.github/workflows/_desktop.yml
+    permissions:
+      contents: write
+    with:
+      ref: ${{ needs.promote.outputs.ref }}
+      channel: production
+    secrets:
+      ENV_FILE: ${{ secrets.ENV_PROD }}
+      SIGNING_ENV_FILE: ${{ secrets.DESKTOP_SIGNING_ENV_PROD }}
 
   # Symetrique de mark-staging : :prod ne bouge qu'apres une livraison prod verte. Avant, une
   # livraison ratee laissait :prod sur les nouveaux digests et le run suivant ne relivrait rien.

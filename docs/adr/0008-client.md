@@ -12,7 +12,8 @@ Les filtres (rôle, catégorie, nature, élément) se combinent et le compte de 
 - Cache hors ligne en IndexedDB : dernier récap, fiches et patchs consultés, stratégie réseau
   d'abord.
 - Date de dernière partie conservée sur l'appareil ; pas de compte utilisateur.
-- Bureau (Q8) : la même application en PWA, Tauri reporté.
+- Bureau (Q8) : la même application en PWA, Tauri reporté. *Remplacé par
+  [0014](0014-bureau-tauri.md) : application Tauri, distribuée par les releases du dépôt.*
 
 ## Conséquences
 

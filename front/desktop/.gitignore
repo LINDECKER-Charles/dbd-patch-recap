@@ -1,0 +1,3 @@
+# Sorties de cargo et schémas générés par tauri-build.
+/target/
+/gen/
