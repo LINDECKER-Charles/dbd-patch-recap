@@ -24,14 +24,28 @@ import base64
 import binascii
 import json
 import os
-import re
 import subprocess
 import sys
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import urlsplit
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "apps"))
+from canal import (  # noqa: E402  (module voisin, charge par chemin)
+    ChannelError,
+    check_api_admits,
+    check_environment,
+    check_repository,
+    emit,
+    environment_module,
+    parse_dotenv,
+    positive,
+    read_env_file,
+    read_release,
+    site_origin,
+    write_json,
+)
 
 STAGING_TAG = "desktop-staging"
 PUBKEY_KEY = "DESKTOP_UPDATER_PUBKEY"
@@ -40,13 +54,9 @@ SIGNING_KEY = "TAURI_SIGNING_PRIVATE_KEY"
 APP_ORIGIN = "https://tauri.localhost"
 CLI_PACKAGE = "@tauri-apps/cli"
 CLI_ENTRY = f"node_modules/{CLI_PACKAGE}"
-RELEASE = re.compile(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)")
-REPOSITORY = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?/[A-Za-z0-9._-]+")
-NETLOC = re.compile(r"[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?(?::\d{1,5})?")
 
-
-class DesktopError(Exception):
-    """Refus explicite : le message part tel quel dans l'annotation d'erreur du job."""
+# Toute erreur de canal est une erreur de livraison du bureau.
+DesktopError = ChannelError
 
 
 @dataclass(frozen=True)
@@ -109,39 +119,6 @@ class Signature:
         return None
 
 
-def parse_dotenv(text: str) -> dict[str, str]:
-    values: dict[str, str] = {}
-    for raw in text.splitlines():
-        line = raw.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        key, value = line.split("=", 1)
-        value = value.strip()
-        if len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"":
-            value = value[1:-1]
-        values[key.removeprefix("export ").strip()] = value
-    return values
-
-
-def site_origin(value: str) -> str:
-    """Origine https du site : l'application joint l'API et /media par son relais."""
-    parts = urlsplit(value.strip())
-    netloc = parts.netloc.lower()
-    if (parts.scheme != "https" or parts.path not in ("", "/") or parts.query or parts.fragment
-            or not NETLOC.fullmatch(netloc)):
-        raise DesktopError("PUBLIC_SITE_URL doit etre une origine https (https://hote[:port]), "
-                           "sans chemin, identifiants ni parametres.")
-    return f"https://{netloc}"
-
-
-def check_api_admits_the_app(configured: str) -> None:
-    """Liste vide : l'API retombe sur ses origines par defaut, qui comprennent celle de l'app."""
-    origins = [origin.strip() for origin in configured.split(",") if origin.strip()]
-    if origins and APP_ORIGIN not in origins:
-        raise DesktopError(f"CORS_ORIGINS n'admet pas {APP_ORIGIN} : l'application livree ne joindrait "
-                           "pas l'API de ce canal.")
-
-
 def _decode_base64_text(value: str) -> str:
     return base64.b64decode(value.strip(), validate=True).decode("utf-8")
 
@@ -172,19 +149,6 @@ def read_signature(value: str) -> Signature:
     return Signature(raw[2:10], trusted.removeprefix("trusted comment: "))
 
 
-def read_release(package: Path) -> str:
-    version = json.loads(package.read_text(encoding="utf-8")).get("version")
-    if not isinstance(version, str) or not RELEASE.fullmatch(version):
-        raise DesktopError(f"{package} doit porter une version X.Y.Z, sans prerelease ni build.")
-    return version
-
-
-def check_repository(repository: str) -> str:
-    if not REPOSITORY.fullmatch(repository):
-        raise DesktopError(f"Depot GitHub invalide : {repository!r} (attendu proprietaire/nom).")
-    return repository
-
-
 def release_config(channel: Channel, version: str, origin: str, key: PublicKey, repository: str) -> dict:
     """Surcouche de front/desktop/tauri.conf.json (fusion JSON Merge Patch de `tauri build
     --config`) : identite du canal, version du run, origine du site dans la CSP, canal de mise a
@@ -210,45 +174,17 @@ def release_config(channel: Channel, version: str, origin: str, key: PublicKey, 
     }
 
 
-def environment_module(channel: Channel, origin: str) -> str:
-    config = {"apiUrl": origin, "siteUrl": origin, "environment": channel.environment, "umamiWebsiteId": ""}
-    body = json.dumps(config, indent=2).replace("\n", "\n  ")
-    return (f"// Genere par scripts/desktop/bureau.py pour le canal {channel.name}.\n"
-            "import type { AppEnvironment } from './environment.model';\n\n"
-            f"export const environment = {{\n  production: true,\n  config: {body},\n}} "
-            "satisfies AppEnvironment;\n")
-
-
-def emit(outputs: dict[str, str]) -> None:
-    lines = "".join(f"{key}={value}\n" for key, value in outputs.items())
-    target = os.environ.get("GITHUB_OUTPUT")
-    if target:
-        with open(target, "a", encoding="utf-8") as stream:
-            stream.write(lines)
-    else:
-        sys.stdout.write(lines)
-
-
-def write_json(path: Path, document: object) -> None:
-    path.write_text(json.dumps(document, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-
-
 def prepare(args: argparse.Namespace) -> None:
     channel = CHANNELS[args.channel]
-    dotenv = os.environ.get("ENV_FILE", "")
-    if not dotenv.strip():
-        raise DesktopError("ENV_FILE est vide : le dotenv de l'environnement manque.")
-    values = parse_dotenv(dotenv)
+    values = read_env_file()
     if not values.get(PUBKEY_KEY):
         print(f"::notice::{PUBKEY_KEY} absent du dotenv {channel.name} : aucune application de "
               "bureau n'est livree sur ce canal.")
         emit({"enabled": "false"})
         return
-    if values.get("PUBLIC_SITE_ENVIRONMENT") != channel.environment:
-        raise DesktopError(f"Le dotenv fourni n'est pas celui du canal {channel.name} "
-                           f"(PUBLIC_SITE_ENVIRONMENT={values.get('PUBLIC_SITE_ENVIRONMENT', '')!r}).")
+    check_environment(values, channel.name, channel.environment)
     origin = site_origin(values.get("PUBLIC_SITE_URL", ""))
-    check_api_admits_the_app(values.get("CORS_ORIGINS", ""))
+    check_api_admits(values.get("CORS_ORIGINS", ""), APP_ORIGIN)
     key = read_public_key(values[PUBKEY_KEY])
     release = read_release(args.package)
     repository = check_repository(args.repository)
@@ -257,7 +193,7 @@ def prepare(args: argparse.Namespace) -> None:
     args.output.mkdir(parents=True, exist_ok=True)
     write_json(args.output / "tauri.release.conf.json",
                release_config(channel, version, origin, key, repository))
-    (args.output / "environment.desktop.ts").write_text(environment_module(channel, origin), encoding="utf-8")
+    (args.output / "environment.desktop.ts").write_text(environment_module("scripts/desktop/bureau.py", channel.name, channel.environment, origin), encoding="utf-8")
     emit({"enabled": "true", "version": version, "release": release,
           "tag": channel.tag(release), "asset": channel.asset(release)})
 
@@ -327,13 +263,6 @@ def manifest(args: argparse.Namespace) -> None:
             "url": channel.download_url(check_repository(args.repository), release),
         }},
     })
-
-
-def positive(value: str) -> int:
-    number = int(value)
-    if number < 1:
-        raise argparse.ArgumentTypeError("entier strictement positif attendu")
-    return number
 
 
 def parser() -> argparse.ArgumentParser:
