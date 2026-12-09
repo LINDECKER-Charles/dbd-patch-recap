@@ -18,6 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 DELIVERY = ROOT / "scripts" / "delivery"
 DESKTOP = ROOT / "scripts" / "desktop"
+MOBILE = ROOT / "scripts" / "mobile"
 FIXTURE = ROOT / ".github" / "fixtures" / "env.ci"
 IMAGES = {
     service: f"ghcr.io/exemple/dbd-recap/{service}@sha256:" + "a" * 64
