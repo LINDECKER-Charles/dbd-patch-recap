@@ -90,6 +90,8 @@ public sealed class HostingTests(PostgresFixture fixture) : IntegrationTestBase(
     [Theory]
     [InlineData("http://localhost:4310", true)]
     [InlineData("capacitor://localhost", true)]
+    [InlineData("https://tauri.localhost", true)]
+    [InlineData("http://tauri.localhost", false)]
     [InlineData("https://evil.example", false)]
     public async Task Cors_allows_only_listed_origins_for_reads(string origin, bool allowed)
     {

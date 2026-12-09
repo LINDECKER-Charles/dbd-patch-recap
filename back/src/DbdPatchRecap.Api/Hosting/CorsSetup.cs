@@ -7,7 +7,10 @@ internal static class CorsSetup
 {
     public const string PolicyName = "recap";
 
-    /// <summary>Front servi par nginx, <c>ng serve</c>, <c>ionic serve</c>, WebViews Capacitor.</summary>
+    /// <summary>
+    /// Front servi par nginx, <c>ng serve</c>, <c>ionic serve</c>, WebViews Capacitor, et WebView2 de
+    /// l'application de bureau Tauri (<c>useHttpsScheme</c> : <c>https://tauri.localhost</c>).
+    /// </summary>
     public static readonly string[] DevelopmentOrigins =
     [
         "http://localhost:4310",
@@ -17,6 +20,7 @@ internal static class CorsSetup
         "https://localhost",
         "capacitor://localhost",
         "ionic://localhost",
+        "https://tauri.localhost",
     ];
 
     public static IServiceCollection AddApiCors(this IServiceCollection services, IConfiguration configuration)
