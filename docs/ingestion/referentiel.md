@@ -12,7 +12,7 @@ Etat du fonds : run du 6 decembre 2026, dernier personnage = Terrifier (24/11/20
 | Fiche personnage FR | `page-data/fr/jeu/personnages/<slug-fr>.json` (96) | meme structure ; **slugs FR differents pour 28 killers** (`le-piegeur`, `l-onryo`...) |
 | Chapitres EN/FR | `shared/postsData-{en,fr}-<hash>.json` (hash change a chaque run : globber) | `chapters.edges[i].node` : `chapterNumber` (string, ex. `"5.5"`), `slug`, `title`, `releaseDate` (ISO UTC), `inclusion`, `contentOverview`, `keyart`, `logo`. Existe aussi `page-data/game/chapters/<slug>.json` (plus riche, inutile ici) |
 | Royaumes/maps EN/FR | idem | `maps.edges[i].node` : `id`, `title`, `description`, `chapter[]`, `medias[]` (`url`, `alternativeText`) |
-| Chemins des visuels | `F:\Git\dbd-assets\index\assets.jsonl` (versionne) | cle `(famille, role, sujet, element)` ; chemin = `path` sans le prefixe `assets/` |
+| Chemins des visuels | `../dbd-assets/index/assets.jsonl` (versionne dans le depot voisin) | cle `(famille, role, sujet, element)` ; chemin = `path` sans le prefixe `assets/` |
 
 Appariements EN/FR (aucun ne repose sur le libelle) :
 - personnages : `pageData.localizations[locale=fr].id` = `pageContext.strapiId` de la page FR (96/96 apparies, memes nombres de powerPerks, meme ordre) ;
