@@ -1,8 +1,8 @@
 using DbdPatchRecap.Api.Features.Shared;
 using DbdPatchRecap.Domain.Enums;
 using DbdPatchRecap.Domain.Text;
-using DbdPatchRecap.Ingestion.Analysis;
 using DbdPatchRecap.Infrastructure.Persistence;
+using DbdPatchRecap.Ingestion.Analysis;
 using Microsoft.EntityFrameworkCore;
 
 namespace DbdPatchRecap.Api.Features.Elements;
