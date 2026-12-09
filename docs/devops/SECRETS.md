@@ -1,7 +1,7 @@
 # Secrets et prérequis de publication
 
-Rien n'est publié à ce jour : aucun dépôt distant, aucun domaine, aucun secret GitHub. Cette page
-liste ce qu'il faut poser avant le premier déploiement, **par nom**. Aucune valeur ne s'écrit ici
+Le dépôt est public et l'application servie sous `deadbydaylight-patch.com` (staging sous
+`test.`). Cette page liste ce que la chaîne exige, **par nom**. Aucune valeur ne s'écrit ici
 ni dans le dépôt : les dotenv réels vivent dans le coffre (SOPS + age), projet
 `dbd-auto-recap-patch`, et les secrets GitHub s'en dérivent, jamais l'inverse.
 
