@@ -161,9 +161,9 @@ body {
 .pr-vide--objet { clip-path: var(--biseau, polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%)); }
 .pr-vide--offrande { border-radius: var(--rayon-rond); }
 /* Contenu de la forme : le pictogramme de la famille, ou l'image prêtée par le propriétaire. */
-.pr-vide > .pr-picto { width: 50%; height: 50%; stroke-width: 2px; }
-.pr-vide--competence > .pr-picto { width: 40%; height: 40%; }
-.pr-vide > .pr-icone { width: 76%; height: 76%; }
+.pr-vide .pr-picto { width: 50%; height: 50%; stroke-width: 2px; }
+.pr-vide--competence .pr-picto { width: 40%; height: 40%; }
+.pr-vide__image { display: block; width: 76%; height: 76%; object-fit: contain; }
 
 /* ---------- Pictogramme maison ---------- */
 
@@ -178,8 +178,8 @@ body {
   stroke-linecap: square;
   stroke-linejoin: miter;
 }
-.pr-puce > .pr-picto { width: 16px; height: 16px; }
-.pr-role__opt > .pr-picto { width: 20px; height: 20px; }
+.pr-puce .pr-picto { width: 16px; height: 16px; }
+.pr-role__opt .pr-picto { width: 20px; height: 20px; }
 .pr-figure { display: grid; justify-items: center; gap: var(--espace-2); margin: 0; width: 96px; text-align: center; }
 
 /* ---------- Carte de changement ---------- */
@@ -383,8 +383,9 @@ body {
 /* Anneau de sélection sur un cadre sans découpe : un emplacement vide en losange ou en biseau
    rognerait le contour (« Formes »). */
 .pr-galerie__visuel { position: relative; display: block; width: 40px; height: 40px; }
-.pr-galerie__visuel > .pr-icone,
-.pr-galerie__visuel > .pr-vide { width: 100%; height: 100%; }
+/* Descendants : dans l'app, l'hôte du composant d'icône s'intercale (display: contents). */
+.pr-galerie__visuel .pr-icone,
+.pr-galerie__visuel .pr-vide { width: 100%; height: 100%; }
 [aria-pressed="true"] > .pr-galerie__visuel { outline: 2px solid var(--rouge); outline-offset: 2px; box-shadow: var(--lueur-rouge); }
 .pr-galerie__badge {
   position: absolute;
@@ -405,9 +406,9 @@ body {
 /* Éléments qui n'ont que des correctifs : après le repère, en retrait tant qu'ils ne sont ni survolés
    ni choisis. */
 .pr-galerie__entree--seuls { color: var(--texte-discret); }
-.pr-galerie__entree--seuls .pr-galerie__visuel > * { opacity: 0.6; filter: grayscale(1); transition: opacity 0.3s; }
-.pr-galerie__entree--seuls:hover .pr-galerie__visuel > *,
-.pr-galerie__entree--seuls[aria-pressed="true"] .pr-galerie__visuel > * { opacity: 1; filter: none; }
+.pr-galerie__entree--seuls .pr-galerie__visuel :is(.pr-icone, .pr-vide) { opacity: 0.6; filter: grayscale(1); transition: opacity 0.3s; }
+.pr-galerie__entree--seuls:hover .pr-galerie__visuel :is(.pr-icone, .pr-vide),
+.pr-galerie__entree--seuls[aria-pressed="true"] .pr-galerie__visuel :is(.pr-icone, .pr-vide) { opacity: 1; filter: none; }
 .pr-galerie__repere {
   flex: none;
   display: grid;
