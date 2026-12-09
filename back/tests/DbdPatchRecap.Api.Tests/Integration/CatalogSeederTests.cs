@@ -56,6 +56,42 @@ public sealed class CatalogSeederTests(PostgresFixture fixture) : IntegrationTes
     }
 
     [Fact]
+    public async Task Licensed_additions_carry_their_official_visuals_from_the_fund()
+    {
+        await SeedAsync();
+
+        await using var database = CreateDbContext();
+        var media = await database.Elements
+            .Where(element => element.Key == "killer:the-shape" || element.Key == "power:the-good-guy" || element.Key == "perk:keep-them-waiting")
+            .ToDictionaryAsync(element => element.Key, element => element.Media);
+
+        Assert.Equal("03-personnages/tueurs/the-shape/portrait.png", media["killer:the-shape"].Portrait);
+        Assert.Equal("05-pouvoirs/the-good-guy/playtime-s-over.gif", media["power:the-good-guy"].Icon);
+        // Perk renommée à la fin de la licence : icône officielle d'avant le renommage (ADR 0013).
+        Assert.Equal("04-perks/tueurs/the-shape/save-the-best-for-last.png", media["perk:keep-them-waiting"].Icon);
+    }
+
+    [Fact]
+    public async Task An_existing_element_gains_the_visuals_added_to_the_catalog()
+    {
+        await SeedAsync();
+        await using (var database = CreateDbContext())
+        {
+            var shape = await database.Elements.SingleAsync(element => element.Key == "killer:the-shape");
+            shape.Media = ElementMedia.None;
+            await database.SaveChangesAsync();
+        }
+
+        var report = await SeedAsync();
+
+        await using var check = CreateDbContext();
+        var media = await check.Elements.Where(element => element.Key == "killer:the-shape").Select(element => element.Media).SingleAsync();
+        Assert.Equal("03-personnages/tueurs/the-shape/portrait.png", media.Portrait);
+        Assert.Equal(1, report.Updated);
+        Assert.False((await SeedAsync()).ChangedData);
+    }
+
+    [Fact]
     public async Task Seeding_twice_changes_nothing()
     {
         await SeedAsync();

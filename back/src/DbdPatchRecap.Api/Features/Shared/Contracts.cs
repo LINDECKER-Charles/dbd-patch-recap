@@ -5,7 +5,9 @@ namespace DbdPatchRecap.Api.Features.Shared;
 // Types partagés du contrat (docs/api.md, « Types partagés »). Les noms de propriétés donnent les
 // champs JSON (camelCase) ; une valeur inconnue est écrite null, une liste vide [].
 
-internal sealed record ImageRefDto(string Url, int? Width, int? Height);
+/// <param name="Framed">Image à poser dans la forme de la famille de l'élément (règle Icône) : glyphe du jeu sans cadre,
+/// ou image prêtée par le propriétaire. Toujours faux hors <c>ElementRef.icon</c>.</param>
+internal sealed record ImageRefDto(string Url, int? Width, int? Height, bool Framed = false);
 
 internal sealed record OwnerRefDto(string Key, ElementKind Kind, string Slug, string Name);
 

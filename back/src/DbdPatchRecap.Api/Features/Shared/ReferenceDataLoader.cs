@@ -18,7 +18,7 @@ namespace DbdPatchRecap.Api.Features.Shared;
 /// <see cref="IntroductionRule"/> ; <see cref="ElementEntry.PtbAppearance"/> alimente celui des PTB et
 /// <c>introducedIn</c> avec <c>includePtb</c>.
 /// </summary>
-internal sealed class ReferenceDataLoader(RecapDbContext database, ImageRefFactory images)
+internal sealed class ReferenceDataLoader(RecapDbContext database, ImageRefFactory images, GameIconIndex gameIcons)
 {
     public async Task<ReferenceData> LoadAsync(long dataVersion, CancellationToken cancellationToken)
     {
@@ -31,7 +31,7 @@ internal sealed class ReferenceDataLoader(RecapDbContext database, ImageRefFacto
         ElementEntry? OwnerOf(ElementEntry element) => element.OwnerId is { } ownerId ? elementsById.GetValueOrDefault(ownerId) : null;
         foreach (var element in elements)
         {
-            element.Ref = ToRef(element, OwnerOf(element), images.Create(ElementIconRule.PathOf(element, OwnerOf, owner => children[owner.Id])));
+            element.Ref = ToRef(element, OwnerOf(element), images.CreateIcon(ElementIconRule.Of(element, OwnerOf, owner => children[owner.Id], gameIcons)));
         }
 
         await ApplyPathLinksAsync(patchesById, elementsById, cancellationToken).ConfigureAwait(false);

@@ -164,6 +164,8 @@ body {
 .pr-vide .pr-picto { width: 50%; height: 50%; stroke-width: 2px; }
 .pr-vide--competence .pr-picto { width: 40%; height: 40%; }
 .pr-vide__image { display: block; width: 76%; height: 76%; object-fit: contain; }
+/* Le losange rogne les coins : le glyphe d'une compétence tient dans son cercle inscrit (70,7 %). */
+.pr-vide--competence .pr-vide__image { width: 70%; height: 70%; }
 
 /* ---------- Pictogramme maison ---------- */
 

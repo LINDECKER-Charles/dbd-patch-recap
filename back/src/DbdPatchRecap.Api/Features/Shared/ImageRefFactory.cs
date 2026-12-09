@@ -11,7 +11,12 @@ internal sealed class ImageRefFactory(IOptions<MediaOptions> options)
 {
     public bool Enabled { get; } = options.Value.Enabled;
 
-    public ImageRefDto? Create(string? relativePath)
+    public ImageRefDto? Create(string? relativePath) => Create(relativePath, framed: false);
+
+    /// <summary>Icône d'un élément (règle Icône), posée ou non dans la forme de sa famille.</summary>
+    public ImageRefDto? CreateIcon(ElementIconPath? icon) => icon is { } chosen ? Create(chosen.Path, chosen.Framed) : null;
+
+    private ImageRefDto? Create(string? relativePath, bool framed)
     {
         if (!Enabled || string.IsNullOrWhiteSpace(relativePath))
         {
@@ -24,6 +29,6 @@ internal sealed class ImageRefFactory(IOptions<MediaOptions> options)
             return null;
         }
 
-        return new ImageRefDto(MediaOptions.UrlPrefix + string.Join('/', segments.Select(Uri.EscapeDataString)), null, null);
+        return new ImageRefDto(MediaOptions.UrlPrefix + string.Join('/', segments.Select(Uri.EscapeDataString)), null, null, framed);
     }
 }

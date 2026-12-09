@@ -9,7 +9,7 @@ function pictoPath(host: HTMLElement): string | null {
 }
 
 describe('ElementIcon', () => {
-  const image = { url: '/media/perks/sprint-burst.png', width: 256, height: 256 };
+  const image = { url: '/media/perks/sprint-burst.png', width: 256, height: 256, framed: false };
 
   it('préfixe l’image par l’origine de l’API et la tait quand le nom est écrit', async () => {
     const fixture = await render(ElementIcon, {
@@ -79,11 +79,11 @@ describe('ElementIcon', () => {
     ]);
   });
 
-  it('montre l’image prêtée d’un add-on dans la forme de sa famille', async () => {
+  it('montre une image marquée framed (prêtée à un add-on) dans la forme de sa famille', async () => {
     const fixture = await render(ElementIcon, {
       kind: 'addon',
       name: 'Iridescent Stone',
-      image: { url: '/media/05-pouvoirs/bear-trap.png', width: null, height: null },
+      image: { url: '/media/05-pouvoirs/bear-trap.png', width: null, height: null, framed: true },
       size: 'small',
       selected: true,
     });
@@ -106,11 +106,41 @@ describe('ElementIcon', () => {
     expect(pictoPath(fixture.nativeElement)).toBe(PICTO_PATHS.addon);
   });
 
+  it('pose le glyphe du jeu d’une compétence dans son losange', async () => {
+    const fixture = await render(ElementIcon, {
+      kind: 'perk',
+      name: 'Dark Sense',
+      image: {
+        url: '/media/20-icones-jeu/survivor/iconPerks_darkSense.png',
+        width: null,
+        height: null,
+        framed: true,
+      },
+    });
+    const frame = fixture.nativeElement.querySelector('span') as HTMLElement;
+
+    expect([...frame.classList].sort()).toEqual(['pr-vide', 'pr-vide--competence']);
+    expect((frame.querySelector('img') as HTMLImageElement).className).toBe('pr-vide__image');
+  });
+
+  it('montre seule une image non marquée, même celle d’un add-on', async () => {
+    const fixture = await render(ElementIcon, {
+      kind: 'addon',
+      name: 'Bloody Coil',
+      image: { url: '/media/addons/bloody-coil.png', width: null, height: null, framed: false },
+    });
+
+    expect(fixture.nativeElement.querySelector('span')).toBeNull();
+    expect((fixture.nativeElement.querySelector('img') as HTMLImageElement).className).toBe(
+      'pr-icone',
+    );
+  });
+
   it('recadre la vue d’une map comme un portrait', async () => {
     const fixture = await render(ElementIcon, {
       kind: 'map',
       name: 'Mount Ormond Resort',
-      image: { url: '/media/06-maps/ormond/vue-01.jpg', width: null, height: null },
+      image: { url: '/media/06-maps/ormond/vue-01.jpg', width: null, height: null, framed: false },
     });
     const img = fixture.nativeElement.querySelector('img') as HTMLImageElement;
 

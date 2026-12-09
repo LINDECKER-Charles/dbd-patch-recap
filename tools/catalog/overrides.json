@@ -1,6 +1,6 @@
 {
   "format": 2,
-  "description": "Corrections du referentiel appliquees par build_catalog_seed.py apres extraction de dbd-assets. elements : cle inchangee, l'ancien nom devient un alias ; releaseDate corrige la date d'un personnage dont la fiche officielle porte celle d'une reedition (son pouvoir et ses perks la suivent). additions : elements absents du site officiel (licences retirees de ses fiches, perks generales sans proprietaire), noms et metadonnees seulement, aucun visuel ; noms actuels (les anciens noms viennent des renommages annonces par les notes). Sources : le fonds dbd-assets et les notes Steam, citees dans reason.",
+  "description": "Corrections du referentiel appliquees par build_catalog_seed.py apres extraction de dbd-assets. elements : cle inchangee, l'ancien nom devient un alias ; releaseDate corrige la date d'un personnage dont la fiche officielle porte celle d'une reedition (son pouvoir et ses perks la suivent). additions : elements absents du site officiel (licences retirees de ses fiches, perks generales sans proprietaire), noms et metadonnees, plus media (chemins relatifs a dbd-assets/assets) quand le fonds tient leurs visuels officiels (scripts/dbd_complements.py ; une perk renommee garde l'icone d'avant son renommage) ; noms actuels (les anciens noms viennent des renommages annonces par les notes). Sources : le fonds dbd-assets et les notes Steam, citees dans reason.",
   "elements": {
     "killer:dracula": {
       "name": "The Dark Lord",
@@ -43,6 +43,11 @@
         "Shape",
         "Michael Myers"
       ],
+      "media": {
+        "portrait": "03-personnages/tueurs/the-shape/portrait.png",
+        "render": "03-personnages/tueurs/the-shape/rendu.png",
+        "background": "03-personnages/tueurs/the-shape/fond.png"
+      },
       "reason": "Chapitre Halloween (1.2.0) ; sans fiche officielle (retire de la boutique en 9.4.0). Notes : « The Shape - Basekit », « Killer Rework - The Shape » (9.2.0)."
     },
     {
@@ -52,6 +57,9 @@
       "role": "killer",
       "ownerKey": "killer:the-shape",
       "inclusion": "franchiseDLC",
+      "media": {
+        "icon": "05-pouvoirs/the-shape/evil-within.png"
+      },
       "reason": "Pouvoir cite par les notes (« Evil Within I movement speed », 8.4.0)."
     },
     {
@@ -61,6 +69,9 @@
       "role": "killer",
       "ownerKey": "killer:the-shape",
       "inclusion": "franchiseDLC",
+      "media": {
+        "icon": "04-perks/tueurs/the-shape/save-the-best-for-last.png"
+      },
       "reason": "Save the Best for Last, renomme en 9.4.0 (« Save the Best for Last is now Keep Them Waiting »)."
     },
     {
@@ -70,6 +81,9 @@
       "role": "killer",
       "ownerKey": "killer:the-shape",
       "inclusion": "franchiseDLC",
+      "media": {
+        "icon": "04-perks/tueurs/the-shape/play-with-your-food.png"
+      },
       "reason": "Play With Your Food, renomme en 9.4.0."
     },
     {
@@ -79,6 +93,9 @@
       "role": "killer",
       "ownerKey": "killer:the-shape",
       "inclusion": "franchiseDLC",
+      "media": {
+        "icon": "04-perks/tueurs/the-shape/dying-light.png"
+      },
       "reason": "Dying Light, renomme en 9.4.0."
     },
     {
@@ -87,6 +104,11 @@
       "name": "Laurie Strode",
       "role": "survivor",
       "inclusion": "franchiseDLC",
+      "media": {
+        "portrait": "03-personnages/survivants/laurie-strode/portrait.png",
+        "render": "03-personnages/survivants/laurie-strode/rendu.png",
+        "background": "03-personnages/survivants/laurie-strode/fond.png"
+      },
       "reason": "Chapitre Halloween (1.2.0) ; sans fiche officielle (retiree de la boutique en 9.4.0)."
     },
     {
@@ -96,6 +118,9 @@
       "role": "survivor",
       "ownerKey": "survivor:laurie-strode",
       "inclusion": "franchiseDLC",
+      "media": {
+        "icon": "04-perks/survivants/laurie-strode/sole-survivor.png"
+      },
       "reason": "Sole Survivor, renomme en 9.4.0 ; note 10.2.0 « Down to the Last [Sole Survivor] (Rework) »."
     },
     {
@@ -105,6 +130,9 @@
       "role": "survivor",
       "ownerKey": "survivor:laurie-strode",
       "inclusion": "franchiseDLC",
+      "media": {
+        "icon": "04-perks/survivants/laurie-strode/object-of-obsession.png"
+      },
       "reason": "Object of Obsession, renomme en 9.4.0."
     },
     {
@@ -114,6 +142,9 @@
       "role": "survivor",
       "ownerKey": "survivor:laurie-strode",
       "inclusion": "franchiseDLC",
+      "media": {
+        "icon": "04-perks/survivants/laurie-strode/decisive-strike.png"
+      },
       "reason": "Decisive Strike, renomme en 9.4.0."
     },
     {
@@ -126,6 +157,11 @@
         "Cenobite",
         "Pinhead"
       ],
+      "media": {
+        "portrait": "03-personnages/tueurs/the-cenobite/portrait.png",
+        "render": "03-personnages/tueurs/the-cenobite/rendu.png",
+        "background": "03-personnages/tueurs/the-cenobite/fond.png"
+      },
       "reason": "Chapitre Hellraiser (5.2.0, « Added an new Killer - The Cenobite ») ; sans fiche officielle ; ses perks deviennent generiques et sont renommes en 9.0.0."
     },
     {
@@ -135,6 +171,9 @@
       "role": "killer",
       "ownerKey": "killer:the-cenobite",
       "inclusion": "franchiseDLC",
+      "media": {
+        "icon": "05-pouvoirs/the-cenobite/summons-of-pain.jpg"
+      },
       "reason": "Pouvoir cite par les notes (« after using Summons of Pain », 5.2.1)."
     },
     {
@@ -144,6 +183,9 @@
       "role": "killer",
       "ownerKey": "killer:the-cenobite",
       "inclusion": "franchiseDLC",
+      "media": {
+        "icon": "04-perks/tueurs/the-cenobite/deadlock.png"
+      },
       "reason": "Deadlock, renomme en 9.0.0 (« Deadlock is now No Holds Barred »)."
     },
     {
@@ -153,6 +195,9 @@
       "role": "killer",
       "ownerKey": "killer:the-cenobite",
       "inclusion": "franchiseDLC",
+      "media": {
+        "icon": "04-perks/tueurs/the-cenobite/hex-plaything.png"
+      },
       "reason": "Hex: Plaything, renomme en 9.0.0."
     },
     {
@@ -162,6 +207,9 @@
       "role": "killer",
       "ownerKey": "killer:the-cenobite",
       "inclusion": "franchiseDLC",
+      "media": {
+        "icon": "04-perks/tueurs/the-cenobite/scourge-hook-gift-of-pain.png"
+      },
       "reason": "Scourge Hook: Gift of Pain, renomme en 9.0.0."
     },
     {
@@ -175,6 +223,11 @@
         "Chucky",
         "Charles Lee Ray"
       ],
+      "media": {
+        "portrait": "03-personnages/tueurs/the-good-guy/portrait.png",
+        "render": "03-personnages/tueurs/the-good-guy/rendu.png",
+        "background": "03-personnages/tueurs/the-good-guy/fond.png"
+      },
       "reason": "Chapitre Chucky (7.4.0, « New Killer - The Good Guy ») ; sans fiche officielle. Cle identique a l'element decouvert, promu au chargement."
     },
     {
@@ -184,6 +237,9 @@
       "role": "killer",
       "ownerKey": "killer:the-good-guy",
       "inclusion": "franchiseDLC",
+      "media": {
+        "icon": "05-pouvoirs/the-good-guy/playtime-s-over.gif"
+      },
       "reason": "Les notes 7.4.0 titrent « Killer Power » sans le nommer (Hidey-Ho Mode, Scamper, Slice & Dice) ; nom du pouvoir en jeu."
     },
     {
@@ -193,6 +249,9 @@
       "role": "killer",
       "ownerKey": "killer:the-good-guy",
       "inclusion": "franchiseDLC",
+      "media": {
+        "icon": "04-perks/tueurs/the-good-guy/hex-two-can-play.png"
+      },
       "reason": "Perk de The Good Guy (7.4.0)."
     },
     {
@@ -202,6 +261,9 @@
       "role": "killer",
       "ownerKey": "killer:the-good-guy",
       "inclusion": "franchiseDLC",
+      "media": {
+        "icon": "04-perks/tueurs/the-good-guy/friends-til-the-end.png"
+      },
       "reason": "Perk de The Good Guy (7.4.0)."
     },
     {
@@ -211,6 +273,9 @@
       "role": "killer",
       "ownerKey": "killer:the-good-guy",
       "inclusion": "franchiseDLC",
+      "media": {
+        "icon": "04-perks/tueurs/the-good-guy/batteries-included.png"
+      },
       "reason": "Perk de The Good Guy (7.4.0)."
     },
     {

@@ -59,7 +59,12 @@ classification validée.
 ## Types partagés
 
 ```ts
-interface ImageRef { url: string; width: number | null; height: number | null }
+interface ImageRef {
+  url: string;
+  width: number | null;
+  height: number | null;
+  framed: boolean;          // règle Icône : à poser dans la forme de la famille ; toujours false hors ElementRef.icon
+}
 
 interface ElementRef {
   key: string;              // `${kind}:${slug}`, stable, indépendant du nom
@@ -327,12 +332,23 @@ Règles (exigences F1 et F2 du [cadrage](cadrage.md)) :
 - **Thème d'un correctif** : `topic` du bloc (sa section, « Bug Fixes › Perks » → `perks`), à défaut
   sa `category`. `BugfixSummary.categories[i]` est le thème de `blocks[i]`, et `topics` compte ces
   thèmes par patch.
-- **Icône** (`ElementRef.icon`, ADR 0011) : l'image propre de l'élément (icône, à défaut portrait) ;
-  sinon celle que le fonds tient pour lui. Un `addon` ou un `item` dont le propriétaire est un
-  `killer` prend l'icône du pouvoir de ce tueur, à défaut son portrait ; d'un autre propriétaire, la
-  seule image propre de celui-ci. Une `map` prend la première vue de son royaume, un `realm` la
-  sienne. Rien d'autre n'est emprunté (un chapitre ne prend pas son key art) : `null`, et le front
-  montre le pictogramme de la famille. Toujours `null` quand les visuels sont désactivés.
+- **Icône** (`ElementRef.icon`, ADR 0011 et 0013) : la première image qui existe, dans cet ordre.
+  1. L'image propre de l'élément (icône, à défaut portrait), `framed: false` : le site officiel la
+     publie avec son cadre.
+  2. Pour un `perk`, un `addon`, un `item` ou un `offering` : son icône du jeu
+     (`tools/catalog/icons.seed.json`), `framed: true`. Elle se cherche par type et par nom de même
+     forme lâche (accents, casse, espaces et famille de perk ignorés), sinon, hors perks, par
+     graphie voisine (au plus 2 lettres d'écart sur 8 lettres ou plus, mêmes numéros). La recherche
+     reste chez le tueur propriétaire s'il a des icônes, sinon parmi les icônes sans propriétaire ;
+     un rôle connu des deux côtés doit concorder. Si plusieurs fichiers conviennent, cette étape ne
+     donne rien.
+  3. Pour un `addon` ou un `item` dont le propriétaire est un `killer` : l'icône du pouvoir de ce
+     tueur, à défaut son portrait. D'un autre propriétaire : la seule image propre de celui-ci.
+     Image prêtée, `framed: true`.
+  4. Une `map` prend la première vue de son royaume, un `realm` la sienne (`framed: false`).
+
+  Rien d'autre n'est emprunté (un chapitre ne prend pas son key art) : `null`, et le front montre
+  le pictogramme de la famille. Toujours `null` quand les visuels sont désactivés.
 - **Facettes** (galerie de filtres du front, portraits et icônes) : tout élément de type `killer`,
   `survivor`, `power`, `perk`, `addon`, `item`, `offering` ou `map` qui cible un bloc `change`,
   figure dans les mentions d'un bloc `change` sans élément (`elementPath` vide) ou figure dans les

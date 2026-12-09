@@ -7,12 +7,7 @@ import {
   linkedSignal,
 } from '@angular/core';
 import type { ElementKind, ImageRef } from '../../../core/api/contract';
-import {
-  BORROWED_IMAGE_KINDS,
-  PLACEHOLDER_SHAPE,
-  PORTRAIT_KINDS,
-  VIEW_KINDS,
-} from '../../../core/labels/labels';
+import { PLACEHOLDER_SHAPE, PORTRAIT_KINDS, VIEW_KINDS } from '../../../core/labels/labels';
 import { MediaUrl } from '../../../core/media/media-url';
 import { Picto } from '../picto/picto';
 import { KIND_PICTO } from '../picto/pictos';
@@ -28,8 +23,9 @@ const PIXELS: Readonly<Record<IconSize, number>> = { card: 56, grid: 64, small: 
 /**
  * IconeElement de la charte. Toujours une icône : l'image de l'élément (règle Icône de l'API), et
  * sans image (Q10, rien dans le fonds) ou en cas d'échec de chargement, le pictogramme de la
- * famille dans sa forme (ADR 0011). Une image prêtée par le propriétaire (add-on, objet) s'affiche
- * dans cette même forme. Une image en échec n'est jamais retentée.
+ * famille dans sa forme (ADR 0011). Une image que l'API marque `framed` (glyphe du jeu sans cadre,
+ * image prêtée par le propriétaire ; ADR 0013) s'affiche dans cette même forme. Une image en échec
+ * n'est jamais retentée.
  */
 @Component({
   selector: 'app-icone-element',
@@ -52,8 +48,8 @@ export class ElementIcon {
   protected readonly src = computed(() => this.media.resolve(this.image()));
   protected readonly failed = linkedSignal({ source: this.src, computation: () => false });
   protected readonly shown = computed(() => (this.failed() ? null : this.src()));
-  /** Image dans la forme de la famille (prêtée), plutôt que seule. */
-  protected readonly framed = computed(() => BORROWED_IMAGE_KINDS.has(this.kind()));
+  /** Image dans la forme de la famille (glyphe ou image prêtée), plutôt que seule. */
+  protected readonly framed = computed(() => this.image()?.framed === true);
   protected readonly pixels = computed(() => PIXELS[this.size()]);
   protected readonly picto = computed(() => KIND_PICTO[this.kind()]);
 
@@ -68,7 +64,7 @@ export class ElementIcon {
     return classes.join(' ');
   });
 
-  /** Forme de la famille : porte le pictogramme, ou l'image prêtée. */
+  /** Forme de la famille : porte le pictogramme, ou l'image marquée `framed`. */
   protected readonly frameClass = computed(() => {
     const classes = ['pr-vide', `pr-vide--${PLACEHOLDER_SHAPE[this.kind()]}`];
     if (this.size() === 'card') classes.push('pr-change__icone', 'pr-vide--carte');
