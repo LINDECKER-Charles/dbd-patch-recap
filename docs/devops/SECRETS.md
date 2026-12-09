@@ -85,6 +85,9 @@ gh secret set ENV_STAGING < .env.staging
 - Les valeurs générées (hexadécimal, 32 octets) respectent le format exigé par la livraison.
 - Toujours pousser un secret GitHub depuis Bash, par redirection de fichier : un tube PowerShell
   ajoute un BOM et des CRLF (la livraison retire les `\r`, pas le BOM).
+- Sous Git Bash, jamais un chemin en argument (`gh secret set STAGING_PATH -b /opt/…`) : MSYS le
+  réécrit en `C:/Program Files/Git/opt/…` et la livraison refuse `DEPLOY_PATH`. Passer la valeur
+  sur stdin : `printf '%s' /opt/dbd-recap-staging | gh secret set STAGING_PATH`.
 - Modifier un dotenv servi = modifier le coffre, `coffre deployer`, puis `gh secret set` de
   nouveau. Le changement s'applique à la livraison suivante : en staging, le prochain push sur
   `dev` ; en prod, une livraison forcée, sans attendre de nouvelle version :
