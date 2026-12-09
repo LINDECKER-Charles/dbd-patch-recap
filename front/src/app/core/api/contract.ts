@@ -91,6 +91,11 @@ export interface ImageRef {
   url: string;
   width: number | null;
   height: number | null;
+  /**
+   * Règle Icône : image à poser dans la forme de la famille (glyphe du jeu sans cadre, ou image
+   * prêtée par le propriétaire). Toujours faux hors `ElementRef.icon`.
+   */
+  framed: boolean;
 }
 
 export interface ElementOwnerRef {

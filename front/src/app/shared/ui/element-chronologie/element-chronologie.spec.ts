@@ -75,7 +75,9 @@ describe('TimelineItem', () => {
 
   it('omet une key art en échec', async () => {
     const item = await setup(
-      patchSummary({ keyart: { url: '/media/keyart/10.3.0.jpg', width: 1600, height: 900 } }),
+      patchSummary({
+        keyart: { url: '/media/keyart/10.3.0.jpg', width: 1600, height: 900, framed: false },
+      }),
     );
     const image = item.querySelector('img') as HTMLImageElement;
     expect(image.alt).toBe('');

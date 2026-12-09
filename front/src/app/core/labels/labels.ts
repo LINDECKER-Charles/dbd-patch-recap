@@ -55,15 +55,6 @@ export const PORTRAIT_KINDS: ReadonlySet<ElementKind> = new Set<ElementKind>([
 /** Les familles dont l'image est une vue de royaume, recadrée (`object-fit: cover`). */
 export const VIEW_KINDS: ReadonlySet<ElementKind> = new Set<ElementKind>(['map', 'realm']);
 
-/**
- * Les familles dont l'image est prêtée par le propriétaire (règle Icône de docs/api.md : pouvoir
- * du tueur) : elle s'affiche dans la forme de la famille, pour ne pas passer pour le pouvoir.
- */
-export const BORROWED_IMAGE_KINDS: ReadonlySet<ElementKind> = new Set<ElementKind>([
-  'addon',
-  'item',
-]);
-
 /** Formes d'un type d'élément (singulier, pluriel) : libellés de type et titres de rangée. */
 export const KIND_FORMS: Readonly<
   Record<Language, Readonly<Record<ElementKind, readonly [string, string]>>>
