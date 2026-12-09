@@ -47,8 +47,13 @@
         [value]="current().preferredRole"
         (valueChange)="setRole($event)"
       />
-      <label class="app-case">
-        <input type="checkbox" [checked]="current().showPtb" (change)="setShowPtb($event)" />
+      <label class="pr-case">
+        <input
+          class="pr-case__boite"
+          type="checkbox"
+          [checked]="current().showPtb"
+          (change)="setShowPtb($event)"
+        />
         <span>{{ m().showPtbByDefault }}</span>
       </label>
     </section>
