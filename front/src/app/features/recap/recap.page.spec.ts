@@ -867,6 +867,14 @@ describe('RecapPage', () => {
     expect(document.querySelector('ion-modal.show-modal')).toBeNull();
   });
 
+  it('résultats filtrés par le seul rôle : nommé, compté et effaçable', async () => {
+    const { root } = await renderPage({ lastPlayed: '2026-09-15', preferredRole: 'killer' });
+
+    expect(texts(root, '.app-recap-actifs li')).toEqual(['Tueurs']);
+    expect(textOf(root.querySelector('.app-pastille'))).toBe('1');
+    expect(texts(root, '.app-recap-outils .app-effacer')).toEqual(['Tout effacer']);
+  });
+
   it('résultats sans filtre : ni résumé, ni pastille, ni « Tout effacer »', async () => {
     const { root } = await renderPage({ lastPlayed: '2026-09-15' });
 

@@ -47,6 +47,7 @@
 }
 
 .app-recap-actifs li + li::before {
+  content: '·';
   content: '·' / '';
   margin-right: var(--espace-2);
 }

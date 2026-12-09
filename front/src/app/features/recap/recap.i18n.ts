@@ -50,7 +50,7 @@ export const RECAP_I18N = defineMessages('recap', {
         ? `La note de la version ${versions[0]} manque${NBSP}: ses changements n'apparaissent pas.`
         : `Les notes des versions ${versions.join(', ')} manquent${NBSP}: leurs changements n'apparaissent pas.`,
     patchDetail: 'Détail du patch',
-    viewRecap: 'Voir le récap',
+    chooseFilters: 'Choisir les filtres',
     periodTitle: 'Changer la période',
     cancel: 'Annuler',
     startKind: 'Début de la période',
@@ -126,7 +126,7 @@ export const RECAP_I18N = defineMessages('recap', {
         ? `The note for version ${versions[0]} is missing: its changes do not appear.`
         : `The notes for versions ${versions.join(', ')} are missing: their changes do not appear.`,
     patchDetail: 'Patch details',
-    viewRecap: 'See the recap',
+    chooseFilters: 'Choose the filters',
     periodTitle: 'Change the period',
     cancel: 'Cancel',
     startKind: 'Start of the period',
