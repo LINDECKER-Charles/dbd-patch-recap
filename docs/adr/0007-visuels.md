@@ -11,7 +11,8 @@ l'application n'est pas autorisé à ce jour. La charte exige une interface comp
   relatifs au fonds `dbd-assets/assets`.
 - En développement, `Media__Enabled=true` et le conteneur `web` sert `/media/` depuis un montage
   en lecture seule du fonds. En staging et en production, les images valent `null`.
-- Le front affiche un emplacement vide de la forme de la famille, avec les initiales.
+- Le front affiche la forme de la famille, avec son pictogramme maison (initiales jusqu'à
+  l'ADR 0011).
 
 ## Conséquences
 

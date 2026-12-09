@@ -69,7 +69,7 @@ interface ElementRef {
   nameFr: string | null;    // nom de la version française officielle, si connu
   role: Role | null;        // null : élément neutre (map, système…)
   owner: { key: string; kind: ElementKind; slug: string; name: string } | null;
-  icon: ImageRef | null;    // null si les visuels sont désactivés (Q10) ou absents
+  icon: ImageRef | null;    // règle Icône ; null si les visuels sont désactivés (Q10) ou si rien ne le représente
 }
 
 interface PatchRef {
@@ -327,6 +327,12 @@ Règles (exigences F1 et F2 du [cadrage](cadrage.md)) :
 - **Thème d'un correctif** : `topic` du bloc (sa section, « Bug Fixes › Perks » → `perks`), à défaut
   sa `category`. `BugfixSummary.categories[i]` est le thème de `blocks[i]`, et `topics` compte ces
   thèmes par patch.
+- **Icône** (`ElementRef.icon`, ADR 0011) : l'image propre de l'élément (icône, à défaut portrait) ;
+  sinon celle que le fonds tient pour lui. Un `addon` ou un `item` dont le propriétaire est un
+  `killer` prend l'icône du pouvoir de ce tueur, à défaut son portrait ; d'un autre propriétaire, la
+  seule image propre de celui-ci. Une `map` prend la première vue de son royaume, un `realm` la
+  sienne. Rien d'autre n'est emprunté (un chapitre ne prend pas son key art) : `null`, et le front
+  montre le pictogramme de la famille. Toujours `null` quand les visuels sont désactivés.
 - **Facettes** (galerie de filtres du front, portraits et icônes) : tout élément de type `killer`,
   `survivor`, `power`, `perk`, `addon`, `item`, `offering` ou `map` qui cible un bloc `change`,
   figure dans les mentions d'un bloc `change` sans élément (`elementPath` vide) ou figure dans les
