@@ -10,6 +10,16 @@
     <PackageReference Include="Scalar.AspNetCore" Version="3.2.0" />
   </ItemGroup>
 
+  <PropertyGroup>
+    <!-- Index des icones du jeu genere par tools/catalog/build_icon_index.py (ADR 0013) : embarque depuis sa
+         source, jamais recopie. Surchargeable comme CatalogSeedPath (image Docker). -->
+    <GameIconsPath Condition="'$(GameIconsPath)' == ''">$(MSBuildThisFileDirectory)..\..\..\tools\catalog\icons.seed.json</GameIconsPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="$(GameIconsPath)" Link="Features\Shared\icons.seed.json" LogicalName="DbdPatchRecap.Api.icons.seed.json" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\DbdPatchRecap.Infrastructure\DbdPatchRecap.Infrastructure.csproj" />
   </ItemGroup>

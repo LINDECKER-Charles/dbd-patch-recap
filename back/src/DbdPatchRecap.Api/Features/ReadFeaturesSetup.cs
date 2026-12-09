@@ -14,6 +14,7 @@ internal static class ReadFeaturesSetup
     {
         services.AddSingleton<ReadCache>();
         services.AddSingleton<ImageRefFactory>();
+        services.AddSingleton(_ => GameIconIndex.Load());
         services.AddSingleton<CoverageReader>();
         services.AddSingleton<ReferenceDataSource>();
 
