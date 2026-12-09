@@ -37,10 +37,10 @@ def main(path: str, project: str, api: str, worker: str, web: str) -> None:
         if "no-new-privileges:true" not in service.get("security_opt", []):
             fail(f"{name} : no-new-privileges manquant")
         for volume in service.get("volumes") or []:
-            # Q10 : les visuels de Behaviour (/srv/media) ne sont montes qu'en developpement. En
-            # servi, seul le volume nomme de Postgres existe : aucun dossier de l'hote n'entre.
+            # En servi, seul le volume nomme de Postgres existe : aucun dossier de l'hote n'entre,
+            # pas meme sur /srv/media, dont les visuels viennent de l'image web (ADR 0016).
             if volume.get("type") != "volume" or volume.get("target") == "/srv/media":
-                fail(f"{name} : montage de l'hote interdit en environnement servi (Q10)")
+                fail(f"{name} : montage de l'hote interdit en environnement servi")
         if name != "web" and any(key.startswith("caddy") for key in service.get("labels") or {}):
             fail(f"{name} : seul web declare un site sur l'edge")
         if service.get("ports"):
@@ -74,8 +74,8 @@ def main(path: str, project: str, api: str, worker: str, web: str) -> None:
         fail("alias dbd-recap-api manquant")
     if not has_fixed_stack_subnet(config):
         fail("reseau default : un sous-reseau fige dans 10.0.0.0/8 requis (STACK_SUBNET)")
-    if str(services["api"].get("environment", {}).get("Media__Enabled", "false")).lower() != "false":
-        fail("Media__Enabled doit rester faux en environnement servi (Q10)")
+    if str(services["api"].get("environment", {}).get("Media__Enabled", "false")).lower() != "true":
+        fail("Media__Enabled doit etre vrai : l'image web porte les visuels (ADR 0016)")
     # Par VALEUR : la configuration est resolue, aucun nom de variable n'y survit.
     owner_password = services["postgres"].get("environment", {}).get("POSTGRES_PASSWORD")
     if not owner_password:

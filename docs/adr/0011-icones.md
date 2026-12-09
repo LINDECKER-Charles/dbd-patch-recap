@@ -33,6 +33,7 @@ L'interface doit montrer une icône pour chaque élément et pour chaque choix d
   autres (add-ons de survivant, add-ons dont le tueur n'a pas d'image) gardent le pictogramme
   de leur famille, comme les offrandes, les compétences générales et les personnages sous licence.
 - Trancher Q10 ne change pas la règle : seules les images du fonds apparaissent ou disparaissent.
+  Tranchée par l'ADR 0016 : elles apparaissent partout.
 - Une vraie icône d'add-on ou d'objet suppose d'abord une source admise dans le fonds et une
   entrée au référentiel : la règle la préférera alors d'elle-même à l'image prêtée.
 - Complétée par l'ADR 0013 : les personnages sous licence ont leurs visuels officiels, et les

@@ -35,8 +35,8 @@ les patch notes. En pratique, Behaviour les publie dans les annonces Steam.
   `ai-train=no`. Une reprise du wiki doit respecter ces règles, ou passer par une demande
   d'export auprès de ses administrateurs.
 - **Site officiel** : `robots.txt` ouvert. Les textes et visuels restent la propriété de
-  Behaviour Interactive ; l'usage dans l'application est à vérifier (question Q10 du
-  [cadrage](cadrage.md#questions-ouvertes)).
+  Behaviour Interactive ; l'application les sert sous forme de copies dérivées (Q10 tranchée,
+  [ADR 0016](adr/0016-visuels-servis.md)).
 
 ## Recommandation
 

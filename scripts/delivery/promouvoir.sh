@@ -30,7 +30,7 @@ release_of() { # <marque> -> commit commun aux trois images, vide si la marque m
 }
 matches_main() { # <revision> : main porte exactement ce contenu applicatif
   [ -n "$1" ] && git cat-file -e "$1^{commit}" 2>/dev/null \
-    && git diff --quiet "$1" HEAD -- back front tools/catalog docker scripts/delivery 'compose*.yaml'
+    && git diff --quiet "$1" HEAD -- back front tools/catalog docker media scripts/delivery 'compose*.yaml'
 }
 
 # :staging d'abord. Une livraison forcee alors que dev a deja avance (staging en avance

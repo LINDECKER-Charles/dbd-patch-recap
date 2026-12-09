@@ -66,8 +66,8 @@ class VerifierComposeTests(TemporaryDirectoryTestCase):
                 self.assertIsNone(self.refusal(self.served(*layers, project=project), project))
 
     def test_development_stack_is_refused_as_a_served_stack(self) -> None:
-        config = resolve(ROOT / ".env.example", "compose.yaml", "compose.override.yaml", DBD_ASSETS_DIR=".")
-        # Images de dev : le refus doit venir des ports ou du montage des visuels, pas du digest.
+        config = resolve(ROOT / ".env.example", "compose.yaml", "compose.override.yaml")
+        # Images de dev : le refus doit venir des ports publies, pas du digest.
         for service, image in IMAGES.items():
             config["services"][service]["image"] = image
         config["services"]["migrate"]["image"] = IMAGES["api"]
@@ -79,6 +79,17 @@ class VerifierComposeTests(TemporaryDirectoryTestCase):
                 config = self.served()
                 config["networks"]["default"]["ipam"] = {"config": [{"subnet": s} for s in subnets]}
                 self.assertRefused(config, "STACK_SUBNET")
+
+    def test_served_stack_emits_the_visuals_baked_in_the_web_image(self) -> None:
+        for value in ("false", None):
+            with self.subTest(value=value):
+                config = self.served()
+                environment = config["services"]["api"]["environment"]
+                if value is None:
+                    environment.pop("Media__Enabled", None)
+                else:
+                    environment["Media__Enabled"] = value
+                self.assertRefused(config, "Media__Enabled")
 
     def test_owner_password_value_anywhere_in_the_api_environment_is_refused(self) -> None:
         config = self.served()

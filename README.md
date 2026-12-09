@@ -15,7 +15,7 @@ front Angular + Ionic (récapitulatif par intervalle, vue état net et vue chron
 chronologie des patchs, fiche élément, recherche), application de bureau Windows (Tauri), images
 Docker et chaîne de livraison. Rien
 n'est encore publié : ni dépôt distant, ni domaine, ni secrets (voir « Déployer »). Les visuels
-de Behaviour ne sont servis qu'en développement (question Q10 ouverte). Architecture :
+de Behaviour sont servis depuis l'image web ([ADR 0016](docs/adr/0016-visuels-servis.md)). Architecture :
 [docs/architecture.md](docs/architecture.md).
 
 ## Stack retenue
@@ -28,8 +28,8 @@ de Behaviour ne sont servis qu'en développement (question Q10 ouverte). Archite
 
 ## Démarrer en local
 
-Prérequis : Docker, et le dépôt voisin `dbd-assets` (le fonds `../dbd-assets/assets` est monté
-en lecture seule pour servir `/media` ; `DBD_ASSETS_DIR` dans `.env` pointe ailleurs au besoin).
+Prérequis : Docker et Git LFS (`git lfs install`, puis `git lfs pull` si le clone a précédé
+l'installation) : les visuels de `media/` entrent dans l'image web.
 
 ```bash
 cp -n .env.example .env                  # valeurs de développement, non secrètes

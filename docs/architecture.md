@@ -64,7 +64,7 @@ exemple un encodage `%` invalide (`400`).
 | `Cors__AllowedOrigins` | api | Origines autorisées, séparées par des virgules (Capacitor : `https://localhost`, `capacitor://localhost` ; bureau : `https://tauri.localhost`) |
 | `ForwardedHeaders__CloudflareClientIp` | api | Booléen, faux par défaut. Vrai (posé par `compose.cloudflare.yaml` seul) : l'adresse du client vient de `CF-Connecting-IP` au lieu de `X-Forwarded-For` ; sûr uniquement sous la garde `origine-cloudflare` de l'edge. Pairs acceptés pour les en-têtes relayés : réseaux privés Docker seulement |
 | `RateLimit__PermitLimit`, `RateLimit__WindowSeconds` | api | Fenêtre fixe par adresse cliente sur `/api` (`120` requêtes par `60` s) |
-| `Media__Enabled` | api | Émet les URL `/media/…` (développement seulement, Q10) |
+| `Media__Enabled` | api | Émet les URL `/media/…`, vrai partout (ADR 0016) |
 | `Coverage__FloorVersion`, `Coverage__KnownGaps` | api | Plancher de couverture (`6.0.1`) et trous connus (`9.3.1`) |
 | `Ingestion__SteamAppId`, `Ingestion__IntervalMinutes`, `Ingestion__UserAgent` | worker | Collecte (`381210`, `60`) |
 | `Worker__HeartbeatPath` | worker | Fichier touché toutes les 30 s, lu par le healthcheck |
@@ -81,4 +81,5 @@ exemple un encodage `%` invalide (`400`).
 - **Écritures d'ingestion sérialisées et atomiques.** `ingest-once`, `import-file` et `reparse`
   archivent et rejouent en une transaction sous `pg_advisory_xact_lock` : les lecteurs voient l'état
   précédent jusqu'à la validation ([ingestion/exploitation.md](ingestion/exploitation.md)).
-- **Aucun visuel de Behaviour** dans le dépôt ni dans une image : question Q10 ouverte.
+- **Visuels de Behaviour** : copies WebP dérivées du fonds, sous Git LFS dans `media/`, servies
+  par l'image web (ADR 0016) ; les originaux restent dans `dbd-assets`.

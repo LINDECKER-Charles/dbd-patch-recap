@@ -3,8 +3,8 @@ import { ApiClient } from '../api/api-client';
 import type { ImageRef } from '../api/contract';
 
 /**
- * URL d'affichage d'une image du contrat. L'API rend `/media/…` (développement seulement, Q10) ou
- * `null` ; le préfixe `apiUrl` est indispensable sous Capacitor, où l'origine n'est pas l'API.
+ * URL d'affichage d'une image du contrat. L'API rend `/media/…` (servi par l'image web, ADR 0016)
+ * ou `null` ; le préfixe `apiUrl` est indispensable sous Capacitor, où l'origine n'est pas l'API.
  */
 @Injectable({ providedIn: 'root' })
 export class MediaUrl {
