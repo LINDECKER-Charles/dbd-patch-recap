@@ -97,7 +97,7 @@ describe('ElementIcon', () => {
       'pr-vide--petite',
     ]);
     expect(img.getAttribute('src')).toBe(`${TEST_API_URL}/media/05-pouvoirs/bear-trap.png`);
-    expect(img.className).toBe('pr-icone');
+    expect(img.className).toBe('pr-vide__image');
     expect(img.alt).toBe('');
 
     img.dispatchEvent(new Event('error'));
