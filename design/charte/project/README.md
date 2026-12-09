@@ -3,7 +3,7 @@ Ce qui a changé dans Dead by Daylight depuis votre dernière partie.
 DBD Patch Recap est une application Angular + Ionic + Capacitor, mobile d'abord. Sa charte reprend la direction artistique du site officiel deadbydaylight.com — fond noir, rouge de marque, capitales condensées, formes biseautées — et y ajoute ce que le site n'a pas besoin de dire : la nature d'un changement, le type d'un patch, la source d'une ligne.
 
 - Chaque jeton cite dans sa note son nom d'origine sur le site ; ceux marqués « Ajout charte » n'y existent pas.
-- Les visuels du jeu se prennent dans le fonds trié `F:\Git\dbd-assets\assets`, indexé par `dbd-assets/index/assets.csv` ; le groupe Exemples n'en montre qu'un échantillon.
+- Les visuels du jeu se prennent dans le fonds trié `../dbd-assets/assets` (dépôt voisin `dbd-assets`), indexé par `dbd-assets/index/assets.csv` ; le groupe Exemples n'en montre qu'un échantillon.
 
 ## Statut
 

@@ -3,7 +3,7 @@
 Les valeurs viennent de design/charte/project (tokens.json, components/bundle.css, fonts/) ; les images sont
 lues en place dans le dépôt dbd-assets (originaux et vignettes), par chemins relatifs : rien n'est copié.
 
-    python -I design/charte/maquette/generateur/generer.py [--fonds F:/Git/dbd-assets] [--sortie <index.html>]
+    python -I design/charte/maquette/generateur/generer.py [--fonds ../dbd-assets] [--sortie <index.html>]
 """
 from __future__ import annotations
 

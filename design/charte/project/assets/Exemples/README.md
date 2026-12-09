@@ -1,6 +1,6 @@
 # Exemples
 
-Échantillon du fonds trié, utilisé par les aperçus des composants. Le fonds complet est dans `F:\Git\dbd-assets\assets` (index `dbd-assets/index/assets.csv`).
+Échantillon du fonds trié, utilisé par les aperçus des composants. Le fonds complet est dans `../dbd-assets/assets`, dépôt voisin (index `dbd-assets/index/assets.csv`).
 
 | Fichier | Source dans le fonds | Montre |
 |---|---|---|
