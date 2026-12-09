@@ -10,6 +10,7 @@ DBD Patch Recap est une application Angular + Ionic + Capacitor, mobile d'abord.
 **Application non officielle.** Elle n'est ni produite ni approuvée par Behaviour Interactive.
 
 - La marque de l'application est son nom, composé en Roboto Condensed gras capitales. Le logo Dead by Daylight, le logo Behaviour et les logos de chapitres ne servent jamais de logo, d'icône d'app ou d'écran de lancement.
+- L'icône de l'application est `assets/icone-app-dbd-patch-recap.png` (1024 px) : une feuille de patch cochée sur un losange `rouge` texturé, fond noir. Favicon, icône d'écran d'accueil et icônes du bureau en sont des réductions, sans recadrage.
 - L'écran À propos porte la mention : « Application non officielle, sans lien avec Behaviour Interactive. Dead by Daylight et ses visuels appartiennent à Behaviour Interactive Inc. »
 - Les visuels du jeu (icônes, portraits, key arts, textures) sont soumis à la question Q10 du cadrage. Tant qu'elle n'est pas tranchée, l'interface doit rester complète sans eux : chaque image a un emplacement de repli (voir Iconographie).
 
