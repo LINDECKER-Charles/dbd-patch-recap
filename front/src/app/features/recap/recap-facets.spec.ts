@@ -2,6 +2,7 @@ import { elementRef, itemOwnedAddon } from '../../../testing/fixtures';
 import {
   facetRows,
   keepRole,
+  keyKind,
   keyLabel,
   parseFacetKey,
   selectedElements,
@@ -163,9 +164,17 @@ describe('Galerie de filtres du récap', () => {
 
   it('sélection : ordre du choix, clé inconnue de la période gardée, jamais nommée par sa clé', () => {
     expect(selectedElements(sampleRecap(), [COAL_TOWER.key, 'killer:the-nurse'])).toEqual([
-      { key: COAL_TOWER.key, element: COAL_TOWER, label: 'Coal Tower' },
-      { key: 'killer:the-nurse', element: null, label: 'The Nurse' },
+      { key: COAL_TOWER.key, element: COAL_TOWER, kind: COAL_TOWER.kind, label: 'Coal Tower' },
+      { key: 'killer:the-nurse', element: null, kind: 'killer', label: 'The Nurse' },
     ]);
+  });
+
+  it('famille d’une clé : son préfixe s’il est un type connu, même hors facettes', () => {
+    expect(keyKind('killer:the-nurse')).toBe('killer');
+    expect(keyKind('realm:lery')).toBe('realm');
+    expect(keyKind('inconnu:quelque-chose')).toBeNull();
+    expect(keyKind('constructor:x')).toBeNull();
+    expect(keyKind('sans-separateur')).toBeNull();
   });
 
   it('une clé inconnue de la période prend l’élément lu sur sa fiche', () => {
@@ -178,7 +187,7 @@ describe('Galerie de filtres du récap', () => {
 
     expect(unknownKeys(sampleRecap(), [COAL_TOWER.key, babysitter.key])).toEqual([babysitter.key]);
     expect(selectedElements(sampleRecap(), [babysitter.key], resolved)).toEqual([
-      { key: babysitter.key, element: babysitter, label: 'Babysitter' },
+      { key: babysitter.key, element: babysitter, kind: babysitter.kind, label: 'Babysitter' },
     ]);
   });
 

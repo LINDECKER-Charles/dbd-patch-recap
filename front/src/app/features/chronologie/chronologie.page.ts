@@ -22,6 +22,7 @@ import { Labels } from '../../core/labels/labels';
 import { Preferences } from '../../core/preferences/preferences';
 import { PageBar } from '../../shared/layout/barre/barre';
 import { FilterBar, type FilterOption } from '../../shared/ui/barre-filtres/barre-filtres';
+import { PATCH_TYPE_PICTO } from '../../shared/ui/picto/pictos';
 import { Button } from '../../shared/ui/bouton/bouton';
 import { TimelineItem } from '../../shared/ui/element-chronologie/element-chronologie';
 import { OfflineBanner } from '../../shared/ui/etats/bandeau-hors-ligne';
@@ -132,7 +133,11 @@ export class ChronologiePage {
   );
 
   protected readonly typeOptions = computed<FilterOption[]>(() =>
-    LIVE_PATCH_TYPES.map((type) => ({ key: type, label: this.labels.patchType(type) })),
+    LIVE_PATCH_TYPES.map((type) => ({
+      key: type,
+      label: this.labels.patchType(type),
+      picto: PATCH_TYPE_PICTO[type],
+    })),
   );
   protected readonly countSuffix = computed(() => {
     if (!this.showPtb()) {

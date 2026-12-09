@@ -1,4 +1,5 @@
 import { render } from '../../../../testing/test-providers';
+import { PICTO_PATHS } from '../picto/pictos';
 import { RoleSelector } from './selecteur-role';
 
 describe('RoleSelector', () => {
@@ -21,6 +22,9 @@ describe('RoleSelector', () => {
       'false',
       'true',
     ]);
+    expect(
+      radios(root).map((radio) => radio.querySelector('.pr-picto path')?.getAttribute('d')),
+    ).toEqual([PICTO_PATHS.tueur, PICTO_PATHS.survivant, PICTO_PATHS['les-deux']]);
   });
 
   it('ne met que le segment coché dans l’ordre de tabulation', async () => {

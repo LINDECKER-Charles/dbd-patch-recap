@@ -43,6 +43,7 @@ function perkRow(count: number, fixOnly = 0): FacetRow {
 const chosen = (element: ReturnType<typeof elementRef>): SelectedElement => ({
   key: element.key,
   element,
+  kind: element.kind,
   label: element.name,
 });
 
@@ -149,9 +150,14 @@ describe('FilterGallery', () => {
   it('rappelle la sélection en puces qui se retirent, et l’efface d’un geste', async () => {
     const { root, toggled, cleared } = await renderGallery(ROWS, [
       chosen(SPRINT_BURST),
-      { key: 'killer:the-nurse', element: null, label: 'The Nurse' },
+      { key: 'killer:the-nurse', element: null, kind: 'killer', label: 'The Nurse' },
     ]);
 
+    // Toute puce a son icône, même un élément inconnu de la période (pictogramme de sa famille).
+    expect(chips(root).map((chip) => chip.querySelector('.pr-vide, .pr-icone') !== null)).toEqual([
+      true,
+      true,
+    ]);
     expect(chips(root).map(spoken)).toEqual([
       `Retirer${NBSP}Sprint Burst`,
       `Retirer${NBSP}The Nurse`,
@@ -166,6 +172,14 @@ describe('FilterGallery', () => {
     expect(textOf(clear)).toBe(`Tout effacer${NBSP}(éléments choisis)`);
     clear?.click();
     expect(cleared()).toBe(1);
+  });
+
+  it('une puce de famille inconnue garde une icône générique', async () => {
+    const { root } = await renderGallery(ROWS, [
+      { key: 'inconnu:quelque-chose', element: null, kind: null, label: 'Quelque Chose' },
+    ]);
+
+    expect(chips(root)[0].querySelector('.pr-vide--generique .pr-picto')).not.toBeNull();
   });
 
   it('sans sélection, la zone de sélection est déjà là : une aide, ni puce ni « Tout effacer »', async () => {

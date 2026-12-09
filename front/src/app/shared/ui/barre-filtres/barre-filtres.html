@@ -8,6 +8,7 @@
       (click)="selectAll()"
       (focus)="reveal($event)"
     >
+      <app-picto [name]="allPicto" />
       {{ resolvedAllLabel() }}
     </button>
     @for (option of options(); track option.key) {
@@ -18,6 +19,7 @@
         (click)="toggle(option.key)"
         (focus)="reveal($event)"
       >
+        <app-picto [name]="option.picto" />
         {{ option.label }}
       </button>
     }

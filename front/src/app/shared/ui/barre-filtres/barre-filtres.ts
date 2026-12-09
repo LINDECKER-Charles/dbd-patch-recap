@@ -13,11 +13,15 @@ import {
 import { Formatter } from '../../../core/format/formatter';
 import { COMMON_I18N } from '../../../core/i18n/common.i18n';
 import { injectMessages } from '../../../core/i18n/i18n';
+import { Picto } from '../picto/picto';
+import { ALL_PICTO, type PictoName } from '../picto/pictos';
 import { toggleFilter } from './filter-selection';
 
 export interface FilterOption {
   readonly key: string;
   readonly label: string;
+  /** Pictogramme décoratif avant le libellé. */
+  readonly picto: PictoName;
 }
 
 interface Announcement {
@@ -47,12 +51,14 @@ let nextId = 0;
 @Component({
   selector: 'app-barre-filtres',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [Picto],
   host: { class: 'app-contents' },
   templateUrl: './barre-filtres.html',
 })
 export class FilterBar {
   private readonly format = inject(Formatter);
   protected readonly m = injectMessages(COMMON_I18N);
+  protected readonly allPicto = ALL_PICTO;
   protected readonly labelId = `app-filtres-${++nextId}`;
 
   readonly label = input.required<string>();

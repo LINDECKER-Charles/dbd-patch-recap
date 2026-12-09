@@ -48,7 +48,8 @@
   clip-path: none;
 }
 
-.pr-change__icone.pr-icone--portrait {
+.pr-change__icone.pr-icone--portrait,
+.pr-change__icone.pr-icone--vue {
   object-fit: cover;
 }
 
@@ -362,9 +363,6 @@ ion-back-button {
 .app-icone--puce {
   width: 24px;
   height: 24px;
-  font-size: 12px;
-  line-height: 12px;
-  letter-spacing: 0;
 }
 
 // ---------- Récap ----------

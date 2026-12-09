@@ -12,6 +12,8 @@ import { COMMON_I18N } from '../../../core/i18n/common.i18n';
 import { injectMessages } from '../../../core/i18n/i18n';
 import { Labels } from '../../../core/labels/labels';
 import type { RoleFilter } from '../../../core/preferences/preferences';
+import { Picto } from '../picto/picto';
+import { type PictoName, ROLE_PICTO } from '../picto/pictos';
 
 /** Teinte d'un segment actif : rôle tueur, rôle survivant, ou rouge (« Les deux », segments génériques). */
 export type SegmentTone = 'tueur' | 'survivant' | 'tous';
@@ -20,8 +22,8 @@ export interface SegmentOption {
   readonly value: string;
   readonly label: string;
   readonly tone: SegmentTone;
-  /** Pictogramme décoratif (20 px), seulement si les visuels sont autorisés (Q10). */
-  readonly imageUrl?: string | null;
+  /** Pictogramme décoratif (20 px) avant le libellé. */
+  readonly picto?: PictoName;
   /** Langue du libellé quand elle diffère de l'interface (« English » dans le choix de langue). */
   readonly lang?: string;
 }
@@ -40,6 +42,7 @@ const ROLE_TONES: readonly { value: RoleFilter; tone: SegmentTone }[] = [
 @Component({
   selector: 'app-selecteur-role',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [Picto],
   host: { class: 'app-contents' },
   templateUrl: './selecteur-role.html',
 })
@@ -55,7 +58,12 @@ export class RoleSelector {
   protected readonly resolvedOptions = computed<readonly SegmentOption[]>(
     () =>
       this.options() ??
-      ROLE_TONES.map(({ value, tone }) => ({ value, tone, label: this.labels.role(value) })),
+      ROLE_TONES.map(({ value, tone }) => ({
+        value,
+        tone,
+        label: this.labels.role(value),
+        picto: ROLE_PICTO[value],
+      })),
   );
   protected readonly groupLabel = computed(() => this.label() ?? this.messages().roleGroupLabel);
 

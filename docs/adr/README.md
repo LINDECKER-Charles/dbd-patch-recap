@@ -16,3 +16,4 @@ ouvertes du [cadrage](../cadrage.md#questions-ouvertes) par les propositions qui
 | [0008](0008-client.md) | Récap chargé en une fois, filtré côté client, cache hors ligne | Q2, Q8 |
 | [0009](0009-hebergement.md) | VPS partagé derrière l'edge d'infra-vps, livraison build-once | Q9 |
 | [0010](0010-langues.md) | Interface FR/EN, contenu en anglais d'origine | Q6 |
+| [0011](0011-icones.md) | Une icône pour tout : image représentative, sinon pictogramme maison | Q10 |

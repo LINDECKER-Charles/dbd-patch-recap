@@ -1,7 +1,7 @@
-@if (src() !== null && !failed()) {
+@if (shown() !== null && !framed()) {
   <img
     [class]="imageClass()"
-    [src]="src()"
+    [src]="shown()"
     [alt]="decorative() ? '' : name()"
     [width]="pixels()"
     [height]="pixels()"
@@ -9,10 +9,25 @@
     decoding="async"
     (error)="onError()"
   />
-} @else if (decorative()) {
-  <span [class]="placeholderClass()" aria-hidden="true">{{ initials() }}</span>
 } @else {
-  <span [class]="placeholderClass()" role="img" [attr.aria-label]="name()" lang="en">{{
-    initials()
-  }}</span>
+  <span
+    [class]="frameClass()"
+    [attr.role]="decorative() ? null : 'img'"
+    [attr.aria-label]="decorative() ? null : name()"
+    [attr.aria-hidden]="decorative() ? 'true' : null"
+    [attr.lang]="decorative() ? null : 'en'"
+  >
+    @if (shown(); as src) {
+      <img
+        class="pr-vide__image"
+        [src]="src"
+        alt=""
+        loading="lazy"
+        decoding="async"
+        (error)="onError()"
+      />
+    } @else {
+      <app-picto [name]="picto()" />
+    }
+  </span>
 }
