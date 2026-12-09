@@ -142,7 +142,7 @@ sources ──► collecteurs ──► archive brute ──► analyse et norma
 | Q7 | Périmètre : PTB, événements, boutique, Archives, cosmétiques | PTB visibles sur demande ; boutique et cosmétiques hors périmètre |
 | Q8 | Cible bureau | Tranchée : Tauri, Windows d'abord, distribuée par les releases GitHub du dépôt ([ADR 0014](adr/0014-bureau-tauri.md)) |
 | Q9 | Hébergement | VPS existant derrière l'edge partagé, à confirmer |
-| Q10 | Utilisation des visuels de Behaviour dans l'application | À vérifier avant toute publication |
+| Q10 | Utilisation des visuels de Behaviour dans l'application | Tranchée le 2026-12-09 : servis partout, copies dérivées versionnées sous Git LFS ([ADR 0016](adr/0016-visuels-servis.md)) |
 
 ## Feuille de route
 
