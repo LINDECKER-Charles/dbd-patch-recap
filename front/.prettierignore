@@ -6,6 +6,8 @@ node_modules
 package-lock.json
 android
 ios
+desktop/target
+desktop/gen
 
 # Générés depuis design/charte par tools/design/generate-tokens.mjs : leur forme appartient
 # au générateur et à bundle.css.

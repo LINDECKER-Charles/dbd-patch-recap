@@ -1,7 +1,7 @@
 {
   "name": "dbd-recap-front",
   "version": "0.1.0",
-  "description": "Client Angular 22 + Ionic 9 + Capacitor 8 de DBD Patch Recap.",
+  "description": "Client Angular 22 + Ionic 9 + Capacitor 8 + Tauri 2 de DBD Patch Recap.",
   "private": true,
   "packageManager": "npm@12.0.2",
   "engines": {
@@ -21,7 +21,9 @@
     "test:watch": "ng test",
     "lint": "ng lint && prettier --check . && npm run tokens:check",
     "format": "prettier --write .",
-    "cap:sync": "npm run build && cap sync"
+    "cap:sync": "npm run build && cap sync",
+    "desktop:dev": "tauri dev",
+    "desktop:build": "tauri build"
   },
   "dependencies": {
     "@angular/common": "22.2.6",
@@ -45,6 +47,7 @@
     "@angular/compiler-cli": "22.2.6",
     "@capacitor/cli": "8.6.2",
     "@eslint/js": "10.0.1",
+    "@tauri-apps/cli": "2.13.0",
     "angular-eslint": "22.7.0",
     "cross-env": "10.1.0",
     "eslint": "10.15.0",
