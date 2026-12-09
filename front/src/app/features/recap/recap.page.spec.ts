@@ -278,6 +278,7 @@ describe('RecapPage', () => {
       kind: 'killer',
       slug: 'the-new',
       name: 'The New',
+      nameFr: 'Le Nouveau',
       role: 'killer',
       owner: null,
     });
@@ -288,6 +289,7 @@ describe('RecapPage', () => {
 
     expect(texts(root, '.pr-section__titre')[0]).toBe('Nouveau contenu');
     expect(texts(root, '#recap-nouveautes + ul .app-nom')).toEqual(['The New']);
+    expect(texts(root, '#recap-nouveautes + ul .app-nom-fr')).toEqual(['Le Nouveau']);
     expect(root.querySelector('#recap-nouveautes + ul a')?.getAttribute('href')).toBe(
       '/tabs/recap/element/killer/the-new?debut=2026-09-15',
     );

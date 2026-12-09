@@ -16,6 +16,18 @@ describe('NetStateView', () => {
     expect(root.querySelectorAll('.pr-etat__colonnes .sr-only').length).toBe(4);
   });
 
+  it('donne le nom français sous le titre anglais', async () => {
+    const fixture = await render(NetStateView, { state: netState(), headingLevel: 2 });
+
+    expect(textOf(fixture.nativeElement.querySelector('h2 + .app-nom-fr'))).toBe('Sprint');
+  });
+
+  it('ne donne pas le nom français en interface anglaise', async () => {
+    const fixture = await render(NetStateView, { state: netState(), headingLevel: 2 }, 'en');
+
+    expect(fixture.nativeElement.querySelector('.app-nom-fr')).toBeNull();
+  });
+
   it('dit quand aucun texte complet n’a été publié avant la période', async () => {
     const fixture = await render(NetStateView, {
       state: netState({ before: null, beforeGap: 'undocumented' }),

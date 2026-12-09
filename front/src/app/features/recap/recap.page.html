@@ -175,6 +175,9 @@
                                 />
                                 <span class="app-resultat__texte">
                                   <span class="app-nom" lang="en">{{ element.name }}</span>
+                                  @if (labels.frenchName(element); as frenchName) {
+                                    <span class="app-nom-fr">{{ frenchName }}</span>
+                                  }
                                   <!-- prettier-ignore -->
                                   <span class="pr-change__type">{{ labels.kind(element.kind) }}@if (element.owner; as owner) {<ng-container>{{ dot }}</ng-container><span lang="en">{{ owner.name }}</span>}</span>
                                 </span>

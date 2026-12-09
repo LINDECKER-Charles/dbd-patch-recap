@@ -27,7 +27,12 @@ function result(overrides: Partial<SearchResult> = {}): SearchResult {
     elements: [
       { element: TRAPPER, match: 'name', matchedAlias: null, changeCount: 3 },
       {
-        element: elementRef({ key: 'perk:hex-ruin', slug: 'hex-ruin', name: 'Hex: Ruin' }),
+        element: elementRef({
+          key: 'perk:hex-ruin',
+          slug: 'hex-ruin',
+          name: 'Hex: Ruin',
+          nameFr: null,
+        }),
         match: 'alias',
         matchedAlias: 'Trap Ruin',
         changeCount: 1,
@@ -97,7 +102,11 @@ describe('RecherchePage', () => {
     expect(trapper.getAttribute('href')).toBe('/tabs/recap/element/killer/the-trapper');
     expect(textOf(trapper.querySelector('.pr-change__type'))).toBe(`Tueur${DOT}3 changements`);
 
+    expect(textOf(trapper.querySelector('.app-nom-fr'))).toBe('Le Trappeur');
+    expect(trapper.querySelector('.app-nom-fr mark')).toBeNull();
+
     expect(ruin.querySelector('.app-nom mark')).toBeNull();
+    expect(ruin.querySelector('.app-nom-fr')).toBeNull();
     expect(textOf(ruin.querySelector('.app-ancien-nom'))).toBe('anciennement Trap Ruin');
     expect(ruin.querySelector('.app-ancien-nom [lang="en"]')).not.toBeNull();
 
@@ -110,6 +119,47 @@ describe('RecherchePage', () => {
     ]);
     expect(snippet.getAttribute('lang')).toBe('en');
     expect(change.getAttribute('href')).toBe('/tabs/recap/patch/10.4.0?changement=note-7');
+  });
+
+  it.each(['fr', 'en'] as const)(
+    'surligne le nom français qui a trouvé l’élément, interface en %s',
+    async (language) => {
+      const { root, fixture } = await renderPage(
+        () =>
+          of(
+            result({
+              query: 'trapp',
+              elements: [
+                {
+                  element: TRAPPER,
+                  match: 'french-name',
+                  matchedAlias: 'Le Trappeur',
+                  changeCount: 3,
+                },
+              ],
+              changes: [],
+            }),
+          ),
+        'trapp',
+      );
+      useLanguage(language);
+      await fixture.whenStable();
+      const hit = root.querySelector('.app-resultat') as HTMLElement;
+
+      expect(hit.querySelector('.app-nom mark')).toBeNull();
+      expect(textOf(hit.querySelector('.app-nom-fr'))).toBe('Le Trappeur');
+      expect(hit.querySelector('.app-nom-fr')?.getAttribute('lang')).toBe('fr');
+      expect(textOf(hit.querySelector('.app-nom-fr mark'))).toBe('Trapp');
+      expect(hit.querySelector('.app-ancien-nom')).toBeNull();
+    },
+  );
+
+  it('n’ajoute pas le nom français à un résultat en interface anglaise', async () => {
+    const { root, fixture } = await renderPage(() => of(result()), 'trap');
+    useLanguage('en');
+    await fixture.whenStable();
+
+    expect(root.querySelector('.app-nom-fr')).toBeNull();
   });
 
   it('liste les patchs trouvés par version ou par nom', async () => {

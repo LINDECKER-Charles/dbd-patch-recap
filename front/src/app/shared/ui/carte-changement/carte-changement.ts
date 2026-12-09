@@ -10,7 +10,7 @@ import type {
 import { DOT } from '../../../core/format/format';
 import { Formatter } from '../../../core/format/formatter';
 import { COMMON_I18N } from '../../../core/i18n/common.i18n';
-import { I18nService, injectMessages } from '../../../core/i18n/i18n';
+import { injectMessages } from '../../../core/i18n/i18n';
 import { Labels } from '../../../core/labels/labels';
 import type { AppLink } from '../../../core/navigation/app-links';
 import { NatureBadge } from '../badge-nature/badge-nature';
@@ -34,7 +34,6 @@ import { SourceReference } from '../reference-source/reference-source';
 export class ChangeCard {
   private readonly labels = inject(Labels);
   private readonly format = inject(Formatter);
-  private readonly language = inject(I18nService).language;
   protected readonly m = injectMessages(COMMON_I18N);
   protected readonly dot = DOT;
 
@@ -67,12 +66,7 @@ export class ChangeCard {
       ? this.labels.category(this.block().category)
       : this.labels.kind(element.kind);
   });
-  protected readonly frenchName = computed(() => {
-    const element = this.resolvedElement();
-    return this.language() === 'fr' && element?.nameFr && element.nameFr !== element.name
-      ? element.nameFr
-      : null;
-  });
+  protected readonly frenchName = computed(() => this.labels.frenchName(this.resolvedElement()));
   protected readonly steps = computed(() => {
     const link = this.stepsLink();
     return this.stepCount() >= 2 && link !== null

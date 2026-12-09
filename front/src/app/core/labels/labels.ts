@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import type { Category, ElementKind, Nature, PatchType } from '../api/contract';
+import type { Category, ElementKind, ElementRef, Nature, PatchType } from '../api/contract';
 import { I18nService } from '../i18n/i18n';
 import type { Language, RoleFilter } from '../preferences/preferences';
 
@@ -214,6 +214,16 @@ export class Labels {
 
   role(role: RoleFilter): string {
     return this.lexicon().role[role];
+  }
+
+  /**
+   * Nom français officiel, affiché en complément du nom anglais (ADR 0010) : en interface
+   * française seulement, et s'il diffère du nom anglais. Sinon null.
+   */
+  frenchName(element: Pick<ElementRef, 'name' | 'nameFr'> | null): string | null {
+    return this.language() === 'fr' && element?.nameFr && element.nameFr !== element.name
+      ? element.nameFr
+      : null;
   }
 
   /**

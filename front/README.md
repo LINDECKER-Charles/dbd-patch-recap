@@ -208,4 +208,9 @@ l'appareil.
 - Plancher « Depuis le début » : celui du récap chargé, à défaut celui de `MetaService` (réseau
   puis cache), lu à l'accueil et à chaque ouverture du formulaire de période.
 - Recherche : un compte qui atteint le plafond (`limit`, 20 puis 50) s'affiche « 20+ » ; « Afficher
-  plus » relève le plafond une fois la liste entière montrée.
+  plus » relève le plafond une fois la liste entière montrée. Un élément trouvé par son nom français
+  (`match: 'french-name'`) montre ce nom, surligné, sous le nom anglais, dans les deux langues.
+- Noms d'éléments (ADR 0010) : toujours le nom anglais, balisé `lang="en"` ; en interface française,
+  le nom français officiel en complément (`Labels.frenchName`, classe `app-nom-fr`) sous le titre
+  d'une fiche, d'une carte et d'un état net, dans les nouveautés du récap, les enfants d'une fiche et
+  les résultats de recherche ; dans l'infobulle seulement sur les tuiles compactes de la galerie.

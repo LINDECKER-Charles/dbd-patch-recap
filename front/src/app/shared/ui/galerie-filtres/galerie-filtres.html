@@ -44,7 +44,7 @@
             type="button"
             [attr.tabindex]="facet.element.key === view.tabStop ? 0 : -1"
             [attr.aria-pressed]="selectedKeys().has(facet.element.key)"
-            [title]="facet.element.name"
+            [title]="tileTitle(facet.element)"
             (click)="toggled.emit(facet.element.key)"
             (focus)="focused(view.row.kind, facet.element.key, $event)"
             (keydown)="move($event, index)"

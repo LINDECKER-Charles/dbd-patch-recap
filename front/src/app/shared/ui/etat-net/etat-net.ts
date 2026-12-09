@@ -37,6 +37,7 @@ export class NetStateView {
 
   protected readonly typeLabel = computed(() => this.labels.kind(this.state().element.kind));
   protected readonly owner = computed(() => this.state().element.owner);
+  protected readonly frenchName = computed(() => this.labels.frenchName(this.state().element));
   protected readonly stepCount = computed(() => this.state().steps.length);
   protected readonly countLabel = computed(
     () => `${this.format.number(this.stepCount())} ${this.m().stepNoun(this.stepCount())}`,
