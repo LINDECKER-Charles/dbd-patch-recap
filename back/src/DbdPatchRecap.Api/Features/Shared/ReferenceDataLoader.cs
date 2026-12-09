@@ -27,9 +27,11 @@ internal sealed class ReferenceDataLoader(RecapDbContext database, ImageRefFacto
         var patchesById = patches.ToDictionary(patch => patch.Id);
         var elementsById = elements.ToDictionary(element => element.Id);
 
+        var children = elements.Where(element => element.OwnerId is not null).ToLookup(element => element.OwnerId!.Value);
+        ElementEntry? OwnerOf(ElementEntry element) => element.OwnerId is { } ownerId ? elementsById.GetValueOrDefault(ownerId) : null;
         foreach (var element in elements)
         {
-            element.Ref = ToRef(element, elementsById);
+            element.Ref = ToRef(element, OwnerOf(element), images.Create(ElementIconRule.PathOf(element, OwnerOf, owner => children[owner.Id])));
         }
 
         await ApplyPathLinksAsync(patchesById, elementsById, cancellationToken).ConfigureAwait(false);
@@ -104,10 +106,8 @@ internal sealed class ReferenceDataLoader(RecapDbContext database, ImageRefFacto
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
 
-    private ElementRefDto ToRef(ElementEntry element, Dictionary<long, ElementEntry> elementsById)
-    {
-        var owner = element.OwnerId is { } ownerId ? elementsById.GetValueOrDefault(ownerId) : null;
-        return new ElementRefDto(
+    private static ElementRefDto ToRef(ElementEntry element, ElementEntry? owner, ImageRefDto? icon) =>
+        new(
             element.Key,
             element.Kind,
             element.Slug,
@@ -115,8 +115,7 @@ internal sealed class ReferenceDataLoader(RecapDbContext database, ImageRefFacto
             element.NameFr,
             element.Role ?? owner?.Role,
             owner is null ? null : new OwnerRefDto(owner.Key, owner.Kind, owner.Slug, owner.Name),
-            images.Create(element.Media.Icon ?? element.Media.Portrait));
-    }
+            icon);
 
     private async Task ApplyPathLinksAsync(Dictionary<long, PatchEntry> patches, Dictionary<long, ElementEntry> elements, CancellationToken cancellationToken)
     {
