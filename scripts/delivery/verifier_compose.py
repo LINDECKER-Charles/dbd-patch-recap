@@ -5,6 +5,7 @@ Chaque refus nomme la regle, jamais une valeur de variable."""
 
 from __future__ import annotations
 
+import ipaddress
 import json
 import sys
 
@@ -12,6 +13,8 @@ from roles import ROLES
 
 SERVICES = {"postgres", "migrate", "api", "worker", "web"}
 CONTINUOUS = {"postgres", "api", "worker", "web"}
+# Plage des reseaux prives figes : hors des pools par defaut de Docker (172.17-31/16, 192.168/16).
+STACK_RANGE = ipaddress.ip_network("10.0.0.0/8")
 
 
 def fail(message: str) -> None:
@@ -69,6 +72,8 @@ def main(path: str, project: str, api: str, worker: str, web: str) -> None:
         fail("web : label caddy (domaines du site) manquant")
     if "dbd-recap-api" not in services["api"]["networks"]["default"].get("aliases", []):
         fail("alias dbd-recap-api manquant")
+    if not has_fixed_stack_subnet(config):
+        fail("reseau default : un sous-reseau fige dans 10.0.0.0/8 requis (STACK_SUBNET)")
     if str(services["api"].get("environment", {}).get("Media__Enabled", "false")).lower() != "false":
         fail("Media__Enabled doit rester faux en environnement servi (Q10)")
     # Par VALEUR : la configuration est resolue, aucun nom de variable n'y survit.
@@ -93,6 +98,18 @@ def main(path: str, project: str, api: str, worker: str, web: str) -> None:
         # Sans la garde, CF-Connecting-IP vient du client ; sans l'en-tete, le debit est limite par
         # noeud Cloudflare : l'un ne va jamais sans l'autre (compose.cloudflare.yaml).
         fail("CF-Connecting-IP n'est lu par l'API que sous la garde origine-cloudflare, et toujours sous elle")
+
+
+def has_fixed_stack_subnet(config: dict) -> bool:
+    """Le reseau prive porte un seul sous-reseau, fige dans STACK_RANGE."""
+    ipam = (config.get("networks") or {}).get("default", {}).get("ipam") or {}
+    subnets = [entry.get("subnet", "") for entry in ipam.get("config") or []]
+    if len(subnets) != 1:
+        return False
+    try:
+        return ipaddress.ip_network(subnets[0]).subnet_of(STACK_RANGE)
+    except (TypeError, ValueError):
+        return False
 
 
 def connection_settings(connection: str) -> dict[str, str]:

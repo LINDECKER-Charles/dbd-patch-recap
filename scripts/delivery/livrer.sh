@@ -90,7 +90,13 @@ esac
 
 # Les cles que la livraison possede sont retirees du dotenv puis reposees : un hote garde ainsi
 # un .env qui decrit exactement ce qui tourne (`docker compose ps` dans DEPLOY_PATH suffit).
-grep -Ev '^(COMPOSE_FILE|COMPOSE_PATH_SEPARATOR|API_IMAGE|WORKER_IMAGE|WEB_IMAGE|APPLICATION_VERSION|OBSERVABILITY_ENVIRONMENT)=' \
+# Reseau prive : un /24 par pile et par cible dans 10.0.0.0/8, convention de l'hote mutualise
+# (lodb 10.231, gup-feedback 10.232) dont les plages par defaut de Docker sont epuisees.
+case "$TARGET" in
+  staging) stack_subnet=10.233.1.0/24 ;;
+  prod) stack_subnet=10.233.2.0/24 ;;
+esac
+grep -Ev '^(COMPOSE_FILE|COMPOSE_PATH_SEPARATOR|API_IMAGE|WORKER_IMAGE|WEB_IMAGE|APPLICATION_VERSION|OBSERVABILITY_ENVIRONMENT|STACK_SUBNET)=' \
   "$work/env.source" > "$work/.env" || true
 {
   echo "# --- pose par la livraison ($APPLICATION_VERSION) ---"
@@ -101,6 +107,7 @@ grep -Ev '^(COMPOSE_FILE|COMPOSE_PATH_SEPARATOR|API_IMAGE|WORKER_IMAGE|WEB_IMAGE
   echo "WEB_IMAGE=$WEB_IMAGE"
   echo "APPLICATION_VERSION=$APPLICATION_VERSION"
   echo "OBSERVABILITY_ENVIRONMENT=$([[ "$TARGET" == prod ]] && echo production || echo test)"
+  echo "STACK_SUBNET=$stack_subnet"
 } >> "$work/.env"
 
 # Resolution sur le runner : un calque qui reclame une variable absente echoue ici.

@@ -63,8 +63,10 @@ développement non secrètes. Les deux autres se construisent dans le coffre.
 | `METRICS_ENABLED` | facultatif | facultatif | Vide ou `false`. `true` est refusé par la livraison tant que l'API ne sert pas `/metrics` |
 
 Une clé facultative vide laisse son calque absent, sans erreur. La livraison pose elle-même
-`COMPOSE_FILE`, `API_IMAGE`, `WORKER_IMAGE`, `WEB_IMAGE`, `APPLICATION_VERSION` et
-`OBSERVABILITY_ENVIRONMENT` : inutile de les déclarer.
+`COMPOSE_FILE`, `API_IMAGE`, `WORKER_IMAGE`, `WEB_IMAGE`, `APPLICATION_VERSION`,
+`OBSERVABILITY_ENVIRONMENT` et `STACK_SUBNET` : inutile de les déclarer, une valeur du dotenv
+est remplacée. `STACK_SUBNET` fige le réseau privé de la pile hors des plages que Docker
+distribue, épuisées sur l'hôte mutualisé : `10.233.1.0/24` en staging, `10.233.2.0/24` en prod.
 
 ### Construire un dotenv servi
 
@@ -85,6 +87,9 @@ gh secret set ENV_STAGING < .env.staging
 - Les valeurs générées (hexadécimal, 32 octets) respectent le format exigé par la livraison.
 - Toujours pousser un secret GitHub depuis Bash, par redirection de fichier : un tube PowerShell
   ajoute un BOM et des CRLF (la livraison retire les `\r`, pas le BOM).
+- Sous Git Bash, jamais un chemin en argument (`gh secret set STAGING_PATH -b /opt/…`) : MSYS le
+  réécrit en `C:/Program Files/Git/opt/…` et la livraison refuse `DEPLOY_PATH`. Passer la valeur
+  sur stdin : `printf '%s' /opt/dbd-recap-staging | gh secret set STAGING_PATH`.
 - Modifier un dotenv servi = modifier le coffre, `coffre deployer`, puis `gh secret set` de
   nouveau. Le changement s'applique à la livraison suivante : en staging, le prochain push sur
   `dev` ; en prod, une livraison forcée, sans attendre de nouvelle version :
