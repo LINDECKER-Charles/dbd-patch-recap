@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { provideIonicAngular } from '@ionic/angular';
@@ -15,6 +16,7 @@ import { RecapService } from '../../core/data/recap-service';
 import { NBSP } from '../../core/format/format';
 import { Preferences } from '../../core/preferences/preferences';
 import type { CacheEntry } from '../../core/storage/offline-cache';
+import { PeriodForm } from './period/period-form';
 import { RecapPage } from './recap.page';
 import { elementRef } from '../../../testing/fixtures';
 import { sampleBugfixGroup, sampleRecap } from './testing/recap-fixtures';
@@ -133,14 +135,14 @@ describe('RecapPage', () => {
     expect(root.querySelector('app-period-form input[type="date"]')).not.toBeNull();
   });
 
-  it('nomme chaque feuille (période, note d’origine) par son titre', async () => {
+  it('nomme chaque feuille (filtres, période, note d’origine) par son titre', async () => {
     const { root } = await renderPage({ lastPlayed: '2026-09-15' });
     // ion-modal reporte aria-label du nœud hôte sur son élément role="dialog" (shadow DOM).
     const names = [...root.querySelectorAll('ion-modal')].map((modal) =>
       (modal.shadowRoot?.querySelector('[role="dialog"]') ?? modal).getAttribute('aria-label'),
     );
 
-    expect(names).toEqual(['Changer la période', "Note d'origine"]);
+    expect(names).toEqual(['Filtres', 'Changer la période', "Note d'origine"]);
   });
 
   it('relance d’office depuis la dernière partie mémorisée (F8)', async () => {
@@ -155,7 +157,7 @@ describe('RecapPage', () => {
   });
 
   it('vue état net : catégories dans l’ordre, une carte par élément, correctifs repliés', async () => {
-    const { root } = await renderPage({ lastPlayed: '2026-09-15' });
+    const { root } = await renderPage({ lastPlayed: '2026-09-15', inputs: { vue: 'net' } });
 
     expect(texts(root, '.pr-section__titre')).toEqual(['Tueurs', 'Compétences', 'Maps']);
     expect(texts(root, '.pr-change__nom [lang="en"]')).toEqual([
@@ -167,7 +169,6 @@ describe('RecapPage', () => {
       '/etat-net/perk/sprint-burst?debut=2026-09-15',
     );
     expect(textOf(root.querySelector('.pr-compte'))).toBe('5 changements');
-    expect(root.querySelector('.pr-compte')?.getAttribute('aria-live')).toBe('polite');
     expect(texts(root, '.pr-section__compte')).toEqual([
       `2${NBSP}changements`,
       `2${NBSP}changements`,
@@ -284,6 +285,7 @@ describe('RecapPage', () => {
     });
     const { root } = await renderPage({
       lastPlayed: '2026-09-15',
+      inputs: { vue: 'net' },
       response: () => of(loaded(sampleRecap({ newElements: [killer] }))),
     });
 
@@ -299,6 +301,7 @@ describe('RecapPage', () => {
     const map = elementRef({ key: 'map:new-map', kind: 'map', slug: 'new-map', role: null });
     const { root } = await renderPage({
       lastPlayed: '2026-09-15',
+      inputs: { vue: 'net' },
       response: () => of(loaded(sampleRecap({ items: [], bugfixes: [], newElements: [map] }))),
     });
 
@@ -321,7 +324,10 @@ describe('RecapPage', () => {
   });
 
   it('l’état net garde les PTB affichées dans le récap (front-02)', async () => {
-    const { root } = await renderPage({ lastPlayed: '2026-09-15', inputs: { ptb: '1' } });
+    const { root } = await renderPage({
+      lastPlayed: '2026-09-15',
+      inputs: { ptb: '1', vue: 'net' },
+    });
 
     expect(root.querySelector('.pr-change__etapes')?.getAttribute('href')).toBe(
       '/tabs/recap/etat-net/perk/sprint-burst?debut=2026-09-15&ptb=1',
@@ -337,7 +343,7 @@ describe('RecapPage', () => {
     expect(textOf(root.querySelector('.app-vide__titre'))).toBe(
       'Aucun changement ne correspond à ces filtres sur la période.',
     );
-    expect(root.querySelector('.app-effacer')?.textContent).not.toContain('Tout effacer');
+    expect(texts(root, '.app-effacer')).not.toContain('Tout effacer');
     (root.querySelector('.app-vide button') as HTMLButtonElement).click();
 
     expect(navigate).toHaveBeenLastCalledWith(
@@ -348,8 +354,8 @@ describe('RecapPage', () => {
     );
   });
 
-  it('vue chronologique : un groupe par patch, dans l’ordre de sortie', async () => {
-    const { root } = await renderPage({ lastPlayed: '2026-09-15', inputs: { vue: 'chrono' } });
+  it('vue chronologique par défaut : un groupe par patch, dans l’ordre de sortie', async () => {
+    const { root } = await renderPage({ lastPlayed: '2026-09-15' });
 
     expect(texts(root, '.app-patch-tete__nom')).toEqual(['Mi-chapitre', 'Doomed Course']);
     expect(root.querySelector('.app-patch-tete__nom[lang="en"]')).not.toBeNull();
@@ -383,7 +389,7 @@ describe('RecapPage', () => {
   it('demande les PTB au serveur par la bascule', async () => {
     const { root, navigate, queries } = await renderPage({
       lastPlayed: '2026-09-15',
-      inputs: { ptb: '1' },
+      inputs: { ptb: '1', etape: 'filtres' },
     });
 
     expect(queries.at(-1)).toEqual({ from: '2026-09-15', includePtb: true });
@@ -462,7 +468,7 @@ describe('RecapPage', () => {
 
   it('hors ligne, un récap d’une autre période : liens et formulaire suivent la donnée (front-13)', async () => {
     const { fixture, root } = await renderPage({
-      inputs: { debut: '2025-01-01', fin: '2025-06-01' },
+      inputs: { debut: '2025-01-01', fin: '2025-06-01', vue: 'net' },
       response: unreachable,
       latest: {
         id: '2026-09-15..latest:ptb',
@@ -511,9 +517,9 @@ describe('RecapPage', () => {
   });
 
   it('galerie de filtres sous le rôle : rangées par type, sans liste déroulante', async () => {
-    const { root } = await renderPage({ lastPlayed: '2026-09-15' });
-    const pile = root.querySelector('.app-pile') as HTMLElement;
-    const order = [...pile.children].map((child) => child.tagName.toLowerCase());
+    const { root } = await renderPage({ lastPlayed: '2026-09-15', inputs: { etape: 'filtres' } });
+    const step = root.querySelector('.app-recap-etape') as HTMLElement;
+    const order = [...step.children].map((child) => child.tagName.toLowerCase());
 
     expect(order.indexOf('app-galerie-filtres')).toBe(order.indexOf('app-selecteur-role') + 1);
     expect(texts(root, '.pr-galerie__tete .pr-legende')).toEqual([
@@ -528,7 +534,10 @@ describe('RecapPage', () => {
   });
 
   it('le rôle actif restreint les rangées de la galerie', async () => {
-    const { root } = await renderPage({ lastPlayed: '2026-09-15', inputs: { role: 'tueur' } });
+    const { root } = await renderPage({
+      lastPlayed: '2026-09-15',
+      inputs: { role: 'tueur', etape: 'filtres' },
+    });
 
     expect(texts(root, '.pr-galerie__tete .pr-legende')).toEqual([
       'Tueurs 1',
@@ -540,7 +549,7 @@ describe('RecapPage', () => {
   it('toucher un portrait ajoute l’élément à l’URL (elements=…)', async () => {
     const { root, navigate } = await renderPage({
       lastPlayed: '2026-09-15',
-      inputs: { elements: 'map:coal-tower' },
+      inputs: { elements: 'map:coal-tower', etape: 'filtres' },
     });
 
     root.querySelector<HTMLButtonElement>('.pr-galerie__entree')?.click();
@@ -553,19 +562,22 @@ describe('RecapPage', () => {
           element: null,
           // Le rôle de la vue part avec la sélection : le lien partagé montre ce que l'on voit.
           role: 'tous',
+          etape: 'filtres',
         }),
       }),
     );
   });
 
-  it('plusieurs éléments : union des cartes, puces de la sélection, correctifs comptés', async () => {
+  it('plusieurs éléments : union des cartes, filtres nommés, correctifs comptés', async () => {
     const { root } = await renderPage({
       lastPlayed: '2026-09-15',
       inputs: { elements: 'killer:the-trapper,map:coal-tower' },
     });
 
-    expect(texts(root, '.pr-change__nom [lang="en"]')).toEqual(['Bear Trap', 'Coal Tower']);
-    expect(texts(root, '.pr-galerie__puce [lang="en"]')).toEqual(['The Trapper', 'Coal Tower']);
+    // Lien profond sans étape : droit aux résultats.
+    expect(root.querySelector('.app-recap-etape')).toBeNull();
+    expect(texts(root, '.pr-change__nom [lang="en"]')).toEqual(['Coal Tower', 'Bear Trap']);
+    expect(texts(root, '.app-recap-actifs li')).toEqual(['The Trapper', 'Coal Tower']);
     expect(textOf(root.querySelector('.pr-compte'))).toBe('3 changements');
     expect(textOf(root.querySelector('#recap-correctifs-titre'))).toContain(`1${NBSP}correctif`);
   });
@@ -583,7 +595,7 @@ describe('RecapPage', () => {
   it('passer au rôle opposé retire les éléments choisis de l’autre rôle', async () => {
     const { root, navigate } = await renderPage({
       lastPlayed: '2026-09-15',
-      inputs: { elements: 'killer:the-trapper,map:coal-tower' },
+      inputs: { elements: 'killer:the-trapper,map:coal-tower', etape: 'filtres' },
     });
 
     (root.querySelector('.pr-role__opt--survivant') as HTMLButtonElement).click();
@@ -599,7 +611,7 @@ describe('RecapPage', () => {
   it('élément sans changement sur la période : puce gardée, vide après filtre', async () => {
     const { root, navigate } = await renderPage({
       lastPlayed: '2026-09-15',
-      inputs: { elements: 'killer:the-nurse' },
+      inputs: { elements: 'killer:the-nurse', etape: 'filtres' },
     });
 
     // Fiche injoignable : nom tiré du slug, jamais la clé brute.
@@ -618,10 +630,10 @@ describe('RecapPage', () => {
   it('lit encore l’ancien lien element=… et le réécrit en elements=…', async () => {
     const { root, navigate } = await renderPage({
       lastPlayed: '2026-09-15',
-      inputs: { element: 'perk:sprint-burst' },
+      inputs: { element: 'perk:sprint-burst', etape: 'filtres' },
     });
 
-    expect(texts(root, '.pr-change__nom [lang="en"]')).toEqual(['Sprint Burst']);
+    expect(texts(root, '.pr-galerie__puce [lang="en"]')).toEqual(['Sprint Burst']);
     root.querySelector<HTMLButtonElement>('.pr-galerie__puce')?.click();
 
     expect(navigate).toHaveBeenLastCalledWith(
@@ -633,7 +645,10 @@ describe('RecapPage', () => {
   });
 
   it('mémorise le rôle choisi sur l’appareil et le reflète dans l’URL', async () => {
-    const { root, navigate } = await renderPage({ lastPlayed: '2026-09-15' });
+    const { root, navigate } = await renderPage({
+      lastPlayed: '2026-09-15',
+      inputs: { etape: 'filtres' },
+    });
 
     (root.querySelector('.pr-role__opt--survivant') as HTMLButtonElement).click();
 
@@ -653,7 +668,7 @@ describe('RecapPage', () => {
     const requested: string[] = [];
     const { root } = await renderPage({
       lastPlayed: '2026-09-15',
-      inputs: { elements: 'perk:babysitter' },
+      inputs: { elements: 'perk:babysitter', etape: 'filtres' },
       detail: (kind, slug) => {
         requested.push(`${kind}:${slug}`);
         return of(loaded({ element: babysitter } as ElementDetail));
@@ -665,15 +680,19 @@ describe('RecapPage', () => {
   });
 
   it('lien sans rôle d’un élément de l’autre rôle : la vue montre les deux rôles', async () => {
-    const { root, navigate } = await renderPage({
+    const { fixture, root, navigate } = await renderPage({
       lastPlayed: '2026-09-15',
       preferredRole: 'survivor',
       inputs: { elements: 'killer:the-trapper' },
     });
 
+    expect(texts(root, '.pr-change__nom [lang="en"]')).toEqual(['Bear Trap']);
+    expect(texts(root, '.app-recap-actifs li')).toEqual(['The Trapper']);
+
+    fixture.componentRef.setInput('etape', 'filtres');
+    await fixture.whenStable();
     expect(root.querySelector('.pr-role__opt--tous')?.getAttribute('aria-checked')).toBe('true');
     expect(texts(root, '.pr-galerie__tete .pr-legende')[0]).toBe('Tueurs 1');
-    expect(texts(root, '.pr-change__nom [lang="en"]')).toEqual(['Bear Trap']);
     expect(TestBed.inject(Preferences).current().preferredRole).toBe('survivor');
     expect(navigate).not.toHaveBeenCalled();
   });
@@ -697,7 +716,7 @@ describe('RecapPage', () => {
   });
 
   it('ne propose que les natures présentes, Correctif compris s’il y a des correctifs', async () => {
-    const { root } = await renderPage({ lastPlayed: '2026-09-15' });
+    const { root } = await renderPage({ lastPlayed: '2026-09-15', inputs: { etape: 'filtres' } });
     const natures = root.querySelector('.app-recap-filtres .pr-filtres') as HTMLElement;
 
     expect(texts(natures, '.pr-puce')).toEqual([
@@ -716,32 +735,155 @@ describe('RecapPage', () => {
     expect(textOf(root.querySelector('#recap-correctifs-titre'))).toContain(`1${NBSP}correctif`);
   });
 
-  it('après une sélection, « Voir les N changements » mène au premier résultat', async () => {
-    const { root } = await renderPage({
+  it('après une sélection, « Voir les N changements » de la galerie mène aux résultats', async () => {
+    const { root, navigate } = await renderPage({
       lastPlayed: '2026-09-15',
-      inputs: { elements: 'killer:the-trapper', role: 'tueur' },
+      inputs: { elements: 'killer:the-trapper', role: 'tueur', etape: 'filtres' },
     });
     const action = root.querySelector<HTMLButtonElement>('.pr-galerie__selection [galerieAction]');
 
     expect(textOf(action)).toBe('Voir les 2 changements');
     action?.click();
 
-    const heading = root.querySelector('#recap-cat-killers') as HTMLElement;
-    expect(document.activeElement).toBe(heading);
-    expect(heading.tabIndex).toBe(-1);
+    expect(navigate).toHaveBeenLastCalledWith(
+      [],
+      expect.objectContaining({
+        queryParams: expect.objectContaining({
+          etape: null,
+          elements: 'killer:the-trapper',
+          role: 'tueur',
+        }),
+      }),
+    );
   });
 
-  it('sans changement retenu, le bouton mène aux correctifs', async () => {
+  it('sans changement retenu, le bouton compte les correctifs', async () => {
     const { root } = await renderPage({
       lastPlayed: '2026-09-15',
-      inputs: { elements: 'survivor:meg-thomas', nature: 'correctif' },
+      inputs: { elements: 'survivor:meg-thomas', nature: 'correctif', etape: 'filtres' },
     });
     const action = root.querySelector<HTMLButtonElement>('.pr-galerie__selection [galerieAction]');
 
     expect(textOf(action)).toBe('Voir le correctif');
-    action?.click();
+  });
 
-    expect(document.activeElement).toBe(root.querySelector('#recap-correctifs-titre'));
+  it('une période choisie mène à l’étape des filtres', async () => {
+    const { fixture, navigate } = await renderPage();
+    const form = fixture.debugElement.query(By.directive(PeriodForm))
+      .componentInstance as PeriodForm;
+
+    form.submitted.emit({ from: '2026-09-15', remember: false });
+
+    expect(navigate).toHaveBeenLastCalledWith(
+      [],
+      expect.objectContaining({
+        queryParams: expect.objectContaining({ debut: '2026-09-15', etape: 'filtres' }),
+      }),
+    );
+  });
+
+  it('étape des filtres : « Que voulez-vous voir ? », un seul h1, aucun résultat', async () => {
+    const { root, navigate } = await renderPage({
+      lastPlayed: '2026-09-15',
+      inputs: { etape: 'filtres', nature: 'nerf' },
+    });
+
+    expect(root.querySelectorAll('h1')).toHaveLength(1);
+    expect(textOf(root.querySelector('#recap-filtres-titre'))).toBe(`Que voulez-vous voir${NBSP}?`);
+    expect(root.querySelector('app-galerie-filtres')).not.toBeNull();
+    expect(root.querySelector('.pr-change')).toBeNull();
+    expect(root.querySelector('.app-recap-outils')).toBeNull();
+    expect(root.querySelector('#recap-correctifs-titre')).toBeNull();
+    // Ni relance ni bascule de vue : la seule action principale mène à la chronologie.
+    expect(texts(root, '.pr-recap .pr-btn')).toEqual(['Changer la période']);
+    expect(textOf(root.querySelector('.pr-compte'))).toBe('1 changement');
+    expect(root.querySelector('.pr-compte')?.getAttribute('aria-live')).toBe('polite');
+
+    const next = root.querySelector<HTMLButtonElement>(
+      '.app-recap-etape__suite .pr-btn--principal',
+    );
+    expect(textOf(next)).toBe('Voir le changement');
+    next?.click();
+
+    expect(navigate).toHaveBeenLastCalledWith(
+      [],
+      expect.objectContaining({
+        queryParams: expect.objectContaining({ etape: null, nature: 'nerf' }),
+      }),
+    );
+  });
+
+  it('étape des filtres sur une période sans changement : l’état vide, sans panneau', async () => {
+    const { root } = await renderPage({
+      lastPlayed: '2026-09-15',
+      inputs: { etape: 'filtres' },
+      response: () => of(loaded(sampleRecap({ items: [], bugfixes: [] }))),
+    });
+
+    expect(textOf(root.querySelector('.app-vide__titre'))).toContain('Aucun changement entre');
+    expect(root.querySelector('.pr-role')).toBeNull();
+    expect(root.querySelector('.app-recap-etape')).toBeNull();
+  });
+
+  it('étape des filtres : des filtres qui ne laissent rien le disent sur place', async () => {
+    const { root } = await renderPage({
+      lastPlayed: '2026-09-15',
+      inputs: { etape: 'filtres', nature: 'nerf', role: 'tueur' },
+    });
+
+    expect(textOf(root.querySelector('.app-recap-etape .app-vide__titre'))).toBe(
+      'Aucun changement ne correspond à ces filtres sur la période.',
+    );
+  });
+
+  it('résultats : filtres actifs nommés, bouton « Filtres » qui ouvre la feuille', async () => {
+    const { fixture, root } = await renderPage({
+      lastPlayed: '2026-09-15',
+      inputs: { elements: 'perk:sprint-burst', role: 'survivant', nature: 'nerf,buff', ptb: '1' },
+    });
+
+    expect(texts(root, '.app-recap-actifs li')).toEqual([
+      'Survivants',
+      'Sprint Burst',
+      'Buff',
+      'Nerf',
+      'PTB comprises',
+    ]);
+    expect(textOf(root.querySelector('.app-recap-actifs li[lang="en"]'))).toBe('Sprint Burst');
+    const open = root.querySelector<HTMLButtonElement>(
+      '.app-recap-outils [aria-haspopup="dialog"]',
+    );
+    expect(textOf(open)).toBe(`Filtres 5,${NBSP}5 filtres actifs`);
+    expect(texts(root, '.app-recap-outils .app-effacer')).toEqual(['Tout effacer']);
+    expect(root.querySelector('app-galerie-filtres')).toBeNull();
+
+    open?.click();
+    await fixture.whenStable();
+    expect(fixture.componentInstance['filtersOpen']()).toBe(true);
+
+    // Une feuille présentée reste dans le document et piège le focus des tests suivants.
+    fixture.componentInstance['filtersOpen'].set(false);
+    await fixture.whenStable();
+    expect(document.querySelector('ion-modal.show-modal')).toBeNull();
+  });
+
+  it('résultats filtrés par le seul rôle : nommé, compté et effaçable', async () => {
+    const { root } = await renderPage({ lastPlayed: '2026-09-15', preferredRole: 'killer' });
+
+    expect(texts(root, '.app-recap-actifs li')).toEqual(['Tueurs']);
+    expect(textOf(root.querySelector('.app-pastille'))).toBe('1');
+    expect(texts(root, '.app-recap-outils .app-effacer')).toEqual(['Tout effacer']);
+  });
+
+  it('résultats sans filtre : ni résumé, ni pastille, ni « Tout effacer »', async () => {
+    const { root } = await renderPage({ lastPlayed: '2026-09-15' });
+
+    expect(root.querySelector('.app-recap-actifs')).toBeNull();
+    expect(root.querySelector('.app-pastille')).toBeNull();
+    expect(root.querySelector('.app-recap-outils .app-effacer')).toBeNull();
+    expect(textOf(root.querySelector('.app-recap-outils [aria-haspopup="dialog"]'))).toBe(
+      'Filtres',
+    );
   });
 });
 
@@ -762,9 +904,9 @@ describe('RecapPage routée', () => {
     });
     useLanguage('fr');
     TestBed.inject(Preferences).setLastPlayed('2026-09-15');
-    const harness = await RouterTestingHarness.create('/tabs/recap');
+    const harness = await RouterTestingHarness.create('/tabs/recap?etape=filtres');
     const root = harness.routeNativeElement as HTMLElement;
-    expect(root.querySelectorAll('.pr-change')).toHaveLength(3);
+    expect(textOf(root.querySelector('.pr-compte'))).toBe('5 changements');
 
     const nerf = [...root.querySelectorAll<HTMLButtonElement>('.pr-puce')].find(
       (chip) => textOf(chip) === 'Nerf',
@@ -772,9 +914,15 @@ describe('RecapPage routée', () => {
     nerf?.click();
     await harness.fixture.whenStable();
 
+    expect(TestBed.inject(Router).url).toBe('/tabs/recap?nature=nerf&etape=filtres');
+    expect(nerf?.getAttribute('aria-pressed')).toBe('true');
+
+    root.querySelector<HTMLButtonElement>('.app-recap-etape__suite .pr-btn--principal')?.click();
+    await harness.fixture.whenStable();
+
     expect(TestBed.inject(Router).url).toBe('/tabs/recap?nature=nerf');
     expect(texts(root, '.pr-change__nom [lang="en"]')).toEqual(['Sprint Burst']);
-    expect(nerf?.getAttribute('aria-pressed')).toBe('true');
+    expect(document.activeElement).toBe(root.querySelector('.pr-recap__titre'));
   });
 
   it('relit la sélection de la galerie dans l’URL après un toucher', async () => {
@@ -793,15 +941,17 @@ describe('RecapPage routée', () => {
     });
     useLanguage('fr');
     TestBed.inject(Preferences).setLastPlayed('2026-09-15');
-    const harness = await RouterTestingHarness.create('/tabs/recap');
+    const harness = await RouterTestingHarness.create('/tabs/recap?etape=filtres');
     const root = harness.routeNativeElement as HTMLElement;
 
     const trapper = root.querySelector<HTMLButtonElement>('.pr-galerie__entree');
     trapper?.click();
     await harness.fixture.whenStable();
 
-    expect(TestBed.inject(Router).url).toBe('/tabs/recap?role=tous&elements=killer:the-trapper');
-    expect(texts(root, '.pr-change__nom [lang="en"]')).toEqual(['Bear Trap']);
+    expect(TestBed.inject(Router).url).toBe(
+      '/tabs/recap?role=tous&elements=killer:the-trapper&etape=filtres',
+    );
+    expect(textOf(root.querySelector('.pr-compte'))).toBe('2 changements');
     expect(trapper?.getAttribute('aria-pressed')).toBe('true');
     expect(texts(root, '.pr-galerie__puce [lang="en"]')).toEqual(['The Trapper']);
   });

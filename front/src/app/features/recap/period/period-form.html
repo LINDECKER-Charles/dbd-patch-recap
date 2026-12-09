@@ -112,7 +112,7 @@
 
   <div class="app-periode__actions">
     <app-bouton variant="primary" type="submit" [disabled]="!valid()">
-      {{ m().viewRecap }}
+      {{ m().chooseFilters }}
     </app-bouton>
     @if (cancellable()) {
       <app-bouton variant="quiet" (activated)="cancelled.emit()">{{ m().cancel }}</app-bouton>

@@ -8,6 +8,50 @@
   gap: var(--espace-3);
 }
 
+/* Étape « Que voulez-vous voir ? » : l'action qui mène à la chronologie clôt le panneau. */
+.app-recap-etape__suite {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: var(--espace-2);
+}
+
+/* Résultats : compte, filtres actifs nommés, bouton qui rouvre la feuille « Filtres ». */
+.app-recap-outils {
+  display: grid;
+  gap: var(--espace-2);
+}
+
+.app-pastille {
+  box-sizing: border-box;
+  min-width: 20px;
+  height: 20px;
+  margin-left: var(--espace-1);
+  padding: 0 var(--espace-1);
+  border-radius: var(--rayon-rond);
+  background: var(--rouge);
+  color: var(--texte);
+  font: 700 12px/20px var(--font-titre);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.app-recap-actifs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-1) var(--espace-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 400 14px/20px var(--font-texte);
+  color: var(--texte-doux);
+}
+
+.app-recap-actifs li + li::before {
+  content: '·';
+  content: '·' / '';
+  margin-right: var(--espace-2);
+}
+
 .app-patch-tete {
   display: grid;
   gap: var(--espace-2);

@@ -2,8 +2,9 @@ import { DOT, NBSP } from '../../core/format/format';
 import { defineMessages } from '../../core/i18n/messages';
 
 /**
- * Textes du lot Récap : écran Récap (spec front §2.1), feuille « Changer la période » (§2.1b),
- * page État net (§2.5) et feuille « Note d'origine » (§2.8).
+ * Textes du lot Récap : écran Récap (spec front §2.1) et son étape « Que voulez-vous voir ? »,
+ * feuilles « Changer la période » (§2.1b) et « Filtres », page État net (§2.5) et feuille « Note
+ * d'origine » (§2.8).
  */
 export const RECAP_I18N = defineMessages('recap', {
   fr: {
@@ -25,8 +26,14 @@ export const RECAP_I18N = defineMessages('recap', {
       `Les notes publiées avant la version ${version} (${date}) sont incomplètes${NBSP}: des changements du début de la période peuvent manquer.`,
     filterNature: 'Nature',
     filterCategory: 'Catégorie',
-    moreFilters: 'Plus de filtres',
-    fewerFilters: 'Moins de filtres',
+    filtersTitle: `Que voulez-vous voir${NBSP}?`,
+    filtersHelp:
+      'Choisissez un rôle, des personnages, des objets ou des natures de changement. Sans choix, la chronologie montre tout.',
+    filters: 'Filtres',
+    activeFilters: (count: string, n: number) =>
+      n === 1 ? '1 filtre actif' : `${count} filtres actifs`,
+    activeFiltersLabel: 'Filtres actifs',
+    ptbIncluded: 'PTB comprises',
     bugfixes: 'Correctifs',
     bugfixesLoading: 'Chargement des correctifs…',
     bugfixesError: "Les correctifs n'ont pas pu être chargés.",
@@ -43,7 +50,7 @@ export const RECAP_I18N = defineMessages('recap', {
         ? `La note de la version ${versions[0]} manque${NBSP}: ses changements n'apparaissent pas.`
         : `Les notes des versions ${versions.join(', ')} manquent${NBSP}: leurs changements n'apparaissent pas.`,
     patchDetail: 'Détail du patch',
-    viewRecap: 'Voir le récap',
+    chooseFilters: 'Choisir les filtres',
     periodTitle: 'Changer la période',
     cancel: 'Annuler',
     startKind: 'Début de la période',
@@ -96,8 +103,14 @@ export const RECAP_I18N = defineMessages('recap', {
       `Notes released before version ${version} (${date}) are incomplete: changes from the start of the period may be missing.`,
     filterNature: 'Nature',
     filterCategory: 'Category',
-    moreFilters: 'More filters',
-    fewerFilters: 'Fewer filters',
+    filtersTitle: 'What do you want to see?',
+    filtersHelp:
+      'Pick a role, characters, items or kinds of change. With nothing picked, the timeline shows everything.',
+    filters: 'Filters',
+    activeFilters: (count: string, n: number) =>
+      n === 1 ? '1 active filter' : `${count} active filters`,
+    activeFiltersLabel: 'Active filters',
+    ptbIncluded: 'PTBs included',
     bugfixes: 'Bug fixes',
     bugfixesLoading: 'Loading bug fixes…',
     bugfixesError: 'The bug fixes could not be loaded.',
@@ -113,7 +126,7 @@ export const RECAP_I18N = defineMessages('recap', {
         ? `The note for version ${versions[0]} is missing: its changes do not appear.`
         : `The notes for versions ${versions.join(', ')} are missing: their changes do not appear.`,
     patchDetail: 'Patch details',
-    viewRecap: 'See the recap',
+    chooseFilters: 'Choose the filters',
     periodTitle: 'Change the period',
     cancel: 'Cancel',
     startKind: 'Start of the period',

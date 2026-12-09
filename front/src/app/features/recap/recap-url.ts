@@ -16,6 +16,12 @@ import type { RecapView } from '../../shared/ui/en-tete-recap/en-tete-recap';
 export type { RecapView };
 
 /**
+ * Étape du parcours : le choix des filtres suit le choix d'une période, puis vient la chronologie.
+ * Un lien sans étape (partagé, d'une fiche, relance d'office) mène droit aux résultats.
+ */
+export type RecapStep = 'filters' | 'results';
+
+/**
  * État du récap porté par l'URL (spec front §1.2). `null` : absent de l'URL, la valeur par défaut
  * vient des préférences de l'appareil (rôle, PTB) ou de la règle d'affichage (correctifs).
  */
@@ -32,19 +38,21 @@ export interface RecapUrlState {
   readonly ptb: boolean | null;
   /** Repli « Correctifs » : ouvert, fermé, ou null pour la règle automatique. */
   readonly bugfixes: boolean | null;
+  readonly step: RecapStep;
 }
 
 export const EMPTY_RECAP_URL_STATE: RecapUrlState = {
   from: null,
   fromVersion: null,
   to: null,
-  view: 'net',
+  view: 'chrono',
   role: null,
   natures: [],
   categories: [],
   elements: [],
   ptb: null,
   bugfixes: null,
+  step: 'results',
 };
 
 /** Noms des paramètres de requête ; ils sont aussi les noms des entrées de la page. */
@@ -59,7 +67,10 @@ export const RecapParams = {
   legacyElement: 'element',
   ptb: PTB_PARAM,
   bugfixes: 'correctifs',
+  step: 'etape',
 } as const;
+
+const FILTERS_STEP = 'filtres';
 
 export const NATURE_ORDER = Object.keys(NATURE_MODIFIER) as readonly Nature[];
 
@@ -97,13 +108,14 @@ export function parseRecapUrl(raw: RawRecapParams): RecapUrlState {
     from,
     fromVersion,
     to: isCivilDate(raw.to) ? raw.to : null,
-    view: raw.view === 'chrono' ? 'chrono' : 'net',
+    view: raw.view === 'net' ? 'net' : 'chrono',
     role: decode(ROLE_SLUG, raw.role),
     natures: decodeList(NATURE_MODIFIER, NATURE_ORDER, raw.natures),
     categories: decodeList(CATEGORY_SLUG, CATEGORY_ORDER, raw.categories),
     elements: decodeKeys(raw.elements ?? raw.legacyElement),
     ptb: decodeFlag(raw.ptb),
     bugfixes: decodeFlag(raw.bugfixes),
+    step: raw.step === FILTERS_STEP ? 'filters' : 'results',
   };
 }
 
@@ -113,7 +125,7 @@ export function recapUrlParams(state: RecapUrlState): Params {
     [RecapParams.from]: state.from,
     [RecapParams.fromVersion]: state.from === null ? state.fromVersion : null,
     [RecapParams.to]: state.to,
-    [RecapParams.view]: state.view === 'chrono' ? 'chrono' : null,
+    [RecapParams.view]: state.view === 'net' ? 'net' : null,
     [RecapParams.role]: state.role === null ? null : ROLE_SLUG[state.role],
     [RecapParams.natures]: encodeList(NATURE_MODIFIER, state.natures),
     [RecapParams.categories]: encodeList(CATEGORY_SLUG, state.categories),
@@ -121,6 +133,7 @@ export function recapUrlParams(state: RecapUrlState): Params {
     [RecapParams.legacyElement]: null,
     [RecapParams.ptb]: encodeFlag(state.ptb),
     [RecapParams.bugfixes]: encodeFlag(state.bugfixes),
+    [RecapParams.step]: state.step === 'filters' ? FILTERS_STEP : null,
   };
 }
 

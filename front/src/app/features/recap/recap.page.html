@@ -55,7 +55,8 @@
               [totals]="recap.totals"
               [sinceLastGame]="sinceLastGame()"
               [view]="url().view"
-              [showRelaunch]="showRelaunch()"
+              [showRelaunch]="showRelaunch() && !filterStep()"
+              [showViewToggle]="!filterStep()"
               (changePeriod)="periodOpen.set(true)"
               (toggleView)="toggleView()"
               (relaunch)="relaunch()"
@@ -68,72 +69,62 @@
                     recap.interval.toIsLatest ? m().emptyPeriodHelp : m().emptyClosedPeriodHelp
                   "
                 />
+              } @else if (filterStep()) {
+                <section class="app-recap-etape" aria-labelledby="recap-filtres-titre">
+                  <app-en-tete-categorie
+                    [title]="m().filtersTitle"
+                    headingId="recap-filtres-titre"
+                  />
+                  <p class="app-aide">{{ m().filtersHelp }}</p>
+                  <ng-container [ngTemplateOutlet]="filtersPanel" />
+                  <div class="app-recap-etape__suite">
+                    <button class="pr-btn pr-btn--principal" type="button" (click)="showTimeline()">
+                      <app-icone name="chrono" />{{ resultsLabel() }}
+                    </button>
+                  </div>
+                </section>
               } @else {
-                <app-selecteur-role [value]="activeRole()" (valueChange)="setRole($event)" />
-                @if (galleryRows().length > 0 || gallerySelection().length > 0) {
-                  <app-galerie-filtres
-                    [rows]="galleryRows()"
-                    [selection]="gallerySelection()"
-                    (toggled)="toggleElement($event)"
-                    (cleared)="clearElements()"
-                  >
-                    @if (!filteredOut()) {
+                <div class="app-recap-outils">
+                  <div class="app-filtres__pied">
+                    <p class="pr-compte">
+                      <strong>{{ format.number(changeCount()) }}</strong>
+                      {{ common().changeNoun(changeCount()) }}
+                    </p>
+                    <div class="app-filtres__actions">
+                      @if (anyFilter() && !filteredOut()) {
+                        <button
+                          class="pr-btn pr-btn--discret app-effacer"
+                          type="button"
+                          (click)="clearFilters()"
+                        >
+                          {{ common().clearAll }}
+                        </button>
+                      }
                       <button
-                        galerieAction
                         class="pr-btn pr-btn--secondaire"
                         type="button"
-                        (click)="showResults()"
+                        aria-haspopup="dialog"
+                        (click)="filtersOpen.set(true)"
                       >
-                        {{ resultsLabel() }}
+                        <app-icone name="filtres" />{{ m().filters }}
+                        @if (activeFilters().length; as active) {
+                          <span class="app-pastille" aria-hidden="true">{{
+                            format.number(active)
+                          }}</span>
+                          <span class="sr-only"
+                            >,&nbsp;{{ m().activeFilters(format.number(active), active) }}</span
+                          >
+                        }
                       </button>
-                    }
-                  </app-galerie-filtres>
-                }
-                <div class="app-recap-filtres">
-                  <app-barre-filtres
-                    [label]="m().filterNature"
-                    [options]="natureOptions()"
-                    [selected]="url().natures"
-                    [count]="changeCount()"
-                    [countNoun]="common().changeNoun(changeCount())"
-                    [clearable]="anyFilter() && !filteredOut()"
-                    (selectedChange)="setNatures($event)"
-                    (cleared)="clearFilters()"
-                  >
-                    <button
-                      class="pr-btn pr-btn--discret app-effacer"
-                      type="button"
-                      [attr.aria-pressed]="showPtb()"
-                      (click)="togglePtb()"
-                    >
-                      {{ common().showPtb }}
-                    </button>
-                    @if (categoryOptions().length > 0) {
-                      <button
-                        class="pr-btn pr-btn--discret app-effacer"
-                        type="button"
-                        aria-controls="recap-plus-de-filtres"
-                        [attr.aria-expanded]="moreFilters()"
-                        (click)="moreFilters.set(!moreFilters())"
-                      >
-                        {{ moreFilters() ? m().fewerFilters : m().moreFilters }}
-                      </button>
-                    }
-                  </app-barre-filtres>
-                  <div
-                    id="recap-plus-de-filtres"
-                    class="app-recap-filtres"
-                    [hidden]="!moreFilters()"
-                  >
-                    @if (categoryOptions().length > 0) {
-                      <app-barre-filtres
-                        [label]="m().filterCategory"
-                        [options]="categoryOptions()"
-                        [selected]="url().categories"
-                        (selectedChange)="setCategories($event)"
-                      />
-                    }
+                    </div>
                   </div>
+                  @if (activeFilters().length > 0) {
+                    <ul class="app-recap-actifs" [attr.aria-label]="m().activeFiltersLabel">
+                      @for (active of activeFilters(); track active.key) {
+                        <li [attr.lang]="active.lang">{{ active.label }}</li>
+                      }
+                    </ul>
+                  }
                 </div>
 
                 @if (filteredOut()) {
@@ -291,6 +282,90 @@
     (archivedSourceRequested)="archivedSource.set({ source: $event })"
   />
 </ng-template>
+
+<!--
+  Panneau des filtres : à l'étape « Que voulez-vous voir ? » et dans la feuille « Filtres ». Dans la
+  feuille, le pied porte déjà l'action vers les résultats : la galerie n'en répète pas une seconde.
+-->
+<ng-template #filtersPanel let-inSheet>
+  <app-selecteur-role [value]="activeRole()" (valueChange)="setRole($event)" />
+  @if (galleryRows().length > 0 || gallerySelection().length > 0) {
+    <app-galerie-filtres
+      [rows]="galleryRows()"
+      [selection]="gallerySelection()"
+      (toggled)="toggleElement($event)"
+      (cleared)="clearElements()"
+    >
+      @if (!inSheet && !filteredOut()) {
+        <button
+          galerieAction
+          class="pr-btn pr-btn--secondaire"
+          type="button"
+          (click)="showTimeline()"
+        >
+          {{ resultsLabel() }}
+        </button>
+      }
+    </app-galerie-filtres>
+  }
+  <div class="app-recap-filtres">
+    <app-barre-filtres
+      [label]="m().filterNature"
+      [options]="natureOptions()"
+      [selected]="url().natures"
+      [count]="changeCount()"
+      [countNoun]="common().changeNoun(changeCount())"
+      [clearable]="anyFilter() && !filteredOut()"
+      (selectedChange)="setNatures($event)"
+      (cleared)="clearFilters()"
+    >
+      <button
+        class="pr-btn pr-btn--discret app-effacer"
+        type="button"
+        [attr.aria-pressed]="showPtb()"
+        (click)="togglePtb()"
+      >
+        {{ common().showPtb }}
+      </button>
+    </app-barre-filtres>
+    @if (categoryOptions().length > 0) {
+      <app-barre-filtres
+        [label]="m().filterCategory"
+        [options]="categoryOptions()"
+        [selected]="url().categories"
+        (selectedChange)="setCategories($event)"
+      />
+    }
+  </div>
+  @if (filteredOut()) {
+    <app-etat-vide
+      [title]="m().emptyFilters"
+      [actionLabel]="common().clearAll"
+      (action)="clearFilters()"
+    />
+  }
+</ng-template>
+
+<ng-template #filtersFooter>
+  <button class="pr-btn pr-btn--principal" type="button" (click)="filtersOpen.set(false)">
+    {{ resultsLabel() }}
+  </button>
+</ng-template>
+
+<app-feuille
+  [open]="filtersOpen()"
+  [title]="m().filters"
+  [full]="true"
+  [footer]="filtersFooter"
+  (closed)="filtersOpen.set(false)"
+>
+  @if (filtersOpen()) {
+    <ng-container
+      [ngTemplateOutlet]="filtersPanel"
+      [ngTemplateOutletContext]="{ $implicit: true }"
+    />
+  }
+</app-feuille>
 
 <app-feuille [open]="periodOpen()" [title]="m().periodTitle" (closed)="periodOpen.set(false)">
   @if (periodOpen()) {

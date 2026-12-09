@@ -25,7 +25,28 @@ describe('URL du récap', () => {
       elements: ['killer:the-trapper', 'perk:sprint-burst'],
       ptb: true,
       bugfixes: false,
+      step: 'results',
     });
+  });
+
+  it('chronologie par défaut : seule la vue état net s’écrit', () => {
+    expect(parseRecapUrl({}).view).toBe('chrono');
+    expect(parseRecapUrl({ view: 'net' }).view).toBe('net');
+    expect(recapUrlParams({ ...EMPTY_RECAP_URL_STATE, view: 'net' })).toEqual(
+      expect.objectContaining({ vue: 'net' }),
+    );
+    expect(recapUrlParams(EMPTY_RECAP_URL_STATE)).toEqual(expect.objectContaining({ vue: null }));
+  });
+
+  it('étape des filtres : lue et écrite en français, absente pour les résultats', () => {
+    const state = parseRecapUrl({ from: '2026-09-15', step: 'filtres' });
+
+    expect(state.step).toBe('filters');
+    expect(recapUrlParams(state)).toEqual(expect.objectContaining({ etape: 'filtres' }));
+    expect(recapUrlParams({ ...state, step: 'results' })).toEqual(
+      expect.objectContaining({ etape: null }),
+    );
+    expect(parseRecapUrl({ step: 'resultats' }).step).toBe('results');
   });
 
   it('ignore les valeurs inconnues ou mal formées', () => {
@@ -94,6 +115,7 @@ describe('URL du récap', () => {
       element: null,
       ptb: null,
       correctifs: null,
+      etape: null,
     });
     expect(
       parseRecapUrl({
