@@ -108,7 +108,7 @@ mod tests {
 
     fn config(updater: Option<serde_json::Value>) -> Config {
         let mut config: Config = serde_json::from_value(serde_json::json!({
-            "identifier": "fr.lindecker.dbdrecap.test"
+            "identifier": "com.lindecker.deadbydaylight-recap.test"
         }))
         .expect("configuration minimale valide");
         if let Some(updater) = updater {

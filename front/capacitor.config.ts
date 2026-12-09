@@ -4,7 +4,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 const isLocalNative = process.env['CAP_ENV'] === 'local';
 
 const config: CapacitorConfig = {
-  appId: 'fr.lindecker.dbdrecap',
+  appId: 'com.lindecker.deadbydaylightrecap',
   appName: 'DBD Patch Recap',
   webDir: 'dist/front/browser',
   backgroundColor: '#000000',

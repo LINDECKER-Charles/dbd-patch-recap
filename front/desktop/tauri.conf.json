@@ -3,7 +3,7 @@
   "productName": "DBD Patch Recap Dev",
   "mainBinaryName": "dbd-patch-recap-dev",
   "version": "../package.json",
-  "identifier": "fr.lindecker.dbdrecap.dev",
+  "identifier": "com.lindecker.deadbydaylight-recap.dev",
   "build": {
     "frontendDist": "../dist/desktop/browser",
     "devUrl": "http://localhost:4200",
