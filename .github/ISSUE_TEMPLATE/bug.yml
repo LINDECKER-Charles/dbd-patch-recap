@@ -1,0 +1,48 @@
+name: Bug
+description: Un comportement incorrect du site, de l'API, de l'application de bureau ou de l'APK de test.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Une faille de sécurité ne se signale pas ici : voir SECURITY.md.
+  - type: dropdown
+    id: composant
+    attributes:
+      label: Où
+      options:
+        - Site (deadbydaylight-patch.com)
+        - Application de bureau
+        - APK Android de test
+        - API
+        - Contenu du récap (changement manquant, mal classé, mal daté)
+    validations:
+      required: true
+  - type: textarea
+    id: constat
+    attributes:
+      label: Constat
+      description: Ce qui se passe, et ce qui était attendu.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: Les étapes, ou l'URL de la page concernée. Pour le contenu, la version du patch et l'élément.
+      placeholder: |
+        1. Ouvrir …
+        2. Choisir …
+        3. Constater …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Version de l'application de bureau ou de l'APK, navigateur et système pour le site.
+  - type: textarea
+    id: captures
+    attributes:
+      label: Captures ou journaux
+      description: Facultatif. Retirez toute donnée personnelle.

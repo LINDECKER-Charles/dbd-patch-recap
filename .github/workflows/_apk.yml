@@ -114,7 +114,7 @@ jobs:
           path: ${{ runner.temp }}/apk-config
       - name: Set the channel's Angular environment
         run: cp "$RUNNER_TEMP/apk-config/environment.mobile.ts" front/src/environments/environment.mobile.ts
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: front/.nvmrc
           cache: npm

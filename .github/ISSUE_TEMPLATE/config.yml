@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Faille de sécurité
+    url: https://github.com/LINDECKER-Charles/dbd-patch-recap/security/advisories/new
+    about: À signaler en privé, jamais dans une issue publique (voir SECURITY.md).
+  - name: Problème avec le jeu lui-même
+    url: https://support.deadbydaylight.com/
+    about: Le projet n'est pas affilié à Behaviour Interactive ; le jeu relève de son support officiel.
