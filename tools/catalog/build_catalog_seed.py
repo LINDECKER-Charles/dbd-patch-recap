@@ -15,7 +15,8 @@ Usage : python -I -X utf8 build_catalog_seed.py <chemin dbd-assets> [--out catal
               elements : nom, alias et date de sortie par cle (une cle absente de l'extraction est une erreur ;
               la date corrigee d'un personnage passe a son pouvoir et a ses perks) ;
               additions : elements absents du site officiel (licences sans fiche, perks generales), noms et
-              metadonnees seulement, sans visuel (une cle deja extraite ou un proprietaire inconnu est une erreur).
+              metadonnees, plus media quand le fonds tient leurs visuels (scripts/dbd_complements.py de dbd-assets) ;
+              une cle deja extraite, un proprietaire inconnu ou un media absent du fonds est une erreur.
 
 --previous : conserve les cles deja attribuees (apparie par source.id Strapi) si un nom a change.
 Les chemins media sont RELATIFS a <dbd-assets>/assets ; aucun visuel n'est copie.
@@ -128,11 +129,25 @@ class Media:
 
 ADDITION_KINDS = ("killer", "power", "survivor", "perk")
 NO_MEDIA = {"icon": None, "portrait": None, "render": None, "keyart": None}
+ADDITION_MEDIA_SLOTS = {"icon", "portrait", "render", "renderAlt", "background", "backgroundAlt"}
 
 
-def apply_additions(elements: list[dict], path: Path) -> None:
+def addition_media(item: dict, root: Path) -> dict:
+    """Visuels d'un ajout : chemins relatifs a <dbd-assets>/assets, que le fonds doit tenir (scripts/dbd_complements.py)."""
+    media = item.get("media") or {}
+    for slot, rel in media.items():
+        if slot not in ADDITION_MEDIA_SLOTS:
+            sys.exit(f"addition {item['key']} : media.{slot} non pris en charge ({sorted(ADDITION_MEDIA_SLOTS)})")
+        if not isinstance(rel, str) or rel.startswith(("/", "assets/")) or ".." in Path(rel).parts:
+            sys.exit(f"addition {item['key']} : media.{slot} doit etre un chemin relatif a dbd-assets/assets ({rel!r})")
+        if not (root / "assets" / rel).is_file():
+            sys.exit(f"addition {item['key']} : media.{slot} absent du fonds ({rel}) ; lancer scripts/dbd_complements.py")
+    return NO_MEDIA | media
+
+
+def apply_additions(elements: list[dict], path: Path, root: Path) -> None:
     """Ajoute les elements absents du fonds (personnages sous licence sans fiche officielle, perks generales sans
-    proprietaire) : noms, role, proprietaire."""
+    proprietaire) : noms, role, proprietaire, et visuels quand le fonds les tient."""
     if not path.exists():
         return
     additions = load(path).get("additions", [])
@@ -154,7 +169,7 @@ def apply_additions(elements: list[dict], path: Path) -> None:
             "releaseDate": item.get("releaseDate"), "description": None, "descriptionFr": None,
             "aliases": [a for a in dict.fromkeys(item.get("aliases", [])) if a != item["name"]],
             "inclusion": item.get("inclusion"),
-            "media": dict(NO_MEDIA),
+            "media": addition_media(item, root),
             "source": {"id": None, "slug": item["key"].split(":", 1)[1], "file": "tools/catalog/overrides.json",
                        "jsonPath": "additions", "reason": item.get("reason")},
         })
@@ -389,7 +404,7 @@ def main() -> None:
             })
 
     apply_overrides(elements, args.overrides)
-    apply_additions(elements, args.overrides)
+    apply_additions(elements, args.overrides, root)
     elements.sort(key=lambda e: (["chapter", "realm", "map", "killer", "power", "survivor", "perk"].index(e["kind"]), e["key"]))
     out = {"generatedFrom": "dbd-assets dump/sites/official (deadbydaylight.com page-data Gatsby/Strapi) + index/assets.jsonl",
            "mediaRoot": "dbd-assets/assets", "format": 1,

@@ -56,6 +56,22 @@ public sealed class CatalogSeederTests(PostgresFixture fixture) : IntegrationTes
     }
 
     [Fact]
+    public async Task Licensed_additions_carry_their_official_visuals_from_the_fund()
+    {
+        await SeedAsync();
+
+        await using var database = CreateDbContext();
+        var media = await database.Elements
+            .Where(element => element.Key == "killer:the-shape" || element.Key == "power:the-good-guy" || element.Key == "perk:keep-them-waiting")
+            .ToDictionaryAsync(element => element.Key, element => element.Media);
+
+        Assert.Equal("03-personnages/tueurs/the-shape/portrait.png", media["killer:the-shape"].Portrait);
+        Assert.Equal("05-pouvoirs/the-good-guy/playtime-s-over.gif", media["power:the-good-guy"].Icon);
+        // Perk renommée à la fin de la licence : icône officielle d'avant le renommage (ADR 0013).
+        Assert.Equal("04-perks/tueurs/the-shape/save-the-best-for-last.png", media["perk:keep-them-waiting"].Icon);
+    }
+
+    [Fact]
     public async Task Seeding_twice_changes_nothing()
     {
         await SeedAsync();

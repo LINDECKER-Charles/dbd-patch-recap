@@ -3130,9 +3130,10 @@
    "inclusion": "franchiseDLC",
    "media": {
     "icon": null,
-    "portrait": null,
-    "render": null,
-    "keyart": null
+    "portrait": "03-personnages/tueurs/the-cenobite/portrait.png",
+    "render": "03-personnages/tueurs/the-cenobite/rendu.png",
+    "keyart": null,
+    "background": "03-personnages/tueurs/the-cenobite/fond.png"
    },
    "source": {
     "id": null,
@@ -3468,9 +3469,10 @@
    "inclusion": "franchiseDLC",
    "media": {
     "icon": null,
-    "portrait": null,
-    "render": null,
-    "keyart": null
+    "portrait": "03-personnages/tueurs/the-good-guy/portrait.png",
+    "render": "03-personnages/tueurs/the-good-guy/rendu.png",
+    "keyart": null,
+    "background": "03-personnages/tueurs/the-good-guy/fond.png"
    },
    "source": {
     "id": null,
@@ -4081,9 +4083,10 @@
    "inclusion": "franchiseDLC",
    "media": {
     "icon": null,
-    "portrait": null,
-    "render": null,
-    "keyart": null
+    "portrait": "03-personnages/tueurs/the-shape/portrait.png",
+    "render": "03-personnages/tueurs/the-shape/rendu.png",
+    "keyart": null,
+    "background": "03-personnages/tueurs/the-shape/fond.png"
    },
    "source": {
     "id": null,
@@ -4612,7 +4615,7 @@
    "aliases": [],
    "inclusion": "franchiseDLC",
    "media": {
-    "icon": null,
+    "icon": "05-pouvoirs/the-cenobite/summons-of-pain.jpg",
     "portrait": null,
     "render": null,
     "keyart": null
@@ -4882,7 +4885,7 @@
    "aliases": [],
    "inclusion": "franchiseDLC",
    "media": {
-    "icon": null,
+    "icon": "05-pouvoirs/the-good-guy/playtime-s-over.gif",
     "portrait": null,
     "render": null,
     "keyart": null
@@ -5368,7 +5371,7 @@
    "aliases": [],
    "inclusion": "franchiseDLC",
    "media": {
-    "icon": null,
+    "icon": "05-pouvoirs/the-shape/evil-within.png",
     "portrait": null,
     "render": null,
     "keyart": null
@@ -6562,9 +6565,10 @@
    "inclusion": "franchiseDLC",
    "media": {
     "icon": null,
-    "portrait": null,
-    "render": null,
-    "keyart": null
+    "portrait": "03-personnages/survivants/laurie-strode/portrait.png",
+    "render": "03-personnages/survivants/laurie-strode/rendu.png",
+    "keyart": null,
+    "background": "03-personnages/survivants/laurie-strode/fond.png"
    },
    "source": {
     "id": null,
@@ -7989,7 +7993,7 @@
    "aliases": [],
    "inclusion": "franchiseDLC",
    "media": {
-    "icon": null,
+    "icon": "04-perks/tueurs/the-good-guy/batteries-included.png",
     "portrait": null,
     "render": null,
     "keyart": null
@@ -8610,7 +8614,7 @@
    "aliases": [],
    "inclusion": "franchiseDLC",
    "media": {
-    "icon": null,
+    "icon": "04-perks/survivants/laurie-strode/object-of-obsession.png",
     "portrait": null,
     "render": null,
     "keyart": null
@@ -9258,7 +9262,7 @@
    "aliases": [],
    "inclusion": "franchiseDLC",
    "media": {
-    "icon": null,
+    "icon": "04-perks/tueurs/the-shape/dying-light.png",
     "portrait": null,
     "render": null,
     "keyart": null
@@ -9906,7 +9910,7 @@
    "aliases": [],
    "inclusion": "franchiseDLC",
    "media": {
-    "icon": null,
+    "icon": "04-perks/survivants/laurie-strode/sole-survivor.png",
     "portrait": null,
     "render": null,
     "keyart": null
@@ -10608,7 +10612,7 @@
    "aliases": [],
    "inclusion": "franchiseDLC",
    "media": {
-    "icon": null,
+    "icon": "04-perks/tueurs/the-good-guy/friends-til-the-end.png",
     "portrait": null,
     "render": null,
     "keyart": null
@@ -11094,7 +11098,7 @@
    "aliases": [],
    "inclusion": "franchiseDLC",
    "media": {
-    "icon": null,
+    "icon": "04-perks/tueurs/the-cenobite/hex-plaything.png",
     "portrait": null,
     "render": null,
     "keyart": null
@@ -11445,7 +11449,7 @@
    "aliases": [],
    "inclusion": "franchiseDLC",
    "media": {
-    "icon": null,
+    "icon": "04-perks/tueurs/the-good-guy/hex-two-can-play.png",
     "portrait": null,
     "render": null,
     "keyart": null
@@ -11985,7 +11989,7 @@
    "aliases": [],
    "inclusion": "franchiseDLC",
    "media": {
-    "icon": null,
+    "icon": "04-perks/tueurs/the-shape/save-the-best-for-last.png",
     "portrait": null,
     "render": null,
     "keyart": null
@@ -12822,7 +12826,7 @@
    "aliases": [],
    "inclusion": "franchiseDLC",
    "media": {
-    "icon": null,
+    "icon": "04-perks/tueurs/the-cenobite/deadlock.png",
     "portrait": null,
     "render": null,
     "keyart": null
@@ -14228,7 +14232,7 @@
    "aliases": [],
    "inclusion": "franchiseDLC",
    "media": {
-    "icon": null,
+    "icon": "04-perks/tueurs/the-cenobite/scourge-hook-gift-of-pain.png",
     "portrait": null,
     "render": null,
     "keyart": null
@@ -14309,7 +14313,7 @@
    "aliases": [],
    "inclusion": "franchiseDLC",
    "media": {
-    "icon": null,
+    "icon": "04-perks/tueurs/the-shape/play-with-your-food.png",
     "portrait": null,
     "render": null,
     "keyart": null
@@ -16145,7 +16149,7 @@
    "aliases": [],
    "inclusion": "franchiseDLC",
    "media": {
-    "icon": null,
+    "icon": "04-perks/survivants/laurie-strode/decisive-strike.png",
     "portrait": null,
     "render": null,
     "keyart": null
