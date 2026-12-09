@@ -32,8 +32,10 @@ export class RecapHeader {
   readonly totals = input.required<RecapTotals>();
   /** La période commence à la date de dernière partie mémorisée. */
   readonly sinceLastGame = input(false);
-  readonly view = input<RecapView>('net');
+  readonly view = input<RecapView>('chrono');
   readonly showRelaunch = input(false);
+  /** Bascule chronologie / état net : sans objet tant qu'aucun résultat n'est affiché. */
+  readonly showViewToggle = input(true);
 
   readonly changePeriod = output<void>();
   readonly toggleView = output<void>();

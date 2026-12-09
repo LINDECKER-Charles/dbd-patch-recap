@@ -32,6 +32,16 @@ describe('RecapHeader', () => {
     expect(root.querySelectorAll('.pr-btn--principal')).toHaveLength(1);
   });
 
+  it('masque la bascule de vue à la demande (étape des filtres)', async () => {
+    const fixture = await render(RecapHeader, { interval: interval(), totals: TOTALS });
+    const root = fixture.nativeElement as HTMLElement;
+    expect(textOf(root.querySelector('.pr-btn--discret'))).toBe('Vue état net');
+
+    fixture.componentRef.setInput('showViewToggle', false);
+    await fixture.whenStable();
+    expect(root.querySelector('.pr-btn--discret')).toBeNull();
+  });
+
   it('dit qu’aucun patch n’est sorti depuis', async () => {
     const fixture = await render(RecapHeader, {
       interval: interval(),

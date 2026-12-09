@@ -1,12 +1,13 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   effect,
   ElementRef as DomRef,
   inject,
+  Injector,
   input,
-  linkedSignal,
   signal,
   untracked,
 } from '@angular/core';
@@ -102,10 +103,20 @@ import {
 
 const LOADING_SHAPES: readonly SkeletonShape[] = ['title', 'line', 'role', 'card', 'card'];
 
+/** Un filtre actif, nommé dans le résumé des résultats ; `lang` pour un nom anglais du jeu. */
+interface ActiveFilter {
+  readonly key: string;
+  readonly label: string;
+  readonly lang: string | null;
+}
+
 /**
  * E1 — Récap (UC1, F1 à F4, F8). Un récap est chargé par période (et PTB) ; rôle, natures,
- * catégories, éléments (galerie de filtres), vue et repli des correctifs se calculent sur l'appareil. Tout l'état
- * partageable vit dans l'URL ; rôle et PTB absents de l'URL suivent les préférences.
+ * catégories, éléments (galerie de filtres), vue et repli des correctifs se calculent sur l'appareil.
+ * Tout l'état partageable vit dans l'URL ; rôle et PTB absents de l'URL suivent les préférences.
+ * Parcours (ADR 0012) : la période choisie mène à l'étape « Que voulez-vous voir ? », qui mène à la
+ * chronologie ; les filtres s'y rouvrent dans une feuille. Les filtres s'appliquent au geste, à
+ * l'étape comme dans la feuille : aucun brouillon, l'URL reste la seule source.
  */
 @Component({
   selector: 'app-recap-page',
@@ -152,6 +163,7 @@ export class RecapPage {
   private readonly metaService = inject(MetaService);
   private readonly elementsService = inject(ElementsService);
   private readonly host = inject<DomRef<HTMLElement>>(DomRef);
+  private readonly injector = inject(Injector);
   protected readonly loadingShapes = LOADING_SHAPES;
   protected readonly dot = DOT;
 
@@ -168,6 +180,7 @@ export class RecapPage {
   readonly element = input<string | null | undefined>(undefined);
   readonly ptb = input<string | null | undefined>(undefined);
   readonly correctifs = input<string | null | undefined>(undefined);
+  readonly etape = input<string | null | undefined>(undefined);
 
   protected readonly url = computed(() =>
     parseRecapUrl({
@@ -182,6 +195,7 @@ export class RecapPage {
       legacyElement: this.element(),
       ptb: this.ptb(),
       bugfixes: this.correctifs(),
+      step: this.etape(),
     }),
   );
 
@@ -378,13 +392,33 @@ export class RecapPage {
     }
     return fixes > 0 ? this.m().seeFixes(this.format.number(fixes), fixes) : this.m().seeResults;
   });
-  /**
-   * Rangée « Plus de filtres » : s'ouvre d'elle-même dès qu'un de ses filtres est actif et ne se
-   * referme qu'à la demande (retirer la dernière catégorie ne la cache pas sous le doigt).
-   */
-  protected readonly moreFilters = linkedSignal<boolean, boolean>({
-    source: () => this.url().categories.length > 0,
-    computation: (active, previous) => active || (previous?.value ?? false),
+  /** Étape des filtres : seulement sur un récap chargé ; chargement, erreur et vide gardent leur état. */
+  protected readonly filterStep = computed(() => this.url().step === 'filters');
+  /** Filtres actifs, dans l'ordre du panneau : rôle, éléments, natures, PTB, catégories. */
+  protected readonly activeFilters = computed<readonly ActiveFilter[]>(() => {
+    const role = this.activeRole();
+    const url = this.url();
+    return [
+      ...(role === 'both'
+        ? []
+        : [{ key: `role:${role}`, label: this.labels.role(role), lang: null }]),
+      ...this.gallerySelection().map((chosen) => ({
+        key: chosen.key,
+        label: chosen.label,
+        lang: 'en',
+      })),
+      ...url.natures.map((nature) => ({
+        key: `nature:${nature}`,
+        label: this.labels.nature(nature),
+        lang: null,
+      })),
+      ...(this.showPtb() ? [{ key: 'ptb', label: this.m().ptbIncluded, lang: null }] : []),
+      ...url.categories.map((category) => ({
+        key: `cat:${category}`,
+        label: this.labels.category(category),
+        lang: null,
+      })),
+    ];
   });
 
   // ---------- En-tête ----------
@@ -428,6 +462,7 @@ export class RecapPage {
   // ---------- Feuilles ----------
 
   protected readonly periodOpen = signal(false);
+  protected readonly filtersOpen = signal(false);
   protected readonly archivedSource = signal<ArchivedSource | null>(null);
   protected readonly periodInitial = computed<PeriodInitial>(() => {
     const url = this.url();
@@ -567,15 +602,11 @@ export class RecapPage {
     this.navigate({ elements: toggleElement(this.url().elements, key), role: this.activeRole() });
   }
 
-  /** Premier résultat (titre de sa section) : défilé en haut de l'écran et focalisé. */
-  protected showResults(): void {
-    const heading = this.host.nativeElement.querySelector<HTMLElement>('section.app-categorie h2');
-    if (heading === null) {
-      return;
-    }
-    heading.tabIndex = -1;
-    heading.scrollIntoView?.({ block: 'start' });
-    heading.focus({ preventScroll: true });
+  /** L'étape cède la place aux résultats, lus depuis le haut : titre du récap focalisé. */
+  protected showTimeline(): void {
+    void this.navigate({ step: 'results' }).then(() =>
+      afterNextRender(() => this.revealTop(true), { injector: this.injector }),
+    );
   }
 
   protected clearElements(): void {
@@ -610,16 +641,18 @@ export class RecapPage {
     this.navigate({ from: null, fromVersion: null, to: null });
   }
 
+  /** Une période choisie (accueil ou feuille) mène à l'étape des filtres, lue depuis le haut. */
   protected applyPeriod(selection: PeriodSelection): void {
     if (selection.remember && selection.from !== undefined) {
       this.preferences.setLastPlayed(selection.from);
     }
     this.periodOpen.set(false);
-    this.navigate({
+    void this.navigate({
       from: selection.from ?? null,
       fromVersion: selection.fromVersion ?? null,
       to: selection.to ?? null,
-    });
+      step: 'filters',
+    }).then(() => afterNextRender(() => this.revealTop(false), { injector: this.injector }));
   }
 
   protected retry(): void {
@@ -650,8 +683,20 @@ export class RecapPage {
         );
   }
 
-  private navigate(patch: Partial<RecapUrlState>): void {
-    void this.router.navigate([], {
+  /**
+   * Page défilée en haut ; le titre du récap prend le focus s'il est demandé et rendu (pendant un
+   * chargement, il n'existe pas encore).
+   */
+  private revealTop(focusTitle: boolean): void {
+    const root = this.host.nativeElement;
+    void root.querySelector('ion-content')?.scrollToTop?.(0);
+    if (focusTitle) {
+      root.querySelector<HTMLElement>('.pr-recap__titre')?.focus({ preventScroll: true });
+    }
+  }
+
+  private navigate(patch: Partial<RecapUrlState>): Promise<boolean> {
+    return this.router.navigate([], {
       relativeTo: this.route,
       queryParams: recapUrlParams({ ...this.url(), ...patch }),
       replaceUrl: true,

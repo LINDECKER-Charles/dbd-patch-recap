@@ -12,6 +12,7 @@ export type GlyphName =
   | 'calendrier'
   | 'hors-ligne'
   | 'reglages'
+  | 'filtres'
   | 'fermer';
 
 /** Glyphe décoratif : le sens est toujours porté par un libellé voisin. */
@@ -67,6 +68,9 @@ export type GlyphName =
         @case ('reglages') {
           <path d="M1.5 3h9M1.5 9h9" />
           <path d="M4 1.5v3M8 7.5v3" />
+        }
+        @case ('filtres') {
+          <path d="M1.5 2h9L7 6.5v3.5l-2 1V6.5z" />
         }
         @case ('fermer') {
           <path d="M2 2l8 8M10 2l-8 8" />

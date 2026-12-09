@@ -14,8 +14,10 @@
     <button class="pr-btn pr-btn--secondaire" type="button" (click)="changePeriod.emit()">
       <app-icone name="calendrier" />{{ m().changePeriod }}
     </button>
-    <button class="pr-btn pr-btn--discret" type="button" (click)="toggleView.emit()">
-      {{ toggleLabel() }}
-    </button>
+    @if (showViewToggle()) {
+      <button class="pr-btn pr-btn--discret" type="button" (click)="toggleView.emit()">
+        {{ toggleLabel() }}
+      </button>
+    }
   </div>
 </section>
