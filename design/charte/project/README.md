@@ -151,14 +151,17 @@ Le site compose ses titres en **Impact Label**, une fonte à l'aspect d'étiquet
 - **Compétences** : les icônes du site, déjà en losange avec leur fond, affichées telles quelles (`object-fit: contain`), 56 px en carte de changement, 64 px en grille. La couleur du fond change selon le lot d'export (orange, violet, vert, transparent) et ne signifie rien : ni rareté, ni rôle. Fichiers : `dbd-assets/assets/04-perks/<tueurs|survivants>/<personnage>/<compétence>.png`.
 - **Pouvoirs** : icône carrée, `05-pouvoirs/<tueur>/<pouvoir>.png`.
 - **Personnages** : portrait carré à fond rouge (tueur) ou bleu (survivant) intégré, `03-personnages/<role>/<slug>/portrait.png` ; rendus plein pied (`rendu.png`) pour la fiche élément.
-- **Add-ons, objets, offrandes** : le site officiel n'en publie aucune image ; le fonds n'en a donc pas. Emplacement vide de la forme de la famille (biseau, biseau, rond) en `surface-haute`, deux initiales en `texte-doux`. Ne pas aller les chercher sur les wikis et sites communautaires écartés du fonds.
-- **Rôles** : `Pictogrammes/killer-icon.png`, `survivor-icon.png`, toujours à côté du libellé.
+- **Tout a une icône** (ADR 0011). Le site officiel ne publie aucune image d'add-on, d'objet ni d'offrande, ni de vue par map ; le fonds n'en a donc pas. Ne pas aller les chercher sur les wikis et sites communautaires écartés du fonds. À la place, l'image la plus proche qu'a le fonds (règle Icône de l'API) :
+  - add-on ou objet d'un tueur : l'icône de son pouvoir, posée dans le biseau de la famille (`surface-haute`) pour ne pas passer pour le pouvoir ;
+  - map : la première vue de son royaume, recadrée (`pr-icone--vue`).
+- **Pictogrammes maison** (composant Pictogramme) : sans image du tout (add-on de survivant, offrande, compétence générale, personnage sous licence, et partout sous Q10), le pictogramme de la famille, en `texte-doux` dans la forme de la famille. Tracés originaux au trait, aucun visuel de Behaviour : servis en production. Les puces de filtre et le sélecteur de rôle portent aussi le leur.
+- **Rôles** : pictogrammes maison `tueur`, `survivant`, `les-deux`, toujours à côté du libellé. `Pictogrammes/killer-icon.png` et `survivor-icon.png` restent une référence du site, sous Q10.
 - **Interface** : glyphes SVG 12 à 16 px, trait 1,5 à 2 px, `currentColor` (voir BadgeNature, ReferenceSource, ChampRecherche). Pour les icônes système (onglets, retour, partage), Ionicons en variante pleine (`-sharp` de préférence, coins droits) ; à valider, aucune icône d'interface du site n'étant réutilisable.
 
 ## Imagerie
 
 - **Key arts de chapitre** (`07-chapitres/<n>-<slug>/keyart.*`) : seulement dans la chronologie et la fiche patch d'un chapitre, en 16:9, décoratives.
-- **Vues de maps** (`06-maps/<map>/vue-NN.jpg`) : fiche d'une map.
+- **Vues de maps** (`06-maps/<map>/vue-NN.jpg`) : fiche d'une map ; la première, recadrée au carré, sert d'icône aux maps du royaume.
 - **Textures** (`Textures/`) : brouillard et sections du site, en fond d'en-tête sur bureau seulement, toujours sous `voile` ou dégradé.
 - Aucun texte d'interface incrusté dans une image ; aucune image recadrée sur un visage pour illustrer un changement.
 
