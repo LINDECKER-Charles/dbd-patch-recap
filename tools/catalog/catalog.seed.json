@@ -1790,7 +1790,7 @@
    "key": "realm:hartshorne-mall",
    "kind": "realm",
    "name": "Hartshorne Mall",
-   "nameFr": "hartshorne-mall",
+   "nameFr": null,
    "role": null,
    "ownerKey": null,
    "chapterKey": null,
