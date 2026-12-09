@@ -6,7 +6,8 @@ const isLocalNative = process.env['CAP_ENV'] === 'local';
 const config: CapacitorConfig = {
   appId: 'com.lindecker.deadbydaylightrecap',
   appName: 'DBD Patch Recap',
-  webDir: 'dist/front/browser',
+  // Configuration `mobile` d'angular.json : ni /config.json, environnement du canal.
+  webDir: 'dist/mobile/browser',
   backgroundColor: '#000000',
   server: {
     ...(isLocalNative ? { androidScheme: 'http' } : {}),

@@ -1,8 +1,9 @@
 import type { AppEnvironment } from './environment.model';
 
 /**
- * Repli de production. Sur le web, /config.json (écrit par le conteneur nginx) fait foi. Une app
- * empaquetée doit être construite avec l'URL publique de l'API : la renseigner ici avant `cap sync`.
+ * Repli de production. Sur le web, /config.json (écrit par le conteneur nginx) fait foi. Les apps
+ * empaquetées ont leur propre environnement : environment.mobile.ts (Capacitor, configuration
+ * `mobile`) et environment.desktop.ts (Tauri, configuration `desktop`).
  */
 export const environment = {
   production: true,
