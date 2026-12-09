@@ -82,9 +82,9 @@ class Channel:
 # (IndexedDB de la WebView). Ne jamais en changer un : les installations existantes seraient
 # orphelines. La variante de developpement est celle de front/desktop/tauri.conf.json.
 CHANNELS = {
-    "staging": Channel("staging", "DBD Patch Recap Staging", "fr.lindecker.dbdrecap.staging",
+    "staging": Channel("staging", "DBD Patch Recap Staging", "com.lindecker.deadbydaylight-recap.staging",
                        "dbd-patch-recap-staging", "staging", rolling=True),
-    "production": Channel("production", "DBD Patch Recap", "fr.lindecker.dbdrecap",
+    "production": Channel("production", "DBD Patch Recap", "com.lindecker.deadbydaylight-recap",
                           "dbd-patch-recap", "production", rolling=False),
 }
 

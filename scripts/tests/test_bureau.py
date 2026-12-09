@@ -84,7 +84,7 @@ class PrepareTests(BureauTestCase):
                           "tag": "desktop-staging", "asset": "dbd-patch-recap-staging-windows-x64-setup.exe"},
                          self.outputs())
         config = self.release_config()
-        self.assertEqual("fr.lindecker.dbdrecap.staging", config["identifier"])
+        self.assertEqual("com.lindecker.deadbydaylight-recap.staging", config["identifier"])
         self.assertEqual("DBD Patch Recap Staging", config["productName"])
         self.assertEqual("0.4.2+183", config["version"])
         csp = config["app"]["security"]["csp"]
@@ -111,7 +111,7 @@ class PrepareTests(BureauTestCase):
         self.assertEqual("v0.4.2", self.outputs()["tag"])
         self.assertEqual("dbd-patch-recap-0.4.2-windows-x64-setup.exe", self.outputs()["asset"])
         config = self.release_config()
-        self.assertEqual("fr.lindecker.dbdrecap", config["identifier"])
+        self.assertEqual("com.lindecker.deadbydaylight-recap", config["identifier"])
         self.assertEqual([f"https://github.com/{REPOSITORY}/releases/latest/download/latest.json"],
                          config["plugins"]["updater"]["endpoints"])
         self.assertTrue(config["app"]["security"]["csp"]["connect-src"].endswith(" https://dbd.exemple.fr"))
