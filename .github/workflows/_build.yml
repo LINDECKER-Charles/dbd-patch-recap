@@ -33,6 +33,9 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
           persist-credentials: false
+          # Visuels de l'image web (media/, ADR 0016). Seul job a les tirer : quota de bande
+          # passante Git LFS du compte.
+          lfs: true
       - name: Identify the image repository
         env:
           EXPECTED_REF: ${{ inputs.ref }}

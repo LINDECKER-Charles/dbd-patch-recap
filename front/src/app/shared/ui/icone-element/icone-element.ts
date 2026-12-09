@@ -22,7 +22,7 @@ const PIXELS: Readonly<Record<IconSize, number>> = { card: 56, grid: 64, small: 
 
 /**
  * IconeElement de la charte. Toujours une icône : l'image de l'élément (règle Icône de l'API), et
- * sans image (Q10, rien dans le fonds) ou en cas d'échec de chargement, le pictogramme de la
+ * sans image (rien dans le fonds) ou en cas d'échec de chargement, le pictogramme de la
  * famille dans sa forme (ADR 0011). Une image que l'API marque `framed` (glyphe du jeu sans cadre,
  * image prêtée par le propriétaire ; ADR 0013) s'affiche dans cette même forme. Une image en échec
  * n'est jamais retentée.

@@ -4,7 +4,7 @@ using Microsoft.Extensions.Options;
 namespace DbdPatchRecap.Api.Features.Shared;
 
 /// <summary>
-/// Seul lecteur de <c>Media:Enabled</c> (ADR 0007) : une image vaut <c>/media/&lt;chemin relatif&gt;</c>
+/// Seul lecteur de <c>Media:Enabled</c> (ADR 0016) : une image vaut <c>/media/&lt;chemin relatif&gt;</c>
 /// quand les visuels sont activés, <c>null</c> partout sinon. Les dimensions ne sont pas connues du référentiel.
 /// </summary>
 internal sealed class ImageRefFactory(IOptions<MediaOptions> options)

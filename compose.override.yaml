@@ -20,8 +20,6 @@ services:
     environment:
       # Pages d'erreur detaillees et OpenAPI : jamais dans compose.yaml, qui sert aussi la prod.
       ASPNETCORE_ENVIRONMENT: Development
-      # Le fonds de dbd-assets est monte dans `web` : l'API peut en citer les chemins.
-      Media__Enabled: "true"
 
   worker:
     environment:
@@ -30,15 +28,3 @@ services:
   web:
     ports:
       - "${DEV_BIND_ADDRESS:-127.0.0.1}:${WEB_PORT:-4310}:8080"
-    volumes:
-      # Q10 du cadrage : l'usage des visuels de Behaviour n'est pas tranche. Ils ne sont donc
-      # servis qu'en developpement, depuis le fonds trie du depot voisin, en lecture seule, et
-      # n'entrent JAMAIS dans une image. Sans ce montage, /media/ repond 404 (dossier vide de
-      # l'image). Dossier absent = `up` echoue (create_host_path: false) plutot que de creer un
-      # dossier vide appartenant a root : pointer DBD_ASSETS_DIR ailleurs au besoin.
-      - type: bind
-        source: ${DBD_ASSETS_DIR:-../dbd-assets/assets}
-        target: /srv/media
-        read_only: true
-        bind:
-          create_host_path: false
