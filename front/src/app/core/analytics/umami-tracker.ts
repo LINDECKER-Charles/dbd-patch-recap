@@ -1,22 +1,23 @@
 import { DOCUMENT } from '@angular/common';
 import { inject, Injectable } from '@angular/core';
-import { Capacitor } from '@capacitor/core';
 import type { AppConfig } from '../config/app-config';
+import { isPackagedShell } from '../platform/packaged-shell';
 
 /** Servi sous la même origine que le site (relais de l'edge) : la CSP 'self' le couvre. */
 export const UMAMI_SCRIPT_PATH = '/u/script.js';
 
 /**
- * Mesure d'audience Umami : injectée seulement dans un navigateur (jamais sous Capacitor) et
- * seulement si un identifiant de site est configuré. Les URL partent sans requête ni fragment :
- * `debut` (date de dernière partie) et `q` (recherche) restent sur l'appareil.
+ * Mesure d'audience Umami : injectée seulement dans un navigateur (jamais sous Capacitor ni
+ * Tauri, dont l'origine n'est pas le site) et seulement si un identifiant de site est configuré.
+ * Les URL partent sans requête ni fragment : `debut` (date de dernière partie) et `q`
+ * (recherche) restent sur l'appareil.
  */
 @Injectable({ providedIn: 'root' })
 export class UmamiTracker {
   private readonly document = inject(DOCUMENT);
 
-  install(config: AppConfig, native = Capacitor.isNativePlatform()): boolean {
-    if (native || config.umamiWebsiteId === '' || this.isInstalled()) {
+  install(config: AppConfig, packaged = isPackagedShell()): boolean {
+    if (packaged || config.umamiWebsiteId === '' || this.isInstalled()) {
       return false;
     }
     const script = this.document.createElement('script');

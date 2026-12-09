@@ -4,9 +4,9 @@ import {
   makeEnvironmentProviders,
   provideAppInitializer,
 } from '@angular/core';
-import { Capacitor } from '@capacitor/core';
 import { environment } from '../../../environments/environment';
 import { UmamiTracker } from '../analytics/umami-tracker';
+import { isPackagedShell } from '../platform/packaged-shell';
 import { APP_CONFIG } from './app-config';
 import { AppConfigStore, loadAppConfig } from './app-config-loader';
 
@@ -17,9 +17,7 @@ export function provideAppConfig(): EnvironmentProviders {
     provideAppInitializer(async () => {
       const store = inject(AppConfigStore);
       const tracker = inject(UmamiTracker);
-      store.set(
-        await loadAppConfig(environment.config, { packaged: Capacitor.isNativePlatform() }),
-      );
+      store.set(await loadAppConfig(environment.config, { packaged: isPackagedShell() }));
       tracker.install(store.value);
     }),
   ]);

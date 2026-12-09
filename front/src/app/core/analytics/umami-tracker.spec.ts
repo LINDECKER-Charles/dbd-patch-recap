@@ -31,7 +31,7 @@ describe('UmamiTracker', () => {
     expect(document.head.querySelectorAll('script')).toHaveLength(1);
   });
 
-  it('ne mesure rien sans identifiant ni sous Capacitor', () => {
+  it('ne mesure rien sans identifiant ni dans une application empaquetée', () => {
     expect(tracker.install(TEST_APP_CONFIG, false)).toBe(false);
     expect(tracker.install({ ...TEST_APP_CONFIG, umamiWebsiteId: websiteId }, true)).toBe(false);
     expect(script()).toBeNull();
