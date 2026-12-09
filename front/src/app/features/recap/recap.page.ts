@@ -53,6 +53,7 @@ import { type AppLink, AppLinks, type LinkInterval } from '../../core/navigation
 import { Preferences, type RoleFilter } from '../../core/preferences/preferences';
 import { PageBar } from '../../shared/layout/barre/barre';
 import { FilterBar, type FilterOption } from '../../shared/ui/barre-filtres/barre-filtres';
+import { CATEGORY_PICTO, NATURE_PICTO } from '../../shared/ui/picto/pictos';
 import { FilterGallery } from '../../shared/ui/galerie-filtres/galerie-filtres';
 import { ChangeCard } from '../../shared/ui/carte-changement/carte-changement';
 import { CategoryHeader } from '../../shared/ui/en-tete-categorie/en-tete-categorie';
@@ -331,6 +332,7 @@ export class RecapPage {
       : presentNatures(recap, this.url().natures).map((nature) => ({
           key: nature,
           label: this.labels.nature(nature),
+          picto: NATURE_PICTO[nature],
         }));
   });
   protected readonly categoryOptions = computed<readonly FilterOption[]>(() => {
@@ -340,6 +342,7 @@ export class RecapPage {
       : presentCategories(recap, this.url().categories).map((category) => ({
           key: category,
           label: this.labels.category(category),
+          picto: CATEGORY_PICTO[category],
         }));
   });
   /** Galerie de filtres : rangées du rôle actif et éléments choisis. */

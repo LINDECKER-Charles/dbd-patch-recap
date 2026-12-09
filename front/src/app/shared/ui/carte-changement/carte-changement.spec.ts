@@ -1,6 +1,7 @@
 import { changeBlock, changeLine, elementRef, itemOwnedAddon } from '../../../../testing/fixtures';
 import { render, textOf } from '../../../../testing/test-providers';
 import { DOT } from '../../../core/format/format';
+import { PICTO_PATHS } from '../picto/pictos';
 import { ChangeCard } from './carte-changement';
 
 describe('ChangeCard', () => {
@@ -57,6 +58,10 @@ describe('ChangeCard', () => {
 
     expect(root.querySelector('.pr-change--retrait')).not.toBeNull();
     expect(root.querySelector('.pr-vide--generique')?.getAttribute('aria-hidden')).toBe('true');
+    // Sans élément, l'icône est le pictogramme de la catégorie du bloc.
+    expect(root.querySelector('.pr-vide--generique .pr-picto path')?.getAttribute('d')).toBe(
+      PICTO_PATHS.interface,
+    );
     expect(textOf(root.querySelector('.pr-change__nom'))).toBe('Sprint Burst');
   });
 

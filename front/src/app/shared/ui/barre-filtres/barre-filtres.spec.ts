@@ -1,12 +1,13 @@
 import { NBSP } from '../../../core/format/format';
 import { render, textOf } from '../../../../testing/test-providers';
-import { COUNT_ANNOUNCE_DELAY_MS, FilterBar } from './barre-filtres';
+import { PICTO_PATHS } from '../picto/pictos';
+import { COUNT_ANNOUNCE_DELAY_MS, FilterBar, type FilterOption } from './barre-filtres';
 import { toggleFilter } from './filter-selection';
 
-const OPTIONS = [
-  { key: 'buff', label: 'Buff' },
-  { key: 'nerf', label: 'Nerf' },
-  { key: 'fix', label: 'Correctif' },
+const OPTIONS: FilterOption[] = [
+  { key: 'buff', label: 'Buff', picto: 'buff' },
+  { key: 'nerf', label: 'Nerf', picto: 'nerf' },
+  { key: 'fix', label: 'Correctif', picto: 'correctif' },
 ];
 
 describe('FilterBar', () => {
@@ -31,6 +32,19 @@ describe('FilterBar', () => {
       'false',
     ]);
     expect(root.querySelector('.pr-compte')).toBeNull();
+  });
+
+  it('chaque puce, « Toutes » comprise, porte son pictogramme, muet', async () => {
+    const fixture = await render(FilterBar, { label: 'Nature', options: OPTIONS });
+    const root = fixture.nativeElement as HTMLElement;
+
+    expect(
+      chips(root).map((chip) => chip.querySelector('.pr-picto path')?.getAttribute('d')),
+    ).toEqual([PICTO_PATHS.tout, PICTO_PATHS.buff, PICTO_PATHS.nerf, PICTO_PATHS.correctif]);
+    expect(
+      chips(root).map((chip) => chip.querySelector('svg')?.getAttribute('aria-hidden')),
+    ).toEqual(['true', 'true', 'true', 'true']);
+    expect(chips(root).map(textOf)).toEqual(['Toutes', 'Buff', 'Nerf', 'Correctif']);
   });
 
   it('cumule les puces et revient à « Toutes »', async () => {

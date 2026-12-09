@@ -83,13 +83,17 @@
                 type="button"
                 (click)="remove(chosen.key, index)"
               >
-                @if (chosen.element; as element) {
+                @if (chosen.kind; as kind) {
                   <app-icone-element
-                    [kind]="element.kind"
-                    [name]="element.name"
-                    [image]="element.icon"
+                    [kind]="kind"
+                    [name]="chosen.label"
+                    [image]="chosen.element?.icon ?? null"
                     size="chip"
                   />
+                } @else {
+                  <span class="pr-vide pr-vide--generique app-icone--puce" aria-hidden="true">
+                    <app-picto name="autre" />
+                  </span>
                 }
                 <span class="sr-only">{{ m().galleryRemove }}&nbsp;</span>
                 <span lang="en">{{ chosen.label }}</span>

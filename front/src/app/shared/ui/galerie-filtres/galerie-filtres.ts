@@ -19,6 +19,7 @@ import { Labels } from '../../../core/labels/labels';
 import { Viewport } from '../../../core/layout/viewport';
 import { Glyph } from '../icone/icone';
 import { ElementIcon } from '../icone-element/icone-element';
+import { Picto } from '../picto/picto';
 import { GALERIE_I18N } from './galerie-filtres.i18n';
 
 /** Une rangée : les éléments filtrables d'un type, dans l'ordre d'affichage. */
@@ -31,6 +32,8 @@ export interface FacetRow {
 export interface SelectedElement {
   readonly key: string;
   readonly element: ElementRef | null;
+  /** Famille de la puce : celle de l'élément, à défaut celle de la clé ; null si elle est inconnue. */
+  readonly kind: ElementKind | null;
   /** Nom de la puce : celui de l'élément, à défaut un nom lisible tiré de la clé. */
   readonly label: string;
 }
@@ -86,7 +89,7 @@ let nextId = 0;
 @Component({
   selector: 'app-galerie-filtres',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ElementIcon, Glyph],
+  imports: [ElementIcon, Glyph, Picto],
   host: { class: 'app-contents' },
   templateUrl: './galerie-filtres.html',
 })

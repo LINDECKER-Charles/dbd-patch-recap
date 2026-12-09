@@ -17,6 +17,8 @@ import { NatureBadge } from '../badge-nature/badge-nature';
 import { PatchTag } from '../etiquette-patch/etiquette-patch';
 import { ElementIcon } from '../icone-element/icone-element';
 import { NoteLines } from '../lignes-note/lignes-note';
+import { Picto } from '../picto/picto';
+import { CATEGORY_PICTO } from '../picto/pictos';
 import { SourceReference } from '../reference-source/reference-source';
 
 /**
@@ -27,7 +29,7 @@ import { SourceReference } from '../reference-source/reference-source';
 @Component({
   selector: 'app-carte-changement',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, ElementIcon, NatureBadge, NoteLines, PatchTag, SourceReference],
+  imports: [RouterLink, ElementIcon, NatureBadge, NoteLines, PatchTag, Picto, SourceReference],
   host: { class: 'app-contents' },
   templateUrl: './carte-changement.html',
 })
@@ -61,6 +63,8 @@ export class ChangeCard {
   protected readonly title = computed(
     () => this.resolvedElement()?.name ?? this.block().source.sectionPath.at(-1) ?? null,
   );
+  /** Sans élément, la carte porte le pictogramme de sa catégorie, comme son libellé de type. */
+  protected readonly categoryPicto = computed(() => CATEGORY_PICTO[this.block().category]);
   protected readonly typeLabel = computed(() => {
     const element = this.resolvedElement();
     return element === null

@@ -92,8 +92,6 @@
 
 .pr-role__opt:first-child { margin-left: 0; }
 
-.pr-role__opt img { width: 20px; height: 20px; object-fit: contain; }
-
 .pr-role__opt[aria-checked="true"] { position: relative; z-index: 1; color: var(--sur-plein); }
 
 .pr-role__opt--tueur[aria-checked="true"] { background: var(--role-tueur); border-color: var(--role-tueur); }
@@ -162,7 +160,8 @@
 
 .pr-icone { display: block; width: 64px; height: 64px; object-fit: contain; }
 
-.pr-icone--portrait { object-fit: cover; }
+.pr-icone--portrait,
+.pr-icone--vue { object-fit: cover; }
 
 .pr-icone--petite { width: 48px; height: 48px; }
 
@@ -175,9 +174,6 @@
   height: 64px;
   background: var(--surface-haute);
   color: var(--texte-doux);
-  font: 700 16px/16px var(--font-titre);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
 }
 
 .pr-vide--competence { clip-path: var(--losange, polygon(50% 0, 100% 50%, 50% 100%, 0 50%)); }
@@ -186,6 +182,32 @@
 .pr-vide--objet { clip-path: var(--biseau, polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%)); }
 
 .pr-vide--offrande { border-radius: var(--rayon-rond); }
+
+/* Contenu de la forme : le pictogramme de la famille, ou l'image prêtée par le propriétaire. */
+
+.pr-vide > .pr-picto { width: 50%; height: 50%; stroke-width: 2px; }
+
+.pr-vide--competence > .pr-picto { width: 40%; height: 40%; }
+
+.pr-vide > .pr-icone { width: 76%; height: 76%; }
+
+/* ---------- Pictogramme maison ---------- */
+
+.pr-picto {
+  display: block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75px;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+.pr-puce > .pr-picto { width: 16px; height: 16px; }
+
+.pr-role__opt > .pr-picto { width: 20px; height: 20px; }
 
 /* ---------- Carte de changement ---------- */
 
@@ -302,6 +324,9 @@
 .pr-puce {
   position: relative;
   isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espace-2);
   flex: none;
   min-height: var(--cible-tactile);
   padding: 0 var(--espace-4);

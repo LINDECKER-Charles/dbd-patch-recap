@@ -7,6 +7,7 @@ import {
   type RecapFacet,
   type RecapItem,
 } from '../../core/api/contract';
+import { PLACEHOLDER_SHAPE } from '../../core/labels/labels';
 import type { RoleFilter } from '../../core/preferences/preferences';
 import type { FacetRow, SelectedElement } from '../../shared/ui/galerie-filtres/galerie-filtres';
 import {
@@ -121,6 +122,12 @@ export function parseFacetKey(key: string): { kind: ElementKind; slug: string } 
   return separator > 0 && slug.length > 0 && FACET_KINDS.includes(kind) ? { kind, slug } : null;
 }
 
+/** Type d'une clé (`kind:slug`), quel qu'il soit ; null si le préfixe n'est pas un type connu. */
+export function keyKind(key: string): ElementKind | null {
+  const prefix = key.slice(0, Math.max(key.indexOf(':'), 0));
+  return Object.hasOwn(PLACEHOLDER_SHAPE, prefix) ? (prefix as ElementKind) : null;
+}
+
 /** Nom de repli d'une clé dont l'élément est inconnu : son slug mis en forme, jamais la clé. */
 export function keyLabel(key: string): string {
   return key
@@ -140,7 +147,7 @@ export function unknownKeys(recap: Recap, keys: readonly string[]): string[] {
 /**
  * Sélection dans l'ordre du choix. Une clé inconnue de la période (lien d'une fiche, autre
  * période) reste choisie : elle filtre, et le récap dit qu'aucun changement ne correspond. Son nom
- * vient de sa fiche (`resolved`), à défaut de son slug mis en forme.
+ * vient de sa fiche (`resolved`), à défaut de son slug mis en forme ; sa famille, de son préfixe.
  */
 export function selectedElements(
   recap: Recap,
@@ -150,7 +157,12 @@ export function selectedElements(
   const byKey = new Map(recap.facets.map((facet) => [facet.element.key, facet.element]));
   return keys.map((key) => {
     const element = byKey.get(key) ?? resolved.get(key) ?? null;
-    return { key, element, label: element?.name ?? keyLabel(key) };
+    return {
+      key,
+      element,
+      kind: element?.kind ?? keyKind(key),
+      label: element?.name ?? keyLabel(key),
+    };
   });
 }
 

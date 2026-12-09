@@ -7,10 +7,9 @@
       size="card"
     />
   } @else {
-    <span
-      class="pr-vide pr-vide--generique pr-vide--carte pr-change__icone"
-      aria-hidden="true"
-    ></span>
+    <span class="pr-vide pr-vide--generique pr-vide--carte pr-change__icone" aria-hidden="true">
+      <app-picto [name]="categoryPicto()" />
+    </span>
   }
   <div class="pr-change__corps">
     <!-- prettier-ignore -->
