@@ -27,6 +27,8 @@ class VerifierComposeTests(TemporaryDirectoryTestCase):
         if key not in self._cache:
             extra = {"COMPOSE_PROJECT_NAME": project} if project != PROD else {}
             extra.update({f"{service.upper()}_IMAGE": image for service, image in IMAGES.items()})
+            # Pose par la livraison selon la cible (livrer.sh), jamais par le dotenv servi.
+            extra["STACK_SUBNET"] = "10.233.2.0/24" if project == PROD else "10.233.1.0/24"
             self._cache[key] = resolve(FIXTURE, *DEPLOY, *layers, **extra)
         return copy.deepcopy(self._cache[key])
 
@@ -70,6 +72,13 @@ class VerifierComposeTests(TemporaryDirectoryTestCase):
             config["services"][service]["image"] = image
         config["services"]["migrate"]["image"] = IMAGES["api"]
         self.assertIsNotNone(self.refusal(config, "dbd-recap"))
+
+    def test_private_network_needs_a_fixed_subnet_outside_docker_pools(self) -> None:
+        for subnets in ([], ["172.18.0.0/16"], ["192.168.64.0/20"], ["10.233.1.0/24", "10.233.2.0/24"], ["?"]):
+            with self.subTest(subnets=subnets):
+                config = self.served()
+                config["networks"]["default"]["ipam"] = {"config": [{"subnet": s} for s in subnets]}
+                self.assertRefused(config, "STACK_SUBNET")
 
     def test_owner_password_value_anywhere_in_the_api_environment_is_refused(self) -> None:
         config = self.served()

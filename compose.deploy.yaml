@@ -95,6 +95,12 @@ services:
           memory: 128m
 
 networks:
+  # Reseau prive de la pile : sous-reseau fige par cible par la livraison (STACK_SUBNET), hors des
+  # plages que Docker distribue (172.17-31/16, 192.168/16), qu'un hote mutualise epuise.
+  default:
+    ipam:
+      config:
+        - subnet: ${STACK_SUBNET:?STACK_SUBNET est requis - pose par la livraison}
   # Tissus partages crees une fois par hote par infra-vps. Aucune pile ne les possede : la
   # livraison ASSERTE leur existence et echoue sinon, elle ne les cree jamais.
   edge:

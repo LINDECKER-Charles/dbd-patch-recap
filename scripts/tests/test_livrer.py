@@ -43,6 +43,11 @@ class LivrerTests(TemporaryDirectoryTestCase):
         result = self.deliver()
         self.assertTrue(self.reached_host(), result.stderr)
 
+    def test_stack_subnet_belongs_to_the_delivery_not_to_the_dotenv(self) -> None:
+        # Une valeur du dotenv servi est retiree puis reposee : une plage de Docker ne passe pas.
+        result = self.deliver(STACK_SUBNET="172.18.0.0/16")
+        self.assertTrue(self.reached_host(), result.stderr)
+
     def test_metrics_layer_is_refused_while_the_api_serves_no_metrics(self) -> None:
         self.assertRefusedBeforeSsh(self.deliver(METRICS_ENABLED="true"), "METRICS_ENABLED")
 
