@@ -90,7 +90,7 @@ public sealed class ElementCatalogTests
 
         var collisions = names
             .Where(name => !exact.Contains(name.Normalized))
-            .GroupBy(name => ElementCatalog.LooseName(name.Normalized))
+            .GroupBy(name => NameNormalizer.Loose(name.Normalized))
             .Where(group => group.Select(name => name.Key).Distinct().Count() > 1)
             .Select(group => $"{group.Key}: {string.Join(", ", group.Select(name => name.Key))}")
             .ToList();

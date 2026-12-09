@@ -13,9 +13,6 @@ namespace DbdPatchRecap.Ingestion.Analysis;
 /// </summary>
 public sealed partial class ElementCatalog
 {
-    private const int MinVariantLetters = 8;
-    private const int MaxVariantEdits = 2;
-
     private static readonly ElementKind[] KindPriority =
     [
         ElementKind.Killer, ElementKind.Survivor, ElementKind.Perk, ElementKind.Power, ElementKind.Addon, ElementKind.Item,
@@ -60,11 +57,11 @@ public sealed partial class ElementCatalog
             }
 
             var former = NameNormalizer.Normalize(rename.Alias);
-            var formerLoose = LooseName(former);
+            var formerLoose = NameNormalizer.Loose(former);
             // Un add-on d'un autre killer qui porterait l'ancien nom n'est pas l'élément renommé.
             foreach (var stale in copy.Values.Where(entry => entry.Origin == ElementOrigin.Discovered && entry.Key != target.Key
                 && entry.Kind == target.Kind && (entry.OwnerKey is null || entry.OwnerKey == target.OwnerKey)
-                && LooseName(NameNormalizer.Normalize(entry.Name)) == formerLoose).ToList())
+                && NameNormalizer.Loose(NameNormalizer.Normalize(entry.Name)) == formerLoose).ToList())
             {
                 copy.Remove(stale.Key);
             }
@@ -80,7 +77,7 @@ public sealed partial class ElementCatalog
 
     /// <summary>
     /// Élément dont le nom ou un alias vaut exactement <paramref name="name"/> (accents, casse et « The » initial ignorés),
-    /// sinon dont la forme lâche est la même (<see cref="LooseName"/> : « Bloodrush » = « Blood Rush », « Hangman's Trick »
+    /// sinon dont la forme lâche est la même (<see cref="NameNormalizer.Loose"/> : « Bloodrush » = « Blood Rush », « Hangman's Trick »
     /// = « Scourge Hook: Hangman's Trick »). À égalité : le propriétaire attendu, puis le type attendu, puis l'ordre
     /// <see cref="KindPriority"/>. Les chapitres ne répondent qu'à une demande explicite.
     /// </summary>
@@ -96,7 +93,7 @@ public sealed partial class ElementCatalog
         var candidates = Candidates(variants, byName, kind);
         if (candidates.Count == 0)
         {
-            candidates = Candidates(variants.Select(LooseName), byLooseName, kind);
+            candidates = Candidates(variants.Select(NameNormalizer.Loose), byLooseName, kind);
         }
 
         return candidates.Count == 0
@@ -167,62 +164,13 @@ public sealed partial class ElementCatalog
     /// d'au moins huit, mêmes numéros (« "Order" - Class I » et « "Order" - Class II » restent deux add-ons). Le premier
     /// découvert garde sa clé et son nom.
     /// </summary>
-    private CatalogEntry? SpellingVariant(string name, ElementKind kind, string? ownerKey)
-    {
-        var letters = LooseName(NameNormalizer.Normalize(name));
-        if (kind != ElementKind.Addon || ownerKey is null || letters.Length < MinVariantLetters)
-        {
-            return null;
-        }
-
-        var numerals = Numerals(name);
-        return entries.Values
-            .Where(entry => entry is { Origin: ElementOrigin.Discovered } && entry.Kind == kind && entry.OwnerKey == ownerKey)
-            .OrderBy(entry => entry.Key, StringComparer.Ordinal)
-            .FirstOrDefault(entry => LooseName(NameNormalizer.Normalize(entry.Name)) is { Length: >= MinVariantLetters } known
-                && EditDistance(letters, known) <= MaxVariantEdits
-                && Numerals(entry.Name).SetEquals(numerals));
-    }
-
-    private static HashSet<string> Numerals(string name) =>
-        [.. NameNormalizer.Normalize(name).Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(word => Numeral().IsMatch(word))];
-
-    /// <summary>Distance de Levenshtein, arrêtée dès qu'elle dépasse <see cref="MaxVariantEdits"/>.</summary>
-    private static int EditDistance(string left, string right)
-    {
-        if (Math.Abs(left.Length - right.Length) > MaxVariantEdits)
-        {
-            return MaxVariantEdits + 1;
-        }
-
-        var previous = new int[right.Length + 1];
-        var current = new int[right.Length + 1];
-        for (var column = 0; column <= right.Length; column++)
-        {
-            previous[column] = column;
-        }
-
-        for (var row = 1; row <= left.Length; row++)
-        {
-            current[0] = row;
-            var best = row;
-            for (var column = 1; column <= right.Length; column++)
-            {
-                var substitution = previous[column - 1] + (left[row - 1] == right[column - 1] ? 0 : 1);
-                current[column] = Math.Min(substitution, Math.Min(previous[column], current[column - 1]) + 1);
-                best = Math.Min(best, current[column]);
-            }
-
-            if (best > MaxVariantEdits)
-            {
-                return best;
-            }
-
-            (previous, current) = (current, previous);
-        }
-
-        return previous[right.Length];
-    }
+    private CatalogEntry? SpellingVariant(string name, ElementKind kind, string? ownerKey) =>
+        kind != ElementKind.Addon || ownerKey is null
+            ? null
+            : entries.Values
+                .Where(entry => entry is { Origin: ElementOrigin.Discovered } && entry.Kind == kind && entry.OwnerKey == ownerKey)
+                .OrderBy(entry => entry.Key, StringComparer.Ordinal)
+                .FirstOrDefault(entry => SpellingVariants.Match(name, entry.Name));
 
     /// <summary>
     /// Donne un propriétaire (s'il est connu) et un rôle à un élément découvert sans propriétaire ; un élément du référentiel
@@ -286,13 +234,6 @@ public sealed partial class ElementCatalog
         return slug.Length == 0 ? "sans-nom" : slug;
     }
 
-    /// <summary>
-    /// Forme lâche d'un nom normalisé : sans famille de perk en tête (Hex, Boon, Scourge Hook, Invocation, Teamwork) ni
-    /// espaces. Elle ne sert qu'à défaut de correspondance exacte, pour les écarts d'écriture entre référentiel et notes.
-    /// </summary>
-    public static string LooseName(string normalized) =>
-        PerkFamilyPrefix().Replace(normalized, string.Empty).Replace(" ", string.Empty, StringComparison.Ordinal);
-
     private static List<CatalogEntry> Candidates(IEnumerable<string> names, Dictionary<string, List<CatalogEntry>> index, ElementKind? kind) =>
         [.. names
             .SelectMany(name => index.GetValueOrDefault(name) ?? [])
@@ -311,7 +252,7 @@ public sealed partial class ElementCatalog
             }
 
             Index(byName, normalized, entry);
-            Index(byLooseName, LooseName(normalized), entry);
+            Index(byLooseName, NameNormalizer.Loose(normalized), entry);
         }
 
         mentions = null;
@@ -338,12 +279,6 @@ public sealed partial class ElementCatalog
     [GeneratedRegex(@"[^A-Za-z0-9]+", RegexOptions.CultureInvariant)]
     private static partial Regex NonAlphanumeric();
 
-    [GeneratedRegex(@"^(?:hex|boon|scourge hook|invocation|teamwork) ", RegexOptions.CultureInvariant)]
-    private static partial Regex PerkFamilyPrefix();
-
-    /// <summary>Numéro d'un nom normalisé : chiffres ou chiffres romains (« Class III »).</summary>
-    [GeneratedRegex(@"^(?:\d+|[ivx]+)$", RegexOptions.CultureInvariant)]
-    private static partial Regex Numeral();
 
     /// <summary>Recherche par mots : chaque nom est une suite de mots sans accents, indexée par son premier mot.</summary>
     private sealed class MentionIndex
@@ -376,7 +311,7 @@ public sealed partial class ElementCatalog
 
                     // « Pain Resonance » cite « Scourge Hook: Pain Resonance » : forme sans famille, d'au moins deux mots.
                     var joined = string.Join(' ', words);
-                    var unprefixed = PerkFamilyPrefix().Replace(joined, string.Empty);
+                    var unprefixed = NameNormalizer.WithoutPerkFamily(joined);
                     if (unprefixed.Length < joined.Length && unprefixed.Split(' ') is { Length: >= 2 } rest)
                     {
                         Add(rest, entry, false, exclaimed);
